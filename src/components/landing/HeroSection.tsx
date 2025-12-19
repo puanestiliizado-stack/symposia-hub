@@ -8,8 +8,69 @@ interface HeroSectionProps {
   onInscricaoClick: () => void;
 }
 
+interface TimeLeft {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
+
+function useCountdown(targetDate: string): TimeLeft {
+  const calculateTimeLeft = (): TimeLeft => {
+    const difference = new Date(targetDate).getTime() - new Date().getTime();
+    
+    if (difference <= 0) {
+      return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+    }
+
+    return {
+      days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+      hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+      minutes: Math.floor((difference / 1000 / 60) % 60),
+      seconds: Math.floor((difference / 1000) % 60),
+    };
+  };
+
+  const [timeLeft, setTimeLeft] = useState<TimeLeft>(calculateTimeLeft());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  return timeLeft;
+}
+
+function CountdownUnit({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="flex flex-col items-center">
+      <div className="relative">
+        <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-2xl bg-primary-foreground/10 backdrop-blur-xl border border-primary-foreground/20 flex items-center justify-center shadow-2xl overflow-hidden group">
+          {/* Glow effect */}
+          <div className="absolute inset-0 bg-gradient-to-b from-primary-foreground/10 to-transparent" />
+          <span 
+            key={value}
+            className="relative text-2xl sm:text-3xl md:text-4xl font-bold text-primary-foreground tabular-nums animate-scale-in"
+          >
+            {value.toString().padStart(2, '0')}
+          </span>
+        </div>
+        {/* Reflection */}
+        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-12 h-4 bg-accent/20 blur-xl rounded-full" />
+      </div>
+      <span className="mt-3 text-xs sm:text-sm text-primary-foreground/60 uppercase tracking-widest font-medium">
+        {label}
+      </span>
+    </div>
+  );
+}
+
 export function HeroSection({ onLeadClick, onInscricaoClick }: HeroSectionProps) {
   const [scrollY, setScrollY] = useState(0);
+  const timeLeft = useCountdown(EVENT_DATA.dateISO);
 
   useEffect(() => {
     const handleScroll = () => setScrollY(window.scrollY);
@@ -100,14 +161,25 @@ export function HeroSection({ onLeadClick, onInscricaoClick }: HeroSectionProps)
             </div>
           </div>
 
-          {/* Decorative Line */}
+          {/* Countdown Timer */}
           <div 
-            className="flex items-center justify-center gap-4 animate-fade-up"
+            className="py-8 animate-fade-up"
             style={{ animationDelay: '0.25s' }}
           >
-            <div className="h-px w-16 bg-gradient-to-r from-transparent to-primary-foreground/40" />
-            <div className="w-2 h-2 rounded-full bg-accent shadow-lg shadow-accent/50" />
-            <div className="h-px w-16 bg-gradient-to-l from-transparent to-primary-foreground/40" />
+            <p className="text-primary-foreground/50 text-sm uppercase tracking-widest mb-6 font-medium">
+              Faltam
+            </p>
+            <div className="flex items-center justify-center gap-3 sm:gap-4 md:gap-6">
+              <CountdownUnit value={timeLeft.days} label="Dias" />
+              <div className="text-primary-foreground/40 text-2xl md:text-3xl font-light self-start mt-4 md:mt-6">:</div>
+              <CountdownUnit value={timeLeft.hours} label="Horas" />
+              <div className="text-primary-foreground/40 text-2xl md:text-3xl font-light self-start mt-4 md:mt-6">:</div>
+              <CountdownUnit value={timeLeft.minutes} label="Min" />
+              <div className="text-primary-foreground/40 text-2xl md:text-3xl font-light self-start mt-4 md:mt-6 hidden sm:block">:</div>
+              <div className="hidden sm:block">
+                <CountdownUnit value={timeLeft.seconds} label="Seg" />
+              </div>
+            </div>
           </div>
 
           {/* Subtitle */}

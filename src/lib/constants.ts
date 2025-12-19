@@ -2,6 +2,7 @@
 export const EVENT_DATA = {
   name: "II Simpósio TEA & TDAH",
   date: "26 de Abril de 2025",
+  dateISO: "2025-04-26T08:00:00",
   time: "8h às 18h",
   location: "Centro de Convenções - Cidade Fictícia/SP",
   address: "Av. das Flores, 1000 - Centro",
