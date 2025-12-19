@@ -22,7 +22,13 @@ interface InscricaoModalProps {
 export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: InscricaoModalProps) {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    nome: string;
+    email: string;
+    whatsapp: string;
+    perfil: string;
+    tipoIngresso: TicketKey;
+  }>({
     nome: "",
     email: "",
     whatsapp: "",
@@ -144,7 +150,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
             <Label>Tipo de Ingresso</Label>
             <RadioGroup
               value={formData.tipoIngresso}
-              onValueChange={(value) => setFormData({ ...formData, tipoIngresso: value })}
+              onValueChange={(value) => setFormData({ ...formData, tipoIngresso: value as TicketKey })}
               className="space-y-2"
             >
               {Object.entries(TICKET_TYPES).map(([key, ticket]) => (
