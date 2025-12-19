@@ -1,12 +1,55 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from "react";
+import { Header } from "@/components/landing/Header";
+import { HeroSection } from "@/components/landing/HeroSection";
+import { AudienceSection } from "@/components/landing/AudienceSection";
+import { AboutSection } from "@/components/landing/AboutSection";
+import { StatsSection } from "@/components/landing/StatsSection";
+import { SpeakersSection } from "@/components/landing/SpeakersSection";
+import { TicketsSection } from "@/components/landing/TicketsSection";
+import { EventInfoSection } from "@/components/landing/EventInfoSection";
+import { Footer } from "@/components/landing/Footer";
+import { LeadModal } from "@/components/modals/LeadModal";
+import { InscricaoModal } from "@/components/modals/InscricaoModal";
+import { TICKET_TYPES } from "@/lib/constants";
 
 const Index = () => {
+  const [leadModalOpen, setLeadModalOpen] = useState(false);
+  const [inscricaoModalOpen, setInscricaoModalOpen] = useState(false);
+  const [selectedTicket, setSelectedTicket] = useState<keyof typeof TICKET_TYPES>("profissional");
+
+  const handleTicketSelect = (type: keyof typeof TICKET_TYPES) => {
+    setSelectedTicket(type);
+    setInscricaoModalOpen(true);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Header 
+        onLeadClick={() => setLeadModalOpen(true)} 
+        onInscricaoClick={() => setInscricaoModalOpen(true)} 
+      />
+      
+      <main>
+        <HeroSection 
+          onLeadClick={() => setLeadModalOpen(true)} 
+          onInscricaoClick={() => setInscricaoModalOpen(true)} 
+        />
+        <AudienceSection />
+        <AboutSection />
+        <StatsSection />
+        <SpeakersSection />
+        <TicketsSection onSelect={handleTicketSelect} />
+        <EventInfoSection />
+      </main>
+
+      <Footer />
+
+      <LeadModal open={leadModalOpen} onOpenChange={setLeadModalOpen} />
+      <InscricaoModal 
+        open={inscricaoModalOpen} 
+        onOpenChange={setInscricaoModalOpen}
+        preSelectedTicket={selectedTicket}
+      />
     </div>
   );
 };
