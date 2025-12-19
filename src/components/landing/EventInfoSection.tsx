@@ -11,34 +11,49 @@ export function EventInfoSection() {
   ];
 
   return (
-    <section className="section-padding bg-secondary/50">
-      <div className="container-custom">
-        <div className="text-center mb-12 animate-fade-up">
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-4">
+    <section className="section-padding relative overflow-hidden">
+      {/* Background */}
+      <div className="absolute inset-0 bg-gradient-to-b from-secondary/30 via-secondary/50 to-secondary/30" />
+      
+      <div className="container-custom relative">
+        <div className="text-center mb-16 max-w-3xl mx-auto">
+          <span 
+            className="text-primary font-medium text-sm uppercase tracking-widest animate-fade-up"
+          >
+            Detalhes
+          </span>
+          <h2 
+            className="font-display text-4xl md:text-5xl font-bold text-foreground mt-3 animate-fade-up"
+            style={{ animationDelay: "0.1s" }}
+          >
             Informações do Evento
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-5xl mx-auto">
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
           {infoItems.map((item, index) => (
             <Card 
               key={index} 
-              className="border-border/50 bg-card animate-fade-up"
-              style={{ animationDelay: `${index * 0.1}s` }}
+              className="premium-card border-0 animate-fade-up group"
+              style={{ animationDelay: `${(index + 2) * 0.1}s` }}
             >
-              <CardContent className="p-6 text-center">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-                  <item.icon className="w-6 h-6 text-primary" />
+              <CardContent className="p-8 text-center">
+                <div className="icon-container w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5 transition-transform duration-500 group-hover:scale-110">
+                  <item.icon className="w-7 h-7 text-primary" />
                 </div>
-                <p className="text-sm text-muted-foreground mb-1">{item.label}</p>
-                <p className="font-semibold text-foreground">{item.value}</p>
+                <p className="text-sm text-muted-foreground mb-2 uppercase tracking-wider font-medium">{item.label}</p>
+                <p className="font-semibold text-foreground text-lg">{item.value}</p>
               </CardContent>
             </Card>
           ))}
         </div>
 
-        <div className="mt-8 text-center animate-fade-up" style={{ animationDelay: "0.4s" }}>
+        <div 
+          className="mt-12 text-center animate-fade-up p-6 rounded-2xl bg-card/50 backdrop-blur-sm border border-border/30 max-w-2xl mx-auto"
+          style={{ animationDelay: "0.6s" }}
+        >
           <p className="text-muted-foreground">
+            <Gift className="w-5 h-5 inline-block mr-2 text-primary" />
             <strong className="text-foreground">Ação Solidária:</strong> Traga {EVENT_DATA.foodDonation} e ajude quem precisa!
           </p>
         </div>
