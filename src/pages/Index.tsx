@@ -10,6 +10,7 @@ import { EventInfoSection } from "@/components/landing/EventInfoSection";
 import { Footer } from "@/components/landing/Footer";
 import { LeadModal } from "@/components/modals/LeadModal";
 import { InscricaoModal } from "@/components/modals/InscricaoModal";
+import { ChatBot } from "@/components/chat/ChatBot";
 import { TICKET_TYPES } from "@/lib/constants";
 
 const Index = () => {
@@ -50,6 +51,7 @@ const Index = () => {
         onOpenChange={setInscricaoModalOpen}
         preSelectedTicket={selectedTicket}
       />
+      <ChatBot />
     </div>
   );
 };
