@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Calendar, MapPin, Sparkles } from "lucide-react";
 import { EVENT_DATA } from "@/lib/constants";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 interface HeroSectionProps {
   onLeadClick: () => void;
@@ -44,26 +44,146 @@ function useCountdown(targetDate: string): TimeLeft {
   return timeLeft;
 }
 
-function CountdownUnit({ value, label }: { value: number; label: string }) {
+function FlipCard({ value, label }: { value: number; label: string }) {
+  const [displayValue, setDisplayValue] = useState(value);
+  const [isFlipping, setIsFlipping] = useState(false);
+  const prevValue = useRef(value);
+
+  useEffect(() => {
+    if (prevValue.current !== value) {
+      setIsFlipping(true);
+      
+      // Change the number halfway through the flip
+      const timer = setTimeout(() => {
+        setDisplayValue(value);
+      }, 150);
+
+      // End the flip animation
+      const endTimer = setTimeout(() => {
+        setIsFlipping(false);
+        prevValue.current = value;
+      }, 300);
+
+      return () => {
+        clearTimeout(timer);
+        clearTimeout(endTimer);
+      };
+    }
+  }, [value]);
+
+  const formattedValue = displayValue.toString().padStart(2, '0');
+  const digit1 = formattedValue[0];
+  const digit2 = formattedValue[1];
+
   return (
     <div className="flex flex-col items-center">
-      <div className="relative">
-        <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-2xl bg-primary-foreground/10 backdrop-blur-xl border border-primary-foreground/20 flex items-center justify-center shadow-2xl overflow-hidden group">
-          {/* Glow effect */}
-          <div className="absolute inset-0 bg-gradient-to-b from-primary-foreground/10 to-transparent" />
-          <span 
-            key={value}
-            className="relative text-2xl sm:text-3xl md:text-4xl font-bold text-primary-foreground tabular-nums animate-scale-in"
-          >
-            {value.toString().padStart(2, '0')}
-          </span>
-        </div>
-        {/* Reflection */}
-        <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-12 h-4 bg-accent/20 blur-xl rounded-full" />
+      <div className="flex gap-1">
+        <FlipDigit digit={digit1} isFlipping={isFlipping} delay={0} />
+        <FlipDigit digit={digit2} isFlipping={isFlipping} delay={50} />
       </div>
       <span className="mt-3 text-xs sm:text-sm text-primary-foreground/60 uppercase tracking-widest font-medium">
         {label}
       </span>
+    </div>
+  );
+}
+
+function FlipDigit({ digit, isFlipping, delay }: { digit: string; isFlipping: boolean; delay: number }) {
+  const [currentDigit, setCurrentDigit] = useState(digit);
+  const [nextDigit, setNextDigit] = useState(digit);
+  const [flipping, setFlipping] = useState(false);
+
+  useEffect(() => {
+    if (digit !== currentDigit) {
+      setNextDigit(digit);
+      const timer = setTimeout(() => {
+        setFlipping(true);
+      }, delay);
+
+      const updateTimer = setTimeout(() => {
+        setCurrentDigit(digit);
+        setFlipping(false);
+      }, 300 + delay);
+
+      return () => {
+        clearTimeout(timer);
+        clearTimeout(updateTimer);
+      };
+    }
+  }, [digit, currentDigit, delay]);
+
+  return (
+    <div className="relative w-8 h-12 sm:w-10 sm:h-14 md:w-12 md:h-16" style={{ perspective: '300px' }}>
+      {/* Background card */}
+      <div className="absolute inset-0 rounded-lg bg-primary-foreground/10 backdrop-blur-xl border border-primary-foreground/20 shadow-2xl overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-primary-foreground/10 via-transparent to-primary-foreground/5" />
+      </div>
+
+      {/* Top half (static) */}
+      <div className="absolute inset-x-0 top-0 h-1/2 overflow-hidden rounded-t-lg">
+        <div className="absolute inset-0 flex items-end justify-center pb-0">
+          <span className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary-foreground tabular-nums translate-y-1/2">
+            {currentDigit}
+          </span>
+        </div>
+      </div>
+
+      {/* Bottom half (static) */}
+      <div className="absolute inset-x-0 bottom-0 h-1/2 overflow-hidden rounded-b-lg bg-primary-foreground/5">
+        <div className="absolute inset-0 flex items-start justify-center pt-0">
+          <span className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary-foreground/90 tabular-nums -translate-y-1/2">
+            {flipping ? nextDigit : currentDigit}
+          </span>
+        </div>
+      </div>
+
+      {/* Center line */}
+      <div className="absolute inset-x-0 top-1/2 h-px bg-primary/30 z-10" />
+
+      {/* Flipping top card */}
+      {flipping && (
+        <div 
+          className="absolute inset-x-0 top-0 h-1/2 overflow-hidden rounded-t-lg bg-primary-foreground/10 backdrop-blur-xl border border-primary-foreground/20 origin-bottom z-20"
+          style={{
+            animation: 'flipTop 0.3s ease-in forwards',
+            backfaceVisibility: 'hidden',
+          }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-primary-foreground/10 to-transparent" />
+          <div className="absolute inset-0 flex items-end justify-center pb-0">
+            <span className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary-foreground tabular-nums translate-y-1/2">
+              {currentDigit}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Flipping bottom card */}
+      {flipping && (
+        <div 
+          className="absolute inset-x-0 bottom-0 h-1/2 overflow-hidden rounded-b-lg bg-primary-foreground/10 backdrop-blur-xl border border-primary-foreground/20 origin-top z-20"
+          style={{
+            animation: 'flipBottom 0.3s ease-out 0.15s forwards',
+            backfaceVisibility: 'hidden',
+            transform: 'rotateX(90deg)',
+          }}
+        >
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-primary-foreground/5" />
+          <div className="absolute inset-0 flex items-start justify-center pt-0">
+            <span className="text-2xl sm:text-3xl md:text-4xl font-bold text-primary-foreground/90 tabular-nums -translate-y-1/2">
+              {nextDigit}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Shine effect */}
+      <div className="absolute inset-0 rounded-lg overflow-hidden pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-foreground/20 via-transparent to-transparent opacity-50" />
+      </div>
+
+      {/* Bottom reflection */}
+      <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-8 h-3 bg-accent/20 blur-lg rounded-full" />
     </div>
   );
 }
@@ -80,6 +200,26 @@ export function HeroSection({ onLeadClick, onInscricaoClick }: HeroSectionProps)
 
   return (
     <section className="relative min-h-[110vh] flex items-center justify-center overflow-hidden">
+      {/* Flip animation styles */}
+      <style>{`
+        @keyframes flipTop {
+          0% {
+            transform: rotateX(0deg);
+          }
+          100% {
+            transform: rotateX(-90deg);
+          }
+        }
+        @keyframes flipBottom {
+          0% {
+            transform: rotateX(90deg);
+          }
+          100% {
+            transform: rotateX(0deg);
+          }
+        }
+      `}</style>
+
       {/* Parallax Background */}
       <div 
         className="absolute inset-0 bg-cover bg-center scale-110"
@@ -161,7 +301,7 @@ export function HeroSection({ onLeadClick, onInscricaoClick }: HeroSectionProps)
             </div>
           </div>
 
-          {/* Countdown Timer */}
+          {/* Countdown Timer with Flip Effect */}
           <div 
             className="py-8 animate-fade-up"
             style={{ animationDelay: '0.25s' }}
@@ -169,15 +309,15 @@ export function HeroSection({ onLeadClick, onInscricaoClick }: HeroSectionProps)
             <p className="text-primary-foreground/50 text-sm uppercase tracking-widest mb-6 font-medium">
               Faltam
             </p>
-            <div className="flex items-center justify-center gap-3 sm:gap-4 md:gap-6">
-              <CountdownUnit value={timeLeft.days} label="Dias" />
-              <div className="text-primary-foreground/40 text-2xl md:text-3xl font-light self-start mt-4 md:mt-6">:</div>
-              <CountdownUnit value={timeLeft.hours} label="Horas" />
-              <div className="text-primary-foreground/40 text-2xl md:text-3xl font-light self-start mt-4 md:mt-6">:</div>
-              <CountdownUnit value={timeLeft.minutes} label="Min" />
-              <div className="text-primary-foreground/40 text-2xl md:text-3xl font-light self-start mt-4 md:mt-6 hidden sm:block">:</div>
+            <div className="flex items-center justify-center gap-2 sm:gap-3 md:gap-4">
+              <FlipCard value={timeLeft.days} label="Dias" />
+              <div className="text-primary-foreground/40 text-2xl md:text-3xl font-light self-start mt-3 md:mt-4">:</div>
+              <FlipCard value={timeLeft.hours} label="Horas" />
+              <div className="text-primary-foreground/40 text-2xl md:text-3xl font-light self-start mt-3 md:mt-4">:</div>
+              <FlipCard value={timeLeft.minutes} label="Min" />
+              <div className="text-primary-foreground/40 text-2xl md:text-3xl font-light self-start mt-3 md:mt-4 hidden sm:block">:</div>
               <div className="hidden sm:block">
-                <CountdownUnit value={timeLeft.seconds} label="Seg" />
+                <FlipCard value={timeLeft.seconds} label="Seg" />
               </div>
             </div>
           </div>
