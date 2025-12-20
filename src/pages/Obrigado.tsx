@@ -14,12 +14,14 @@ export default function Obrigado() {
     const fetchInscrito = async () => {
       if (!accessToken) return;
       
-      // Use edge function to fetch inscrito by access_token
+      // Use edge function with custom header (more secure than URL params)
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-inscrito?access_token=${accessToken}`,
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-inscrito`,
         {
+          method: "GET",
           headers: {
             "Content-Type": "application/json",
+            "x-access-token": accessToken,
           },
         }
       );

@@ -1,12 +1,17 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const VALID_PAYMENT_METHODS = ["pix", "cartao"];
+// Zod schema for strict input validation
+const PaymentSchema = z.object({
+  access_token: z.string().uuid(),
+  metodo: z.enum(["pix", "cartao"]),
+});
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -14,24 +19,25 @@ serve(async (req) => {
   }
 
   try {
-    const { access_token, metodo } = await req.json();
+    const rawBody = await req.json();
     
-    console.log("Processing payment for token:", access_token?.substring(0, 8) + "...");
-
-    // Validate inputs
-    if (!access_token || typeof access_token !== "string") {
-      return new Response(JSON.stringify({ error: "Token de acesso inválido" }), {
+    // Validate with zod schema
+    const parseResult = PaymentSchema.safeParse(rawBody);
+    
+    if (!parseResult.success) {
+      // Log detailed errors server-side only
+      console.log("Validation errors:", parseResult.error.issues);
+      
+      // Return generic error to client
+      return new Response(JSON.stringify({ error: "Dados inválidos." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    if (!metodo || !VALID_PAYMENT_METHODS.includes(metodo)) {
-      return new Response(JSON.stringify({ error: "Método de pagamento inválido" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    const { access_token, metodo } = parseResult.data;
+    
+    console.log("Processing payment for token:", access_token.substring(0, 8) + "...");
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -45,8 +51,11 @@ serve(async (req) => {
       .single();
 
     if (inscritoError || !inscrito) {
-      console.error("Inscrito not found:", inscritoError);
-      return new Response(JSON.stringify({ error: "Inscrição não encontrada" }), {
+      // Log detailed error server-side only
+      console.error("Inscrito lookup failed:", inscritoError?.code);
+      
+      // Return generic error to client
+      return new Response(JSON.stringify({ error: "Não foi possível processar o pagamento." }), {
         status: 404,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -54,7 +63,8 @@ serve(async (req) => {
 
     // Check if already paid
     if (inscrito.status_pagamento === "aprovado") {
-      return new Response(JSON.stringify({ error: "Pagamento já foi realizado" }), {
+      console.log("Payment already completed for inscrito:", inscrito.id);
+      return new Response(JSON.stringify({ error: "Pagamento já foi realizado." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -69,7 +79,8 @@ serve(async (req) => {
       .single();
 
     if (existingPayment) {
-      return new Response(JSON.stringify({ error: "Já existe um pagamento pendente" }), {
+      console.log("Pending payment already exists for inscrito:", inscrito.id);
+      return new Response(JSON.stringify({ error: "Já existe um pagamento em processamento." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -90,8 +101,10 @@ serve(async (req) => {
       .single();
 
     if (pagamentoError) {
-      console.error("Payment creation error:", pagamentoError);
-      return new Response(JSON.stringify({ error: "Erro ao processar pagamento" }), {
+      // Log detailed error server-side only
+      console.error("Payment creation failed:", pagamentoError.code, pagamentoError.message);
+      
+      return new Response(JSON.stringify({ error: "Não foi possível processar o pagamento." }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -107,7 +120,7 @@ serve(async (req) => {
       .eq("id", pagamento.id);
 
     if (approveError) {
-      console.error("Payment approval error:", approveError);
+      console.error("Payment approval simulation failed:", approveError.code);
     }
 
     // Update inscrito status
@@ -126,8 +139,10 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
+    // Log detailed error server-side only
     console.error("Process payment error:", error);
-    return new Response(JSON.stringify({ error: "Erro interno do servidor" }), {
+    
+    return new Response(JSON.stringify({ error: "Erro ao processar o pagamento." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

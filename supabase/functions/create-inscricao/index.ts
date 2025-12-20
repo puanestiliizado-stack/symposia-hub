@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -13,8 +14,24 @@ const TICKET_PRICES: Record<string, number> = {
   vip: 250,
 };
 
-const VALID_PERFIS = ["pai_cuidador", "profissional_saude", "educador", "estudante"];
-const VALID_TICKET_TYPES = ["estudante", "profissional", "vip"];
+// Zod schema for strict input validation
+const InscricaoSchema = z.object({
+  nome: z.string()
+    .min(1)
+    .max(100)
+    .transform(val => val.trim())
+    .refine(val => val.length >= 2, { message: "Nome deve ter pelo menos 2 caracteres" }),
+  email: z.string()
+    .email()
+    .max(255)
+    .transform(val => val.toLowerCase().trim()),
+  whatsapp: z.string()
+    .min(1)
+    .transform(val => val.replace(/\D/g, ""))
+    .refine(val => val.length >= 10 && val.length <= 15, { message: "WhatsApp deve ter entre 10 e 15 dígitos" }),
+  perfil: z.enum(["pai_cuidador", "profissional_saude", "educador", "estudante"]),
+  tipo_ingresso: z.enum(["estudante", "profissional", "vip"]),
+});
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -22,51 +39,25 @@ serve(async (req) => {
   }
 
   try {
-    const { nome, email, whatsapp, perfil, tipo_ingresso } = await req.json();
+    const rawBody = await req.json();
     
-    console.log("Creating inscricao:", { nome, email, perfil, tipo_ingresso });
-
-    // Server-side validation
-    const errors: string[] = [];
-
-    // Validate nome
-    if (!nome || typeof nome !== "string") {
-      errors.push("Nome é obrigatório");
-    } else if (nome.trim().length < 2 || nome.trim().length > 100) {
-      errors.push("Nome deve ter entre 2 e 100 caracteres");
-    }
-
-    // Validate email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || typeof email !== "string") {
-      errors.push("E-mail é obrigatório");
-    } else if (!emailRegex.test(email) || email.length > 255) {
-      errors.push("E-mail inválido");
-    }
-
-    // Validate whatsapp (Brazilian format or international)
-    const whatsappClean = whatsapp?.replace(/\D/g, "") || "";
-    if (!whatsapp || whatsappClean.length < 10 || whatsappClean.length > 15) {
-      errors.push("WhatsApp inválido");
-    }
-
-    // Validate perfil
-    if (!perfil || !VALID_PERFIS.includes(perfil)) {
-      errors.push("Perfil inválido");
-    }
-
-    // Validate tipo_ingresso
-    if (!tipo_ingresso || !VALID_TICKET_TYPES.includes(tipo_ingresso)) {
-      errors.push("Tipo de ingresso inválido");
-    }
-
-    if (errors.length > 0) {
-      console.log("Validation errors:", errors);
-      return new Response(JSON.stringify({ error: errors.join(", ") }), {
+    // Validate with zod schema
+    const parseResult = InscricaoSchema.safeParse(rawBody);
+    
+    if (!parseResult.success) {
+      // Log detailed errors server-side only
+      console.log("Validation errors:", parseResult.error.issues);
+      
+      // Return generic error to client
+      return new Response(JSON.stringify({ error: "Dados inválidos. Verifique os campos e tente novamente." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const { nome, email, whatsapp, perfil, tipo_ingresso } = parseResult.data;
+    
+    console.log("Creating inscricao for:", email);
 
     // SERVER-SIDE price calculation - cannot be manipulated
     const valor = TICKET_PRICES[tipo_ingresso];
@@ -78,9 +69,9 @@ serve(async (req) => {
     const { data, error } = await supabase
       .from("inscritos")
       .insert({
-        nome: nome.trim(),
-        email: email.toLowerCase().trim(),
-        whatsapp: whatsappClean,
+        nome,
+        email,
+        whatsapp,
         perfil,
         tipo_ingresso,
         valor,
@@ -89,8 +80,11 @@ serve(async (req) => {
       .single();
 
     if (error) {
-      console.error("Database error:", error);
-      return new Response(JSON.stringify({ error: "Erro ao criar inscrição" }), {
+      // Log detailed error server-side only
+      console.error("Database error:", error.code, error.message);
+      
+      // Return generic error to client
+      return new Response(JSON.stringify({ error: "Não foi possível processar sua inscrição. Tente novamente." }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -106,8 +100,10 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
+    // Log detailed error server-side only
     console.error("Create inscricao error:", error);
-    return new Response(JSON.stringify({ error: "Erro interno do servidor" }), {
+    
+    return new Response(JSON.stringify({ error: "Erro ao processar sua solicitação." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
