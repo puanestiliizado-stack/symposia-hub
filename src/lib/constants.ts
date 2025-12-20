@@ -1,8 +1,8 @@
 // Event Data (Fictitious - Replace with real data later)
 export const EVENT_DATA = {
   name: "II Simpósio TEA & TDAH",
-  date: "20 de Junho de 2025",
-  dateISO: "2025-06-20T08:00:00",
+  date: "20 de Junho de 2026",
+  dateISO: "2026-06-20T08:00:00",
   time: "8h às 18h",
   location: "Centro de Convenções - Cidade Fictícia/SP",
   address: "Av. das Flores, 1000 - Centro",
