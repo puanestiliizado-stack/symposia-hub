@@ -2,26 +2,37 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
 import { EVENT_DATA, TICKET_TYPES } from "@/lib/constants";
 import { CheckCircle2, Calendar, Clock, MapPin, Gift, MessageCircle, Instagram, Home } from "lucide-react";
 
 export default function Obrigado() {
-  const { inscritoId } = useParams();
+  // Now using access_token instead of inscritoId for security
+  const { inscritoId: accessToken } = useParams();
   const [inscrito, setInscrito] = useState<any>(null);
 
   useEffect(() => {
     const fetchInscrito = async () => {
-      if (!inscritoId) return;
-      const { data } = await supabase
-        .from("inscritos")
-        .select("*")
-        .eq("id", inscritoId)
-        .single();
-      setInscrito(data);
+      if (!accessToken) return;
+      
+      // Use edge function to fetch inscrito by access_token
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-inscrito?access_token=${accessToken}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      
+      if (response.ok) {
+        const data = await response.json();
+        if (!data?.error) {
+          setInscrito(data);
+        }
+      }
     };
     fetchInscrito();
-  }, [inscritoId]);
+  }, [accessToken]);
 
   const ticket = inscrito ? TICKET_TYPES[inscrito.tipo_ingresso as keyof typeof TICKET_TYPES] : null;
 

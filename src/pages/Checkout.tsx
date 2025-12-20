@@ -7,7 +7,8 @@ import { TICKET_TYPES, EVENT_DATA } from "@/lib/constants";
 import { CreditCard, QrCode, Loader2, ArrowLeft } from "lucide-react";
 
 export default function Checkout() {
-  const { inscritoId } = useParams();
+  // Now using access_token instead of inscritoId for security
+  const { inscritoId: accessToken } = useParams();
   const navigate = useNavigate();
   const [inscrito, setInscrito] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -16,48 +17,69 @@ export default function Checkout() {
 
   useEffect(() => {
     const fetchInscrito = async () => {
-      if (!inscritoId) return;
+      if (!accessToken) return;
       
-      const { data, error } = await supabase
-        .from("inscritos")
-        .select("*")
-        .eq("id", inscritoId)
-        .single();
+      // Use edge function to fetch inscrito by access_token
+      const { data, error } = await supabase.functions.invoke("get-inscrito", {
+        body: {},
+        headers: {},
+      });
       
-      if (error || !data) {
+      // Since we can't pass query params easily, let's use a GET-style approach
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-inscrito?access_token=${accessToken}`,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      
+      if (!response.ok) {
         navigate("/");
         return;
       }
       
-      setInscrito(data);
+      const inscritoData = await response.json();
+      
+      if (inscritoData?.error) {
+        navigate("/");
+        return;
+      }
+      
+      setInscrito(inscritoData);
       setLoading(false);
     };
     
     fetchInscrito();
-  }, [inscritoId, navigate]);
+  }, [accessToken, navigate]);
 
-  const handleSimulatePayment = async () => {
+  const handleProcessPayment = async () => {
     setProcessing(true);
     
-    // Simulate payment processing
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    // Create payment record
-    await supabase.from("pagamentos").insert({
-      inscrito_id: inscritoId,
-      valor: inscrito.valor,
-      metodo: paymentMethod,
-      status: "aprovado",
-      referencia_externa: `SIM-${Date.now()}`,
-    });
-    
-    // Update inscrito status
-    await supabase
-      .from("inscritos")
-      .update({ status_pagamento: "aprovado" })
-      .eq("id", inscritoId);
-    
-    navigate(`/obrigado/${inscritoId}`);
+    try {
+      // Use edge function for server-side payment processing
+      const { data, error } = await supabase.functions.invoke("process-payment", {
+        body: {
+          access_token: accessToken,
+          metodo: paymentMethod,
+        },
+      });
+
+      if (error) throw error;
+      
+      if (data?.error) {
+        console.error("Payment error:", data.error);
+        setProcessing(false);
+        return;
+      }
+      
+      // Navigate to thank you page using access_token
+      navigate(`/obrigado/${accessToken}`);
+    } catch (error) {
+      console.error("Payment processing error:", error);
+      setProcessing(false);
+    }
   };
 
   if (loading) {
@@ -194,7 +216,7 @@ export default function Checkout() {
               <Button 
                 className="w-full" 
                 size="lg"
-                onClick={handleSimulatePayment}
+                onClick={handleProcessPayment}
                 disabled={processing}
               >
                 {processing ? (
