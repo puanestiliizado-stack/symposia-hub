@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 // Restrict CORS to same origin for security
 const corsHeaders = {
@@ -27,6 +28,16 @@ function checkRateLimit(ip: string): boolean {
   entry.count++;
   return true;
 }
+
+// Zod schema for chat message validation
+const MessageSchema = z.object({
+  role: z.enum(["user", "assistant", "system"]),
+  content: z.string().max(2000),
+});
+
+const ChatRequestSchema = z.object({
+  messages: z.array(MessageSchema).max(50),
+});
 
 const systemPrompt = `Você é a assistente virtual do II Simpósio TEA & TDAH, um evento especializado em Transtorno do Espectro Autista e Transtorno de Déficit de Atenção e Hiperatividade.
 
@@ -101,41 +112,35 @@ serve(async (req) => {
       });
     }
 
-    const { messages } = await req.json();
+    const rawBody = await req.json();
 
-    // Input validation
-    if (!messages || !Array.isArray(messages)) {
-      return new Response(JSON.stringify({ error: "Mensagens inválidas" }), {
+    // Validate with zod schema
+    const parseResult = ChatRequestSchema.safeParse(rawBody);
+    
+    if (!parseResult.success) {
+      // Log detailed errors server-side only
+      console.log("Validation errors:", parseResult.error.issues);
+      
+      // Return generic error to client
+      return new Response(JSON.stringify({ error: "Formato de mensagem inválido." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    if (messages.length > 50) {
-      return new Response(JSON.stringify({ error: "Histórico de mensagens muito longo" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    // Validate message content length
-    for (const msg of messages) {
-      if (msg.content && msg.content.length > 2000) {
-        return new Response(JSON.stringify({ error: "Mensagem muito longa" }), {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-    }
+    const { messages } = parseResult.data;
 
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {
       console.error("LOVABLE_API_KEY is not configured");
-      throw new Error("LOVABLE_API_KEY is not configured");
+      return new Response(JSON.stringify({ error: "Serviço temporariamente indisponível." }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
-    console.log("Processing chat request with", messages?.length || 0, "messages");
+    console.log("Processing chat request with", messages.length, "messages");
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -154,23 +159,19 @@ serve(async (req) => {
     });
 
     if (!response.ok) {
+      // Log detailed error server-side only
       const errorText = await response.text();
       console.error("AI gateway error:", response.status, errorText);
       
       if (response.status === 429) {
-        return new Response(JSON.stringify({ error: "Muitas requisições. Aguarde um momento e tente novamente." }), {
+        return new Response(JSON.stringify({ error: "Muitas requisições. Aguarde um momento." }), {
           status: 429,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ error: "Serviço temporariamente indisponível." }), {
-          status: 402,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
       
-      return new Response(JSON.stringify({ error: "Erro ao processar sua mensagem." }), {
+      // Return generic error to client
+      return new Response(JSON.stringify({ error: "Não foi possível processar sua mensagem." }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -182,8 +183,10 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "text/event-stream" },
     });
   } catch (error) {
+    // Log detailed error server-side only
     console.error("Chat function error:", error);
-    return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Erro desconhecido" }), {
+    
+    return new Response(JSON.stringify({ error: "Erro ao processar sua solicitação." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

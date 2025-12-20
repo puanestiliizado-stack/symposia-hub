@@ -19,18 +19,14 @@ export default function Checkout() {
     const fetchInscrito = async () => {
       if (!accessToken) return;
       
-      // Use edge function to fetch inscrito by access_token
-      const { data, error } = await supabase.functions.invoke("get-inscrito", {
-        body: {},
-        headers: {},
-      });
-      
-      // Since we can't pass query params easily, let's use a GET-style approach
+      // Use edge function with custom header (more secure than URL params)
       const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-inscrito?access_token=${accessToken}`,
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-inscrito`,
         {
+          method: "GET",
           headers: {
             "Content-Type": "application/json",
+            "x-access-token": accessToken,
           },
         }
       );

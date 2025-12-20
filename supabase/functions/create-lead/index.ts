@@ -1,12 +1,25 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const VALID_PERFIS = ["pai_cuidador", "profissional_saude", "educador", "estudante"];
+// Zod schema for strict input validation
+const LeadSchema = z.object({
+  nome: z.string()
+    .min(1)
+    .max(100)
+    .transform(val => val.trim())
+    .refine(val => val.length >= 2, { message: "Nome deve ter pelo menos 2 caracteres" }),
+  whatsapp: z.string()
+    .min(1)
+    .transform(val => val.replace(/\D/g, ""))
+    .refine(val => val.length >= 10 && val.length <= 15, { message: "WhatsApp deve ter entre 10 e 15 dígitos" }),
+  perfil: z.enum(["pai_cuidador", "profissional_saude", "educador", "estudante"]),
+});
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -14,38 +27,25 @@ serve(async (req) => {
   }
 
   try {
-    const { nome, whatsapp, perfil } = await req.json();
+    const rawBody = await req.json();
     
-    console.log("Creating lead:", { nome, perfil });
-
-    // Server-side validation
-    const errors: string[] = [];
-
-    // Validate nome
-    if (!nome || typeof nome !== "string") {
-      errors.push("Nome é obrigatório");
-    } else if (nome.trim().length < 2 || nome.trim().length > 100) {
-      errors.push("Nome deve ter entre 2 e 100 caracteres");
-    }
-
-    // Validate whatsapp (Brazilian format or international)
-    const whatsappClean = whatsapp?.replace(/\D/g, "") || "";
-    if (!whatsapp || whatsappClean.length < 10 || whatsappClean.length > 15) {
-      errors.push("WhatsApp inválido");
-    }
-
-    // Validate perfil
-    if (!perfil || !VALID_PERFIS.includes(perfil)) {
-      errors.push("Perfil inválido");
-    }
-
-    if (errors.length > 0) {
-      console.log("Validation errors:", errors);
-      return new Response(JSON.stringify({ error: errors.join(", ") }), {
+    // Validate with zod schema
+    const parseResult = LeadSchema.safeParse(rawBody);
+    
+    if (!parseResult.success) {
+      // Log detailed errors server-side only
+      console.log("Validation errors:", parseResult.error.issues);
+      
+      // Return generic error to client
+      return new Response(JSON.stringify({ error: "Dados inválidos. Verifique os campos e tente novamente." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    const { nome, whatsapp, perfil } = parseResult.data;
+    
+    console.log("Creating lead for perfil:", perfil);
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -54,16 +54,19 @@ serve(async (req) => {
     const { data, error } = await supabase
       .from("leads")
       .insert({
-        nome: nome.trim(),
-        whatsapp: whatsappClean,
+        nome,
+        whatsapp,
         perfil,
       })
       .select("id")
       .single();
 
     if (error) {
-      console.error("Database error:", error);
-      return new Response(JSON.stringify({ error: "Erro ao salvar interesse" }), {
+      // Log detailed error server-side only
+      console.error("Database error:", error.code, error.message);
+      
+      // Return generic error to client
+      return new Response(JSON.stringify({ error: "Não foi possível salvar seu interesse. Tente novamente." }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -76,8 +79,10 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
+    // Log detailed error server-side only
     console.error("Create lead error:", error);
-    return new Response(JSON.stringify({ error: "Erro interno do servidor" }), {
+    
+    return new Response(JSON.stringify({ error: "Erro ao processar sua solicitação." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
