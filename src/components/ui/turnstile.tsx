@@ -20,9 +20,10 @@ declare global {
   }
 }
 
-// Cloudflare Turnstile Site Key (public - safe to expose)
-// Replace with your actual site key from Cloudflare Dashboard
-const TURNSTILE_SITE_KEY = "0x4AAAAAAAxxxxxxxxxxx"; // TODO: Replace with your site key
+// Cloudflare Turnstile Site Key (public)
+// Configure via build-time env `VITE_TURNSTILE_SITE_KEY` (recommended).
+// If empty, the widget will not render and forms will be blocked.
+const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY ?? "").trim();
 
 interface TurnstileProps {
   onVerify: (token: string) => void;
@@ -69,6 +70,11 @@ export function Turnstile({
   }, []);
 
   useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) {
+      console.warn("Turnstile site key is not configured.");
+      onError?.();
+      return;
+    }
     if (!isLoaded || !containerRef.current || !window.turnstile) return;
 
     // Render the widget
@@ -88,6 +94,14 @@ export function Turnstile({
       }
     };
   }, [isLoaded, onVerify, onError, onExpire, theme, size]);
+
+  if (!TURNSTILE_SITE_KEY) {
+    return (
+      <div className={`${className ?? ""} text-sm text-muted-foreground`}>
+        CAPTCHA não configurado.
+      </div>
+    );
+  }
 
   return <div ref={containerRef} className={className} />;
 }
