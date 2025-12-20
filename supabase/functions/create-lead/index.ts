@@ -19,7 +19,37 @@ const LeadSchema = z.object({
     .transform(val => val.replace(/\D/g, ""))
     .refine(val => val.length >= 10 && val.length <= 15, { message: "WhatsApp deve ter entre 10 e 15 dígitos" }),
   perfil: z.enum(["pai_cuidador", "profissional_saude", "educador", "estudante"]),
+  turnstile_token: z.string().min(1, "Token de verificação é obrigatório"),
 });
+
+// Verify Turnstile token with Cloudflare
+async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
+  const secretKey = Deno.env.get("TURNSTILE_SECRET_KEY");
+  
+  if (!secretKey) {
+    console.error("TURNSTILE_SECRET_KEY not configured");
+    return false;
+  }
+
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        secret: secretKey,
+        response: token,
+        remoteip: ip,
+      }),
+    });
+
+    const result = await response.json();
+    console.log("Turnstile verification result:", result.success);
+    return result.success === true;
+  } catch (error) {
+    console.error("Turnstile verification error:", error);
+    return false;
+  }
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -27,6 +57,10 @@ serve(async (req) => {
   }
 
   try {
+    const clientIP = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || 
+                     req.headers.get("cf-connecting-ip") || 
+                     "unknown";
+
     const rawBody = await req.json();
     
     // Validate with zod schema
@@ -43,7 +77,17 @@ serve(async (req) => {
       });
     }
 
-    const { nome, whatsapp, perfil } = parseResult.data;
+    const { nome, whatsapp, perfil, turnstile_token } = parseResult.data;
+
+    // Verify Turnstile token
+    const isHuman = await verifyTurnstile(turnstile_token, clientIP);
+    if (!isHuman) {
+      console.log("Turnstile verification failed for IP:", clientIP);
+      return new Response(JSON.stringify({ error: "Verificação de segurança falhou. Tente novamente." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     
     console.log("Creating lead for perfil:", perfil);
 

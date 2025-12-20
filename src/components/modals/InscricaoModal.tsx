@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { Loader2 } from "lucide-react";
+import { Turnstile, useTurnstile } from "@/components/ui/turnstile";
 
 type TicketKey = keyof typeof TICKET_TYPES;
 
@@ -36,6 +37,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
     tipoIngresso: preSelectedTicket || "profissional",
   });
   const { toast } = useToast();
+  const turnstile = useTurnstile();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,6 +46,15 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
       toast({
         title: "Campos obrigatórios",
         description: "Por favor, preencha todos os campos.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!turnstile.token) {
+      toast({
+        title: "Verificação necessária",
+        description: "Por favor, complete a verificação de segurança.",
         variant: "destructive",
       });
       return;
@@ -60,6 +71,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
           whatsapp: formData.whatsapp,
           perfil: formData.perfil,
           tipo_ingresso: formData.tipoIngresso,
+          turnstile_token: turnstile.token,
         },
       });
 
@@ -71,6 +83,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
           description: data.error,
           variant: "destructive",
         });
+        turnstile.reset();
         return;
       }
 
@@ -84,6 +97,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
         description: "Não foi possível processar sua inscrição. Tente novamente.",
         variant: "destructive",
       });
+      turnstile.reset();
     } finally {
       setLoading(false);
     }
@@ -188,7 +202,28 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
             </RadioGroup>
           </div>
 
-          <Button type="submit" className="w-full" size="lg" disabled={loading}>
+          <div className="flex justify-center py-2">
+            <Turnstile
+              onVerify={turnstile.handleVerify}
+              onError={turnstile.handleError}
+              onExpire={turnstile.handleExpire}
+              theme="auto"
+              size="normal"
+            />
+          </div>
+
+          {turnstile.error && (
+            <p className="text-sm text-destructive text-center">
+              Erro na verificação. Por favor, tente novamente.
+            </p>
+          )}
+
+          <Button 
+            type="submit" 
+            className="w-full" 
+            size="lg" 
+            disabled={loading || !turnstile.isVerified}
+          >
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
