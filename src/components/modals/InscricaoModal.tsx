@@ -52,25 +52,31 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
     setLoading(true);
     
     try {
-      const ticketPrice = TICKET_TYPES[formData.tipoIngresso as keyof typeof TICKET_TYPES].price;
-      
-      const { data, error } = await supabase
-        .from("inscritos")
-        .insert({
+      // Use edge function for server-side validation and price calculation
+      const { data, error } = await supabase.functions.invoke("create-inscricao", {
+        body: {
           nome: formData.nome,
           email: formData.email,
           whatsapp: formData.whatsapp,
-          perfil: formData.perfil as "pai_cuidador" | "profissional_saude" | "educador" | "estudante",
-          tipo_ingresso: formData.tipoIngresso as "estudante" | "profissional" | "vip",
-          valor: ticketPrice,
-        })
-        .select()
-        .single();
+          perfil: formData.perfil,
+          tipo_ingresso: formData.tipoIngresso,
+        },
+      });
 
       if (error) throw error;
+      
+      if (data?.error) {
+        toast({
+          title: "Erro de validação",
+          description: data.error,
+          variant: "destructive",
+        });
+        return;
+      }
 
       onOpenChange(false);
-      navigate(`/checkout/${data.id}`);
+      // Navigate using access_token instead of ID for security
+      navigate(`/checkout/${data.access_token}`);
     } catch (error) {
       console.error("Error saving inscrito:", error);
       toast({
@@ -103,6 +109,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
               placeholder="Seu nome"
               value={formData.nome}
               onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+              maxLength={100}
             />
           </div>
 
@@ -114,6 +121,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
               placeholder="seu@email.com"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              maxLength={255}
             />
           </div>
 
@@ -124,6 +132,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
               placeholder="(00) 00000-0000"
               value={formData.whatsapp}
               onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+              maxLength={20}
             />
           </div>
 

@@ -38,15 +38,25 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
     setLoading(true);
     
     try {
-      const { error } = await supabase
-        .from("leads")
-        .insert({
+      // Use edge function for server-side validation
+      const { data, error } = await supabase.functions.invoke("create-lead", {
+        body: {
           nome: formData.nome,
           whatsapp: formData.whatsapp,
-          perfil: formData.perfil as "pai_cuidador" | "profissional_saude" | "educador" | "estudante",
-        });
+          perfil: formData.perfil,
+        },
+      });
 
       if (error) throw error;
+      
+      if (data?.error) {
+        toast({
+          title: "Erro de validação",
+          description: data.error,
+          variant: "destructive",
+        });
+        return;
+      }
 
       toast({
         title: "Sucesso!",
@@ -87,6 +97,7 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
               placeholder="Seu nome"
               value={formData.nome}
               onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+              maxLength={100}
             />
           </div>
 
@@ -97,6 +108,7 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
               placeholder="(00) 00000-0000"
               value={formData.whatsapp}
               onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+              maxLength={20}
             />
           </div>
 

@@ -31,15 +31,13 @@ export default function AdminRegister() {
       if (error) throw error;
 
       if (data.user) {
-        // Add admin role automatically for this prototype
-        await supabase.from("user_roles").insert({
-          user_id: data.user.id,
-          role: "admin",
-        });
+        // NOTE: Admin role assignment has been removed for security
+        // Admin roles must be assigned manually by existing admins
+        // This registration creates a regular user account only
 
         toast({
           title: "Conta criada com sucesso!",
-          description: "Você já pode fazer login.",
+          description: "Você já pode fazer login. Entre em contato com um administrador para obter acesso ao painel.",
         });
         
         navigate("/admin/login");
@@ -62,8 +60,8 @@ export default function AdminRegister() {
           <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-primary-foreground font-bold text-xl">S</span>
           </div>
-          <CardTitle className="font-display text-2xl">Criar Conta Admin</CardTitle>
-          <CardDescription>Registre-se para acessar o painel administrativo</CardDescription>
+          <CardTitle className="font-display text-2xl">Criar Conta</CardTitle>
+          <CardDescription>Registre-se para acessar a plataforma</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleRegister} className="space-y-4">
@@ -76,6 +74,7 @@ export default function AdminRegister() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="seu@email.com"
                 required
+                maxLength={255}
               />
             </div>
             <div className="space-y-2">

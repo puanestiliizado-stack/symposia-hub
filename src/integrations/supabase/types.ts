@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       inscritos: {
         Row: {
+          access_token: string | null
           created_at: string
           email: string
           id: string
@@ -27,6 +28,7 @@ export type Database = {
           whatsapp: string
         }
         Insert: {
+          access_token?: string | null
           created_at?: string
           email: string
           id?: string
@@ -38,6 +40,7 @@ export type Database = {
           whatsapp: string
         }
         Update: {
+          access_token?: string | null
           created_at?: string
           email?: string
           id?: string
