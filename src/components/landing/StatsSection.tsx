@@ -52,16 +52,21 @@ export function StatsSection() {
           ))}
         </div>
 
-        {/* Video placeholder */}
+        {/* Aftermovie Video */}
         <div className="mt-20 animate-fade-up" style={{ animationDelay: "0.6s" }}>
-          <div className="aspect-video max-w-4xl mx-auto rounded-3xl overflow-hidden bg-primary-foreground/10 flex items-center justify-center backdrop-blur-sm border border-primary-foreground/10 hover:bg-primary-foreground/15 transition-all duration-500 group cursor-pointer">
-            <div className="text-center">
-              <div className="w-24 h-24 rounded-full bg-primary-foreground/20 flex items-center justify-center mx-auto mb-6 group-hover:bg-primary-foreground/30 transition-all duration-500 group-hover:scale-110">
-                <div className="w-0 h-0 border-t-[12px] border-t-transparent border-l-[20px] border-l-primary-foreground border-b-[12px] border-b-transparent ml-2" />
-              </div>
-              <p className="text-primary-foreground/60 font-medium">Aftermovie - Em breve</p>
-            </div>
+          <div className="aspect-video max-w-4xl mx-auto rounded-3xl overflow-hidden shadow-2xl border border-primary-foreground/10">
+            <video 
+              className="w-full h-full object-cover"
+              controls
+              poster="/videos/aftermovie-poster.jpg"
+            >
+              <source src="/videos/aftermovie.mp4" type="video/mp4" />
+              Seu navegador não suporta vídeos.
+            </video>
           </div>
+          <p className="text-center text-primary-foreground/60 font-medium mt-6">
+            Aftermovie - Edição 2024
+          </p>
         </div>
       </div>
     </section>
