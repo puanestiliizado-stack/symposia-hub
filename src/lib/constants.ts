@@ -74,10 +74,10 @@ export const SPEAKERS = [
 ];
 
 export const STATS = [
-  { value: "300+", label: "Participantes" },
-  { value: "15+", label: "Cidades" },
-  { value: "20+", label: "Palestrantes" },
-  { value: "98%", label: "Satisfação" },
+  { value: "150", label: "Participantes" },
+  { value: "13", label: "Cidades" },
+  { value: "8", label: "Palestrantes" },
+  { value: "97%", label: "Satisfação" },
 ];
 
 export const AUDIENCE_PROFILES = [
