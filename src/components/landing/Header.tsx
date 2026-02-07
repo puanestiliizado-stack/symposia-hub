@@ -23,7 +23,7 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
     <header 
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
         isScrolled 
-          ? 'bg-background/95 backdrop-blur-xl shadow-lg border-b border-border/50' 
+          ? 'bg-primary shadow-xl' 
           : 'bg-transparent'
       }`}
     >
@@ -31,14 +31,12 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
         <div className="flex items-center gap-3">
           <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-500 ${
             isScrolled 
-              ? 'bg-primary shadow-lg' 
+              ? 'bg-primary-foreground/20' 
               : 'bg-primary-foreground/20 backdrop-blur-sm'
           }`}>
-            <span className={`font-bold text-xl ${isScrolled ? 'text-primary-foreground' : 'text-primary-foreground'}`}>S</span>
+            <span className="font-bold text-xl text-primary-foreground">S</span>
           </div>
-          <span className={`font-display font-semibold text-lg hidden sm:block transition-colors duration-500 ${
-            isScrolled ? 'text-foreground' : 'text-primary-foreground'
-          }`}>
+          <span className="font-display font-semibold text-lg hidden sm:block transition-colors duration-500 text-primary-foreground">
             Simpósio TEA & TDAH
           </span>
         </div>
@@ -47,25 +45,19 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
         <nav className="hidden md:flex items-center gap-8">
           <a 
             href="#sobre" 
-            className={`font-medium transition-all duration-300 hover:opacity-100 ${
-              isScrolled ? 'text-muted-foreground hover:text-foreground' : 'text-primary-foreground/80 hover:text-primary-foreground'
-            }`}
+            className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
           >
             Sobre
           </a>
           <a 
             href="#palestrantes" 
-            className={`font-medium transition-all duration-300 hover:opacity-100 ${
-              isScrolled ? 'text-muted-foreground hover:text-foreground' : 'text-primary-foreground/80 hover:text-primary-foreground'
-            }`}
+            className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
           >
             Palestrantes
           </a>
           <a 
             href="#ingressos" 
-            className={`font-medium transition-all duration-300 hover:opacity-100 ${
-              isScrolled ? 'text-muted-foreground hover:text-foreground' : 'text-primary-foreground/80 hover:text-primary-foreground'
-            }`}
+            className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
           >
             Ingressos
           </a>
@@ -73,18 +65,14 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
             variant="outline" 
             size="sm" 
             onClick={onLeadClick}
-            className={`rounded-xl px-5 transition-all duration-500 ${
-              isScrolled 
-                ? 'border-border hover:bg-muted' 
-                : 'border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 backdrop-blur-sm'
-            }`}
+            className="rounded-xl px-5 border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 transition-all duration-500"
           >
             Mais Informações
           </Button>
           <Button 
             size="sm" 
             onClick={onInscricaoClick}
-            className="rounded-xl px-5 shadow-lg hover:shadow-xl transition-all duration-500 hover:-translate-y-0.5"
+            className="rounded-xl px-5 bg-primary-foreground text-primary hover:bg-primary-foreground/90 shadow-lg hover:shadow-xl transition-all duration-500 hover:-translate-y-0.5"
           >
             Inscreva-se
           </Button>
@@ -92,15 +80,13 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
 
         {/* Mobile Menu Button */}
         <button
-          className={`md:hidden p-2 rounded-xl transition-all duration-300 ${
-            isScrolled ? 'hover:bg-muted' : 'hover:bg-primary-foreground/10'
-          }`}
+          className="md:hidden p-2 rounded-xl transition-all duration-300 hover:bg-primary-foreground/10"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           aria-label="Toggle menu"
         >
           {isMenuOpen 
-            ? <X className={`w-6 h-6 ${isScrolled ? 'text-foreground' : 'text-primary-foreground'}`} /> 
-            : <Menu className={`w-6 h-6 ${isScrolled ? 'text-foreground' : 'text-primary-foreground'}`} />
+            ? <X className="w-6 h-6 text-primary-foreground" /> 
+            : <Menu className="w-6 h-6 text-primary-foreground" />
           }
         </button>
       </div>
