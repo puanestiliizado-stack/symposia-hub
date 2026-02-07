@@ -41,30 +41,18 @@ export function HeroSection() {
   const timeLeft = useCountdown("2026-04-19T08:00:00");
 
   return (
-    <section className="relative min-h-screen w-full overflow-hidden flex flex-col items-center justify-between py-24 px-6 bg-gradient-to-b from-[hsl(210,70%,85%)] via-[hsl(210,60%,88%)] to-[hsl(210,50%,92%)]">
-      
-      {/* Top - Event name minimal */}
-      <div className="text-center space-y-2 animate-fade-up">
-        <p className="text-foreground/50 text-sm tracking-[0.3em] uppercase font-medium">
-          Segunda Edição
-        </p>
-        <h1 className="font-display text-2xl md:text-3xl font-semibold text-foreground/80 tracking-wide">
-          Simpósio Piauiense de TEA & TDAH
-        </h1>
-      </div>
-
-      {/* Center - Logo smaller and centered */}
-      <div className="flex-1 flex items-center justify-center py-8">
+    <section className="w-full bg-gradient-to-b from-[hsl(210,70%,85%)] via-[hsl(210,60%,88%)] to-background">
+      {/* Main image - Full prominence */}
+      <div className="w-full">
         <img 
           src={heroBackground} 
           alt="II Simpósio Piauiense de TEA & TDAH" 
-          className="w-full max-w-md md:max-w-lg h-auto object-contain animate-fade-up drop-shadow-xl"
-          style={{ animationDelay: '0.1s' }}
+          className="w-full h-auto object-contain"
         />
       </div>
 
-      {/* Bottom - Date and clean countdown */}
-      <div className="text-center space-y-6 animate-fade-up" style={{ animationDelay: '0.2s' }}>
+      {/* Date and countdown - Below image */}
+      <div className="py-12 px-6 text-center space-y-6 bg-background">
         {/* Date */}
         <p className="text-foreground/60 text-base md:text-lg font-light tracking-widest">
           19 de Abril de 2026
@@ -81,13 +69,6 @@ export function HeroSection() {
           <div className="hidden sm:block">
             <CountdownUnit value={timeLeft.seconds} label="seg" />
           </div>
-        </div>
-      </div>
-
-      {/* Scroll indicator */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 animate-bounce">
-        <div className="w-6 h-10 border border-foreground/20 rounded-full flex items-start justify-center p-1.5">
-          <div className="w-1 h-2 bg-foreground/30 rounded-full animate-pulse" />
         </div>
       </div>
     </section>
