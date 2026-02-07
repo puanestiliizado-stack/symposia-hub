@@ -41,45 +41,53 @@ export function HeroSection() {
   const timeLeft = useCountdown("2026-04-19T08:00:00");
 
   return (
-    <section className="relative min-h-screen w-full overflow-hidden flex flex-col">
-      {/* Full-screen background image */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{
-          backgroundImage: `url(${heroBackground})`,
-        }}
-      />
+    <section className="relative min-h-screen w-full overflow-hidden flex flex-col items-center justify-between py-24 px-6 bg-gradient-to-b from-[hsl(210,70%,85%)] via-[hsl(210,60%,88%)] to-[hsl(210,50%,92%)]">
       
-      {/* Subtle gradient for content readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/30" />
+      {/* Top - Event name minimal */}
+      <div className="text-center space-y-2 animate-fade-up">
+        <p className="text-foreground/50 text-sm tracking-[0.3em] uppercase font-medium">
+          Segunda Edição
+        </p>
+        <h1 className="font-display text-2xl md:text-3xl font-semibold text-foreground/80 tracking-wide">
+          Simpósio Piauiense de TEA & TDAH
+        </h1>
+      </div>
 
-      {/* Bottom content area */}
-      <div className="relative z-10 mt-auto pb-16 px-6">
-        <div className="max-w-4xl mx-auto text-center space-y-6">
-          {/* Date - Minimal */}
-          <p className="text-white/90 text-lg md:text-xl font-light tracking-widest uppercase">
-            19 de Abril 2026
-          </p>
+      {/* Center - Logo smaller and centered */}
+      <div className="flex-1 flex items-center justify-center py-8">
+        <img 
+          src={heroBackground} 
+          alt="II Simpósio Piauiense de TEA & TDAH" 
+          className="w-full max-w-md md:max-w-lg h-auto object-contain animate-fade-up drop-shadow-xl"
+          style={{ animationDelay: '0.1s' }}
+        />
+      </div>
 
-          {/* Countdown - Subtle */}
-          <div className="flex items-center justify-center gap-4 md:gap-6">
-            <CountdownUnit value={timeLeft.days} label="dias" />
-            <span className="text-white/40 text-2xl font-light">:</span>
-            <CountdownUnit value={timeLeft.hours} label="horas" />
-            <span className="text-white/40 text-2xl font-light">:</span>
-            <CountdownUnit value={timeLeft.minutes} label="min" />
-            <span className="text-white/40 text-2xl font-light hidden sm:block">:</span>
-            <div className="hidden sm:block">
-              <CountdownUnit value={timeLeft.seconds} label="seg" />
-            </div>
+      {/* Bottom - Date and clean countdown */}
+      <div className="text-center space-y-6 animate-fade-up" style={{ animationDelay: '0.2s' }}>
+        {/* Date */}
+        <p className="text-foreground/60 text-base md:text-lg font-light tracking-widest">
+          19 de Abril de 2026
+        </p>
+
+        {/* Clean Countdown */}
+        <div className="flex items-center justify-center gap-6 md:gap-8">
+          <CountdownUnit value={timeLeft.days} label="dias" />
+          <span className="text-foreground/20 text-xl font-light">:</span>
+          <CountdownUnit value={timeLeft.hours} label="horas" />
+          <span className="text-foreground/20 text-xl font-light">:</span>
+          <CountdownUnit value={timeLeft.minutes} label="min" />
+          <span className="text-foreground/20 text-xl font-light hidden sm:block">:</span>
+          <div className="hidden sm:block">
+            <CountdownUnit value={timeLeft.seconds} label="seg" />
           </div>
         </div>
       </div>
 
       {/* Scroll indicator */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 animate-bounce z-20">
-        <div className="w-6 h-10 border-2 border-white/30 rounded-full flex items-start justify-center p-1.5 bg-white/5 backdrop-blur-sm">
-          <div className="w-1 h-2 bg-white/50 rounded-full animate-pulse" />
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 animate-bounce">
+        <div className="w-6 h-10 border border-foreground/20 rounded-full flex items-start justify-center p-1.5">
+          <div className="w-1 h-2 bg-foreground/30 rounded-full animate-pulse" />
         </div>
       </div>
     </section>
@@ -89,12 +97,10 @@ export function HeroSection() {
 function CountdownUnit({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col items-center">
-      <div className="bg-white/10 backdrop-blur-md rounded-xl px-4 py-3 md:px-5 md:py-4 border border-white/20">
-        <span className="text-2xl md:text-4xl font-bold text-white tabular-nums">
-          {value.toString().padStart(2, '0')}
-        </span>
-      </div>
-      <span className="mt-2 text-xs text-white/60 uppercase tracking-wider font-medium">
+      <span className="text-3xl md:text-5xl font-light text-foreground/80 tabular-nums">
+        {value.toString().padStart(2, '0')}
+      </span>
+      <span className="mt-1 text-xs text-foreground/40 uppercase tracking-wider">
         {label}
       </span>
     </div>
