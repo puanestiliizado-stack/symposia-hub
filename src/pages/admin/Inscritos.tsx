@@ -1,78 +1,163 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DataTable } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
+import { toast } from "sonner";
+import type { Tables } from "@/integrations/supabase/types";
+
+type Inscrito = Tables<"inscritos">;
 
 export default function Inscritos() {
-  const [inscritos, setInscritos] = useState<any[]>([]);
+  const [inscritos, setInscritos] = useState<Inscrito[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchInscritos = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("inscritos")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      setInscritos(data || []);
+    } catch (error) {
+      console.error("Error fetching inscritos:", error);
+      toast.error("Erro ao carregar inscritos");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetch = async () => {
-      const { data } = await supabase.from("inscritos").select("*").order("created_at", { ascending: false });
-      setInscritos(data || []);
-    };
-    fetch();
+    fetchInscritos();
   }, []);
 
   const exportCSV = () => {
+    if (inscritos.length === 0) {
+      toast.error("Nenhum inscrito para exportar");
+      return;
+    }
+
     const headers = ["Nome", "Email", "WhatsApp", "Perfil", "Ingresso", "Valor", "Status", "Data"];
     const rows = inscritos.map((i) => [
-      i.nome, i.email, i.whatsapp,
+      `"${i.nome}"`,
+      i.email,
+      i.whatsapp,
       PERFIL_LABELS[i.perfil as keyof typeof PERFIL_LABELS],
       TICKET_TYPES[i.tipo_ingresso as keyof typeof TICKET_TYPES]?.name,
-      i.valor, i.status_pagamento,
+      i.valor,
+      i.status_pagamento,
       new Date(i.created_at).toLocaleDateString("pt-BR"),
     ]);
+
     const csv = [headers, ...rows].map((r) => r.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "inscritos.csv";
+    a.download = `inscritos_${new Date().toISOString().split("T")[0]}.csv`;
     a.click();
+    URL.revokeObjectURL(url);
+
+    toast.success("CSV exportado com sucesso!");
   };
+
+  const columns = [
+    {
+      key: "nome",
+      header: "Nome",
+      searchable: true,
+      render: (item: Inscrito) => (
+        <span className="font-medium">{item.nome}</span>
+      ),
+    },
+    {
+      key: "email",
+      header: "Email",
+      searchable: true,
+      render: (item: Inscrito) => item.email,
+    },
+    {
+      key: "whatsapp",
+      header: "WhatsApp",
+      searchable: true,
+      render: (item: Inscrito) => item.whatsapp,
+    },
+    {
+      key: "perfil",
+      header: "Perfil",
+      render: (item: Inscrito) =>
+        PERFIL_LABELS[item.perfil as keyof typeof PERFIL_LABELS] || item.perfil,
+    },
+    {
+      key: "tipo_ingresso",
+      header: "Ingresso",
+      render: (item: Inscrito) => (
+        <Badge variant="outline">
+          {TICKET_TYPES[item.tipo_ingresso as keyof typeof TICKET_TYPES]?.name ||
+            item.tipo_ingresso}
+        </Badge>
+      ),
+    },
+    {
+      key: "status_pagamento",
+      header: "Status",
+      render: (item: Inscrito) => (
+        <Badge
+          variant={item.status_pagamento === "aprovado" ? "default" : "secondary"}
+          className={
+            item.status_pagamento === "aprovado"
+              ? "bg-green-500/10 text-green-600 border-green-500/20"
+              : item.status_pagamento === "pendente"
+              ? "bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
+              : ""
+          }
+        >
+          {item.status_pagamento}
+        </Badge>
+      ),
+    },
+    {
+      key: "created_at",
+      header: "Data",
+      render: (item: Inscrito) =>
+        new Date(item.created_at).toLocaleDateString("pt-BR"),
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold">Inscritos</h2>
-        <Button onClick={exportCSV}><Download className="w-4 h-4 mr-2" />Exportar CSV</Button>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h2 className="text-2xl font-bold">Inscritos</h2>
+          <p className="text-muted-foreground text-sm">
+            {inscritos.length} inscrito{inscritos.length !== 1 ? "s" : ""} no total
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={fetchInscritos}>
+            <RefreshCw className="w-4 h-4 mr-2" />
+            Atualizar
+          </Button>
+          <Button size="sm" onClick={exportCSV}>
+            <Download className="w-4 h-4 mr-2" />
+            Exportar CSV
+          </Button>
+        </div>
       </div>
-      <div className="bg-card rounded-lg border overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Nome</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>WhatsApp</TableHead>
-              <TableHead>Perfil</TableHead>
-              <TableHead>Ingresso</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Data</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {inscritos.map((i) => (
-              <TableRow key={i.id}>
-                <TableCell className="font-medium">{i.nome}</TableCell>
-                <TableCell>{i.email}</TableCell>
-                <TableCell>{i.whatsapp}</TableCell>
-                <TableCell>{PERFIL_LABELS[i.perfil as keyof typeof PERFIL_LABELS]}</TableCell>
-                <TableCell>{TICKET_TYPES[i.tipo_ingresso as keyof typeof TICKET_TYPES]?.name}</TableCell>
-                <TableCell>
-                  <Badge variant={i.status_pagamento === "aprovado" ? "default" : "secondary"}>
-                    {i.status_pagamento}
-                  </Badge>
-                </TableCell>
-                <TableCell>{new Date(i.created_at).toLocaleDateString("pt-BR")}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+
+      <DataTable
+        data={inscritos}
+        columns={columns}
+        loading={loading}
+        searchPlaceholder="Buscar por nome, email ou WhatsApp..."
+        emptyMessage="Nenhum inscrito encontrado"
+        emptyDescription="Os inscritos aparecerão aqui quando realizarem o cadastro."
+      />
     </div>
   );
 }

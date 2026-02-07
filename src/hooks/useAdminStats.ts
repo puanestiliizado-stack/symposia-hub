@@ -1,0 +1,75 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+export interface AdminStats {
+  totalInscritos: number;
+  totalLeads: number;
+  vagasRestantes: number;
+  valorArrecadado: number;
+  inscricoesHoje: number;
+  leadsHoje: number;
+}
+
+interface UseAdminStatsReturn {
+  stats: AdminStats;
+  loading: boolean;
+  refetch: () => Promise<void>;
+}
+
+const TOTAL_VAGAS = 300;
+
+export function useAdminStats(): UseAdminStatsReturn {
+  const [stats, setStats] = useState<AdminStats>({
+    totalInscritos: 0,
+    totalLeads: 0,
+    vagasRestantes: TOTAL_VAGAS,
+    valorArrecadado: 0,
+    inscricoesHoje: 0,
+    leadsHoje: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  const fetchStats = async () => {
+    try {
+      const today = new Date().toISOString().split("T")[0];
+
+      const [inscritosRes, leadsRes, pagamentosRes, inscritosHojeRes, leadsHojeRes] =
+        await Promise.all([
+          supabase.from("inscritos").select("*", { count: "exact", head: true }),
+          supabase.from("leads").select("*", { count: "exact", head: true }),
+          supabase.from("pagamentos").select("valor").eq("status", "aprovado"),
+          supabase
+            .from("inscritos")
+            .select("*", { count: "exact", head: true })
+            .gte("created_at", today),
+          supabase
+            .from("leads")
+            .select("*", { count: "exact", head: true })
+            .gte("created_at", today),
+        ]);
+
+      const valorTotal =
+        pagamentosRes.data?.reduce((sum, p) => sum + Number(p.valor), 0) || 0;
+      const totalInscritos = inscritosRes.count || 0;
+
+      setStats({
+        totalInscritos,
+        totalLeads: leadsRes.count || 0,
+        vagasRestantes: TOTAL_VAGAS - totalInscritos,
+        valorArrecadado: valorTotal,
+        inscricoesHoje: inscritosHojeRes.count || 0,
+        leadsHoje: leadsHojeRes.count || 0,
+      });
+    } catch (error) {
+      console.error("Error fetching stats:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
+
+  return { stats, loading, refetch: fetchStats };
+}

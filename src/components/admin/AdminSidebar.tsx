@@ -1,0 +1,80 @@
+import { Link, useLocation } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { LayoutDashboard, Users, UserPlus, CreditCard, LogOut, X } from "lucide-react";
+
+interface AdminSidebarProps {
+  onLogout: () => void;
+  onClose?: () => void;
+  isOpen?: boolean;
+}
+
+const menuItems = [
+  { path: "/admin", icon: LayoutDashboard, label: "Dashboard" },
+  { path: "/admin/inscritos", icon: Users, label: "Inscritos" },
+  { path: "/admin/leads", icon: UserPlus, label: "Leads" },
+  { path: "/admin/pagamentos", icon: CreditCard, label: "Pagamentos" },
+];
+
+export function AdminSidebar({ onLogout, onClose, isOpen }: AdminSidebarProps) {
+  const location = useLocation();
+
+  return (
+    <aside
+      className={`fixed inset-y-0 left-0 z-50 w-64 bg-sidebar border-r border-sidebar-border transform ${
+        isOpen ? "translate-x-0" : "-translate-x-full"
+      } md:translate-x-0 transition-transform duration-200 ease-in-out`}
+    >
+      <div className="flex flex-col h-full">
+        {/* Header */}
+        <div className="p-4 border-b border-sidebar-border flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+              <span className="text-primary-foreground font-bold text-sm">S</span>
+            </div>
+            <span className="font-semibold text-sidebar-foreground">Admin Panel</span>
+          </div>
+          <button
+            onClick={onClose}
+            className="md:hidden p-1 hover:bg-sidebar-accent rounded-md transition-colors"
+          >
+            <X className="w-5 h-5 text-sidebar-foreground" />
+          </button>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 p-4 space-y-1">
+          {menuItems.map((item) => {
+            const isActive = location.pathname === item.path;
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={onClose}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm font-medium ${
+                  isActive
+                    ? "bg-primary text-primary-foreground"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent"
+                }`}
+              >
+                <item.icon className="w-5 h-5" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Footer */}
+        <div className="p-4 border-t border-sidebar-border">
+          <Button
+            variant="ghost"
+            className="w-full justify-start text-sidebar-foreground hover:text-destructive hover:bg-destructive/10"
+            onClick={onLogout}
+          >
+            <LogOut className="w-5 h-5 mr-3" />
+            Sair
+          </Button>
+        </div>
+      </div>
+    </aside>
+  );
+}
