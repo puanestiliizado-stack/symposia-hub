@@ -40,36 +40,42 @@ export const SPEAKERS = [
     name: "Dra. Marina Santos",
     role: "Neuropediatra",
     image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=400&fit=crop&crop=face",
+    bio: "Especialista em Neuropediatria com mais de 15 anos de experiência no diagnóstico e acompanhamento de crianças com TEA e TDAH. Formada pela USP, com mestrado em Neurociências pela UNICAMP. Atua no Hospital das Clínicas e mantém consultório particular, onde desenvolve um trabalho integrado com equipes multidisciplinares.",
   },
   {
     id: 2,
     name: "Dr. Ricardo Oliveira",
     role: "Psiquiatra Infantil",
     image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=400&fit=crop&crop=face",
+    bio: "Psiquiatra da Infância e Adolescência com foco em transtornos do neurodesenvolvimento. Doutor em Psiquiatria pela UNIFESP, com estágio no Boston Children's Hospital. Referência nacional em protocolos de tratamento medicamentoso para TDAH, com diversas publicações em revistas científicas internacionais.",
   },
   {
     id: 3,
     name: "Profa. Ana Carolina Lima",
     role: "Psicopedagoga",
     image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&h=400&fit=crop&crop=face",
+    bio: "Psicopedagoga e Mestre em Educação Especial, com experiência de 20 anos em inclusão escolar. Desenvolve metodologias adaptativas para alunos com TEA e TDAH, sendo autora de dois livros sobre estratégias pedagógicas inclusivas. Coordena o programa de formação de professores da Secretaria Municipal de Educação.",
   },
   {
     id: 4,
     name: "Dr. Paulo Mendes",
     role: "Neurologista",
     image: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400&h=400&fit=crop&crop=face",
+    bio: "Neurologista especializado em distúrbios do desenvolvimento infantil, com ênfase em epilepsia e comorbidades associadas ao TEA. Professor adjunto da faculdade de medicina, onde coordena o ambulatório de neurologia infantil. Pesquisador ativo em novos biomarcadores para diagnóstico precoce.",
   },
   {
     id: 5,
     name: "Dra. Fernanda Costa",
     role: "Terapeuta Ocupacional",
     image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&h=400&fit=crop&crop=face",
+    bio: "Terapeuta Ocupacional com especialização em Integração Sensorial pelo WPS (EUA). Trabalha há 12 anos com crianças e adolescentes no espectro autista, desenvolvendo programas de intervenção personalizados. Pioneira na implementação de salas sensoriais em escolas públicas da região.",
   },
   {
     id: 6,
     name: "Dr. Lucas Ferreira",
     role: "Fonoaudiólogo",
     image: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&h=400&fit=crop&crop=face",
+    bio: "Fonoaudiólogo especialista em comunicação alternativa e suplementar, com mestrado em Linguística Aplicada. Desenvolveu aplicativos de comunicação para pessoas não-verbais e atua na formação de profissionais em todo o Brasil. Consultor de acessibilidade comunicacional para empresas e instituições.",
   },
 ];
 
