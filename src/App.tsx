@@ -7,7 +7,6 @@ import Index from "./pages/Index";
 import Checkout from "./pages/Checkout";
 import Obrigado from "./pages/Obrigado";
 import AdminLogin from "./pages/admin/Login";
-import AdminRegister from "./pages/admin/Register";
 import AdminDashboard from "./pages/admin/Dashboard";
 import Inscritos from "./pages/admin/Inscritos";
 import Leads from "./pages/admin/Leads";
@@ -27,7 +26,6 @@ const App = () => (
           <Route path="/checkout/:inscritoId" element={<Checkout />} />
           <Route path="/obrigado/:inscritoId" element={<Obrigado />} />
           <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin/register" element={<AdminRegister />} />
           <Route path="/admin" element={<AdminDashboard />}>
             <Route path="inscritos" element={<Inscritos />} />
             <Route path="leads" element={<Leads />} />
