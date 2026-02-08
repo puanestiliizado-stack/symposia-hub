@@ -1,4 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
+import aboutImage from "@/assets/about-simposio.jpg";
 
 const pillars = [
   "Multidisciplinaridade no cuidado",
@@ -19,8 +20,8 @@ export function AboutSection() {
           <div className="relative animate-fade-up">
             <div className="aspect-[4/3] rounded-3xl overflow-hidden shadow-xl">
               <img
-                src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800&q=80"
-                alt="Família acolhedora"
+                src={aboutImage}
+                alt="I Simpósio Piauiense de TEA & TDAH"
                 className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
               />
             </div>
