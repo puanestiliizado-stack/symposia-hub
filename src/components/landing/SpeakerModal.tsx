@@ -55,7 +55,7 @@ export function SpeakerModal({ speaker, isOpen, onClose }: SpeakerModalProps) {
       
       {/* 3D Card Container */}
       <div
-        className={`relative w-[90vw] max-w-4xl mx-4 transition-all duration-500 ease-out ${
+        className={`relative w-[95vw] sm:w-[90vw] max-w-4xl mx-2 sm:mx-4 max-h-[90vh] overflow-y-auto transition-all duration-500 ease-out ${
           isAnimating 
             ? "opacity-100 scale-100" 
             : "opacity-0 scale-90"
@@ -69,7 +69,7 @@ export function SpeakerModal({ speaker, isOpen, onClose }: SpeakerModalProps) {
       >
         {/* Main Card with 3D effect */}
         <div 
-          className="relative bg-gradient-to-br from-card via-card to-muted rounded-3xl overflow-hidden shadow-2xl"
+          className="relative bg-gradient-to-br from-card via-card to-muted rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl"
           style={{
             boxShadow: isAnimating 
               ? "0 50px 100px -20px rgba(0,0,0,0.5), 0 30px 60px -30px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1)"
@@ -81,16 +81,16 @@ export function SpeakerModal({ speaker, isOpen, onClose }: SpeakerModalProps) {
           {/* Close Button */}
           <button
             onClick={handleClose}
-            className="absolute top-6 right-6 z-10 w-12 h-12 rounded-full bg-background/20 backdrop-blur-xl flex items-center justify-center text-foreground hover:bg-background/40 transition-all duration-300 hover:rotate-90 hover:scale-110 border border-white/10"
+            className="absolute top-3 sm:top-6 right-3 sm:right-6 z-10 w-10 sm:w-12 h-10 sm:h-12 rounded-full bg-background/20 backdrop-blur-xl flex items-center justify-center text-foreground hover:bg-background/40 transition-all duration-300 hover:rotate-90 hover:scale-110 border border-white/10"
             style={{ transform: "translateZ(80px)" }}
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 sm:w-6 h-5 sm:h-6" />
           </button>
 
           <div className="flex flex-col md:flex-row">
             {/* Image Side with 3D depth */}
             <div 
-              className="relative w-full md:w-2/5 aspect-square md:aspect-auto"
+              className="relative w-full md:w-2/5 aspect-[4/3] sm:aspect-square md:aspect-auto"
               style={{ transform: "translateZ(30px)" }}
             >
               <img
@@ -103,31 +103,31 @@ export function SpeakerModal({ speaker, isOpen, onClose }: SpeakerModalProps) {
               
               {/* Floating decorative elements */}
               <div 
-                className="absolute -bottom-4 -right-4 w-32 h-32 bg-primary/20 rounded-full blur-3xl"
+                className="absolute -bottom-4 -right-4 w-24 sm:w-32 h-24 sm:h-32 bg-primary/20 rounded-full blur-3xl"
                 style={{ transform: "translateZ(60px)" }}
               />
             </div>
 
             {/* Content Side */}
             <div 
-              className="flex-1 p-8 md:p-12 flex flex-col justify-center"
+              className="flex-1 p-5 sm:p-8 md:p-12 flex flex-col justify-center"
               style={{ transform: "translateZ(40px)" }}
             >
               {/* Role badge */}
               <div 
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-6 w-fit"
+                className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs sm:text-sm font-medium mb-4 sm:mb-6 w-fit"
                 style={{ 
                   transform: "translateZ(20px)",
                   boxShadow: "0 10px 30px -10px rgba(var(--primary), 0.3)"
                 }}
               >
-                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <span className="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-primary animate-pulse" />
                 {speaker.role}
               </div>
 
               {/* Name with 3D shadow */}
               <h2 
-                className="font-display text-3xl md:text-4xl font-bold text-foreground mb-6"
+                className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-4 sm:mb-6"
                 style={{
                   transform: "translateZ(25px)",
                   textShadow: "0 10px 30px rgba(0,0,0,0.2)"
@@ -138,7 +138,7 @@ export function SpeakerModal({ speaker, isOpen, onClose }: SpeakerModalProps) {
 
               {/* Biography */}
               <div 
-                className="space-y-4 text-muted-foreground leading-relaxed"
+                className="space-y-4 text-muted-foreground text-sm sm:text-base leading-relaxed"
                 style={{ transform: "translateZ(15px)" }}
               >
                 <p>{speaker.bio || "Biografia em breve."}</p>
@@ -146,7 +146,7 @@ export function SpeakerModal({ speaker, isOpen, onClose }: SpeakerModalProps) {
 
               {/* Decorative bottom line */}
               <div 
-                className="mt-8 h-1 w-24 rounded-full bg-gradient-to-r from-primary to-accent"
+                className="mt-6 sm:mt-8 h-1 w-16 sm:w-24 rounded-full bg-gradient-to-r from-primary to-accent"
                 style={{ 
                   transform: "translateZ(30px)",
                   boxShadow: "0 5px 20px rgba(var(--primary), 0.4)"
@@ -156,7 +156,7 @@ export function SpeakerModal({ speaker, isOpen, onClose }: SpeakerModalProps) {
           </div>
 
           {/* Ambient glow effects */}
-          <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden rounded-3xl">
+          <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden rounded-2xl sm:rounded-3xl">
             <div className="absolute -top-1/2 -left-1/2 w-full h-full bg-gradient-radial from-primary/10 to-transparent opacity-50" />
             <div className="absolute -bottom-1/2 -right-1/2 w-full h-full bg-gradient-radial from-accent/10 to-transparent opacity-50" />
           </div>

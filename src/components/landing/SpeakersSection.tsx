@@ -47,7 +47,7 @@ export function SpeakersSection() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
             {SPEAKERS.map((speaker, index) => (
               <Card 
                 key={speaker.id} 
@@ -70,18 +70,18 @@ export function SpeakersSection() {
                     
                     {/* Click indicator */}
                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500">
-                      <div className="bg-white/20 backdrop-blur-sm px-6 py-3 rounded-full border border-white/30 text-white font-medium transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                      <div className="bg-white/20 backdrop-blur-sm px-3 sm:px-6 py-2 sm:py-3 rounded-full border border-white/30 text-white text-xs sm:text-sm font-medium transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
                         Ver biografia
                       </div>
                     </div>
                   </div>
-                  <div className="p-8 text-center relative">
+                  <div className="p-4 sm:p-6 lg:p-8 text-center relative">
                     {/* Decorative line */}
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-1 bg-gradient-to-r from-primary/50 to-accent/50 rounded-full transition-all duration-500 group-hover:w-24" />
-                    <h3 className="font-display font-semibold text-xl text-foreground mt-2 group-hover:text-primary transition-colors duration-300">
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 sm:w-16 h-1 bg-gradient-to-r from-primary/50 to-accent/50 rounded-full transition-all duration-500 group-hover:w-20 sm:group-hover:w-24" />
+                    <h3 className="font-display font-semibold text-sm sm:text-lg lg:text-xl text-foreground mt-2 group-hover:text-primary transition-colors duration-300 line-clamp-1">
                       {speaker.name}
                     </h3>
-                    <p className="text-primary text-sm mt-2 font-medium">{speaker.role}</p>
+                    <p className="text-primary text-xs sm:text-sm mt-1 sm:mt-2 font-medium line-clamp-1">{speaker.role}</p>
                   </div>
                 </CardContent>
               </Card>

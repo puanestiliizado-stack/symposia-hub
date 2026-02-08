@@ -30,19 +30,19 @@ export function EventInfoSection() {
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 max-w-6xl mx-auto">
           {infoItems.map((item, index) => (
             <Card 
               key={index} 
               className="premium-card border-0 animate-fade-up group"
               style={{ animationDelay: `${(index + 2) * 0.1}s` }}
             >
-              <CardContent className="p-8 text-center">
-                <div className="icon-container w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5 transition-transform duration-500 group-hover:scale-110">
-                  <item.icon className="w-7 h-7 text-primary" />
+              <CardContent className="p-4 sm:p-6 lg:p-8 text-center">
+                <div className="icon-container w-12 sm:w-14 lg:w-16 h-12 sm:h-14 lg:h-16 rounded-xl sm:rounded-2xl flex items-center justify-center mx-auto mb-3 sm:mb-5 transition-transform duration-500 group-hover:scale-110">
+                  <item.icon className="w-5 sm:w-6 lg:w-7 h-5 sm:h-6 lg:h-7 text-primary" />
                 </div>
-                <p className="text-sm text-muted-foreground mb-2 uppercase tracking-wider font-medium">{item.label}</p>
-                <p className="font-semibold text-foreground text-lg">{item.value}</p>
+                <p className="text-xs sm:text-sm text-muted-foreground mb-1 sm:mb-2 uppercase tracking-wider font-medium">{item.label}</p>
+                <p className="font-semibold text-foreground text-sm sm:text-base lg:text-lg leading-tight">{item.value}</p>
               </CardContent>
             </Card>
           ))}

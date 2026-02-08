@@ -168,7 +168,7 @@
   }
 
   .section-padding {
-    @apply py-20 md:py-32 px-6 md:px-8;
+    @apply py-12 sm:py-16 md:py-20 lg:py-32 px-4 sm:px-6 md:px-8;
   }
 
   .container-custom {
