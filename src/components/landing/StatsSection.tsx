@@ -35,17 +35,17 @@ export function StatsSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 lg:gap-12">
           {STATS.map((stat, index) => (
             <div 
               key={index} 
-              className="text-center p-8 rounded-2xl bg-primary-foreground/5 backdrop-blur-sm border border-primary-foreground/10 animate-fade-up hover:bg-primary-foreground/10 transition-all duration-500 group"
+              className="text-center p-4 sm:p-6 lg:p-8 rounded-2xl bg-primary-foreground/5 backdrop-blur-sm border border-primary-foreground/10 animate-fade-up hover:bg-primary-foreground/10 transition-all duration-500 group"
               style={{ animationDelay: `${(index + 3) * 0.1}s` }}
             >
-              <div className="text-5xl md:text-6xl font-bold mb-3 bg-gradient-to-b from-primary-foreground to-primary-foreground/70 bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-500">
+              <div className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-2 sm:mb-3 bg-gradient-to-b from-primary-foreground to-primary-foreground/70 bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-500">
                 {stat.value}
               </div>
-              <div className="text-primary-foreground/70 text-sm uppercase tracking-wider font-medium">
+              <div className="text-primary-foreground/70 text-xs sm:text-sm uppercase tracking-wider font-medium">
                 {stat.label}
               </div>
             </div>
@@ -53,8 +53,8 @@ export function StatsSection() {
         </div>
 
         {/* Aftermovie Video */}
-        <div className="mt-20 animate-fade-up" style={{ animationDelay: "0.6s" }}>
-          <div className="aspect-video max-w-4xl mx-auto rounded-3xl overflow-hidden shadow-2xl border border-primary-foreground/10">
+        <div className="mt-12 sm:mt-16 lg:mt-20 animate-fade-up px-2" style={{ animationDelay: "0.6s" }}>
+          <div className="aspect-video max-w-4xl mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-primary-foreground/10">
             <video 
               className="w-full h-full object-cover"
               controls
@@ -64,7 +64,7 @@ export function StatsSection() {
               Seu navegador não suporta vídeos.
             </video>
           </div>
-          <p className="text-center text-primary-foreground/60 font-medium mt-6">
+          <p className="text-center text-primary-foreground/60 font-medium text-sm sm:text-base mt-4 sm:mt-6">
             Aftermovie - Edição 2024
           </p>
         </div>

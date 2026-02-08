@@ -52,20 +52,20 @@ export function HeroSection() {
       </div>
 
       {/* Date and countdown - Below image */}
-      <div className="py-12 px-6 text-center space-y-6 bg-background">
+      <div className="py-8 sm:py-12 px-4 sm:px-6 text-center space-y-4 sm:space-y-6 bg-background">
         {/* Date */}
-        <p className="text-foreground/60 text-base md:text-lg font-light tracking-widest">
+        <p className="text-foreground/60 text-sm sm:text-base md:text-lg font-light tracking-widest">
           19 de Abril de 2026
         </p>
 
         {/* Clean Countdown */}
-        <div className="flex items-center justify-center gap-6 md:gap-8">
+        <div className="flex items-center justify-center gap-3 sm:gap-6 md:gap-8">
           <CountdownUnit value={timeLeft.days} label="dias" />
-          <span className="text-foreground/20 text-xl font-light">:</span>
+          <span className="text-foreground/20 text-lg sm:text-xl font-light">:</span>
           <CountdownUnit value={timeLeft.hours} label="horas" />
-          <span className="text-foreground/20 text-xl font-light">:</span>
+          <span className="text-foreground/20 text-lg sm:text-xl font-light">:</span>
           <CountdownUnit value={timeLeft.minutes} label="min" />
-          <span className="text-foreground/20 text-xl font-light hidden sm:block">:</span>
+          <span className="text-foreground/20 text-lg sm:text-xl font-light hidden sm:block">:</span>
           <div className="hidden sm:block">
             <CountdownUnit value={timeLeft.seconds} label="seg" />
           </div>
@@ -78,10 +78,10 @@ export function HeroSection() {
 function CountdownUnit({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col items-center">
-      <span className="text-3xl md:text-5xl font-light text-foreground/80 tabular-nums">
+      <span className="text-2xl sm:text-3xl md:text-5xl font-light text-foreground/80 tabular-nums">
         {value.toString().padStart(2, '0')}
       </span>
-      <span className="mt-1 text-xs text-foreground/40 uppercase tracking-wider">
+      <span className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-foreground/40 uppercase tracking-wider">
         {label}
       </span>
     </div>
