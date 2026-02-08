@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 interface HeaderProps {
   onLeadClick: () => void;
@@ -10,6 +11,8 @@ interface HeaderProps {
 export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const location = useLocation();
+  const isHomePage = location.pathname === "/";
 
   useEffect(() => {
     const handleScroll = () => {
@@ -43,24 +46,41 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-8">
-          <a 
-            href="#sobre" 
+          {isHomePage ? (
+            <>
+              <a 
+                href="#sobre" 
+                className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
+              >
+                Sobre
+              </a>
+              <a 
+                href="#palestrantes" 
+                className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
+              >
+                Palestrantes
+              </a>
+              <a 
+                href="#ingressos" 
+                className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
+              >
+                Ingressos
+              </a>
+            </>
+          ) : (
+            <Link 
+              to="/" 
+              className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
+            >
+              Início
+            </Link>
+          )}
+          <Link 
+            to="/noticias" 
             className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
           >
-            Sobre
-          </a>
-          <a 
-            href="#palestrantes" 
-            className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
-          >
-            Palestrantes
-          </a>
-          <a 
-            href="#ingressos" 
-            className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
-          >
-            Ingressos
-          </a>
+            Notícias
+          </Link>
           <Button 
             variant="outline" 
             size="sm" 
@@ -95,29 +115,48 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
       {isMenuOpen && (
         <div className="md:hidden bg-background/98 backdrop-blur-xl border-b border-border animate-fade-in shadow-xl">
           <nav className="container-custom flex flex-col gap-2 p-6">
-            <a 
-              href="#sobre" 
+            {isHomePage ? (
+              <>
+                <a 
+                  href="#sobre" 
+                  className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Sobre
+                </a>
+                <a 
+                  href="#palestrantes" 
+                  className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Palestrantes
+                </a>
+                <a 
+                  href="#ingressos" 
+                  className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  Ingressos
+                </a>
+              </>
+            ) : (
+              <Link 
+                to="/" 
+                className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Início
+              </Link>
+            )}
+            <Link 
+              to="/noticias" 
               className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
               onClick={() => setIsMenuOpen(false)}
             >
-              Sobre
-            </a>
-            <a 
-              href="#palestrantes" 
-              className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Palestrantes
-            </a>
-            <a 
-              href="#ingressos" 
-              className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Ingressos
-            </a>
+              Notícias
+            </Link>
             <div className="flex flex-col gap-3 pt-4 mt-2 border-t border-border">
-              <Button 
+              <Button
                 variant="outline" 
                 onClick={() => { onLeadClick(); setIsMenuOpen(false); }}
                 className="rounded-xl"
