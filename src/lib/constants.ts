@@ -81,12 +81,19 @@ export const SPEAKERS = [
     image: "/images/laura-nascimento.jpeg",
     bio: "Advogada especialista em Direito da Saúde e Direito das Pessoas com Deficiência. Auditora de Controle Externo do TCE-PI. Membro do Comitê de Acessibilidade e Inclusão do TCE-PI. Mãe atípica, professora, palestrante e influenciadora da inclusão.",
   },
+  {
+    id: 8,
+    name: "Dra. Dayane Miranda",
+    role: "Advogada",
+    image: "/images/dayane-miranda.jpeg",
+    bio: "Advogada especialista em Direito da Saúde e Direitos das Pessoas com Deficiência. Pós-graduada em Direito Civil e Processo Civil. Mãe atípica da Helena.",
+  },
 ];
 
 export const STATS = [
   { value: "150", label: "Participantes" },
   { value: "13", label: "Cidades" },
-  { value: "7", label: "Palestrantes" },
+  { value: "8", label: "Palestrantes" },
   { value: "97%", label: "Satisfação" },
 ];
 
