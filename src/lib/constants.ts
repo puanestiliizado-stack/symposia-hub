@@ -88,12 +88,19 @@ export const SPEAKERS = [
     image: "/images/maria-aparecida.jpeg",
     bio: "Psicóloga (CRP 21/01508), graduada pela Universidade Estadual do Piauí – UESPI (2011), especialista em Psicopedagogia, AEE (Atendimento Educacional Especializado) e Intervenção ABA para Autismo e Deficiência Intelectual. Atuou como acompanhante terapêutica junto a crianças com desenvolvimento atípico (2008-2011). Lecionou Desenvolvimento Infantil, Inclusão Escolar e Psicologia Clínica Infantil na UESPI (2016-2018). Realiza atendimento clínico infantil desde 2011, atuando com diversas demandas como autismo (TEA), TDAH, TDO, ansiedade e dificuldades de aprendizagem.",
   },
+  {
+    id: 9,
+    name: "Yan Yoshimitsu",
+    role: "Terapeuta Ocupacional",
+    image: "/images/yan-yoshimitsu.jpeg",
+    bio: "Graduado em Terapia Ocupacional pela Universidade Federal de Pernambuco (UFPE), com Formação Internacional em Integração Sensorial e formação combinada do conceito neuroevolutivo BOBATH e Integração Sensorial. Coordenador de formação em Seletividade Alimentar no Transtorno do Espectro Autista, com formações internacionais sobre desenvolvimento infantil nos Estados Unidos, Chile, Argentina, Espanha e Portugal. Professor do curso de pós-graduação em Desenvolvimento Infantil e Intervenção Precoce, supervisor clínico junto ao Instituto Inclusão Eficiente, e responsável técnico e gestor da Clínica Sato - PE.",
+  },
 ];
 
 export const STATS = [
   { value: "150", label: "Participantes" },
   { value: "13", label: "Cidades" },
-  { value: "8", label: "Palestrantes" },
+  { value: "9", label: "Palestrantes" },
   { value: "97%", label: "Satisfação" },
 ];
 
