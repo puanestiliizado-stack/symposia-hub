@@ -34,45 +34,45 @@ export const PERFIL_LABELS = {
 export const SPEAKERS = [
   {
     id: 1,
-    name: "Anabel Madeiro",
-    role: "Psicóloga",
-    image: "/images/anabel-madeiro.jpeg",
-    bio: "Bacharel em Psicologia, com pós-graduação em Psicologia Jurídica e Neuropsicologia (em fase de conclusão). Possui experiência em Psicologia Social, atuando como Técnica de Referência do CRAS de São Félix do Piauí, e em Psicologia Hospitalar, como psicóloga atuante nas enfermarias do Hospital Infantil Lucídio Portela.",
-  },
-  {
-    id: 2,
-    name: "Carol Mota",
-    role: "Doutora em Psicologia Cognitiva",
-    image: "/images/carol-mota.png",
-    bio: "Graduada em Pedagogia (UFPE), Pós-graduada em Psicopedagogia Clínica e Institucional (UNIFAFIRE), Líder de treinamento DIRFloortime (ICDL/USA), Mestra em Educação, Culturas e Identidades (UFRPE/FUNDAJ) e Doutora em Psicologia Cognitiva (UFPE). É coordenadora da Inclusão na Educação Básica da Associação Nacional para Inclusão das Pessoas Autistas (ANIA/BR) e do Centro de Desenvolvimento Infantojuvenil (CDI), primeiro espaço transdisciplinar DIRFloortime do Brasil. Professora da Escola da Educação Positiva, integrante do laboratório DEC e do MONAN (UFPE), e do grupo NINAPI (UFRPE). Autora dos livros 'Autismo na Educação Infantil: um olhar para interação social e inclusão escolar' e 'Autismo e intersubjetividade na escola'. Palestrante e atuante em cursos e discussões sobre Autismo e Educação, com reflexões sobre desenvolvimento, aprendizagem, inclusão e o contexto escolar.",
-  },
-  {
-    id: 3,
-    name: "Maria Aparecida Silva Melo",
-    role: "Psicóloga Clínica Infantil",
-    image: "/images/maria-aparecida.jpeg",
-    bio: "Psicóloga (CRP 21/01508), graduada pela Universidade Estadual do Piauí – UESPI (2011), especialista em Psicopedagogia, AEE (Atendimento Educacional Especializado) e Intervenção ABA para Autismo e Deficiência Intelectual. Atuou como acompanhante terapêutica junto a crianças com desenvolvimento atípico (2008-2011). Lecionou Desenvolvimento Infantil, Inclusão Escolar e Psicologia Clínica Infantil na UESPI (2016-2018). Realiza atendimento clínico infantil desde 2011, atuando com diversas demandas como autismo (TEA), TDAH, TDO, ansiedade e dificuldades de aprendizagem.",
-  },
-  {
-    id: 4,
     name: "Yan Yoshimitsu",
     role: "Terapeuta Ocupacional",
     image: "/images/yan-yoshimitsu.jpeg",
     bio: "Graduado em Terapia Ocupacional pela Universidade Federal de Pernambuco (UFPE), com Formação Internacional em Integração Sensorial e formação combinada do conceito neuroevolutivo BOBATH e Integração Sensorial. Coordenador de formação em Seletividade Alimentar no Transtorno do Espectro Autista, com formações internacionais sobre desenvolvimento infantil nos Estados Unidos, Chile, Argentina, Espanha e Portugal. Professor do curso de pós-graduação em Desenvolvimento Infantil e Intervenção Precoce, supervisor clínico junto ao Instituto Inclusão Eficiente, e responsável técnico e gestor da Clínica Sato - PE.",
   },
   {
-    id: 5,
+    id: 2,
     name: "Mayanna Magalhães",
     role: "Fonoaudióloga",
     image: "/images/mayanna-magalhaes.jpeg",
     bio: "Fonoaudióloga há mais de 14 anos, especialista em transtornos motores da fala, como apraxia, disartria e atraso motor de fala na infância. É terapeuta Padovan, com foco em reorganização neurofuncional, desenvolvimento da comunicação e da fala, e cuidado centrado na família. Fundadora e diretora do Center Mayanna Magalhães, referência no Piauí em atendimento humanizado. Sua missão é unir ciência, fé e acolhimento para transformar vidas.",
   },
   {
-    id: 6,
+    id: 3,
     name: "Isadora Cavalcante",
     role: "Neuropediatra",
     image: "/images/isadora-cavalcante.jpeg",
     bio: "Residência Médica em Pediatria e Neuropediatria pela Faculdade de Medicina do ABC (FMABC). Título de Especialista em Neurologia Infantil pela Academia Brasileira de Neurologia (ABN) e pela Sociedade Brasileira de Neurologia Infantil (SBNI). Médica do Ambulatório de Neuropediatria do Hospital Infantil Lucídio Portella e do Centro de Terapias Especiais da Unimed Teresina.",
+  },
+  {
+    id: 4,
+    name: "Anabel Madeiro",
+    role: "Psicóloga",
+    image: "/images/anabel-madeiro.jpeg",
+    bio: "Bacharel em Psicologia, com pós-graduação em Psicologia Jurídica e Neuropsicologia (em fase de conclusão). Possui experiência em Psicologia Social, atuando como Técnica de Referência do CRAS de São Félix do Piauí, e em Psicologia Hospitalar, como psicóloga atuante nas enfermarias do Hospital Infantil Lucídio Portela.",
+  },
+  {
+    id: 5,
+    name: "Carol Mota",
+    role: "Doutora em Psicologia Cognitiva",
+    image: "/images/carol-mota.png",
+    bio: "Graduada em Pedagogia (UFPE), Pós-graduada em Psicopedagogia Clínica e Institucional (UNIFAFIRE), Líder de treinamento DIRFloortime (ICDL/USA), Mestra em Educação, Culturas e Identidades (UFRPE/FUNDAJ) e Doutora em Psicologia Cognitiva (UFPE). É coordenadora da Inclusão na Educação Básica da Associação Nacional para Inclusão das Pessoas Autistas (ANIA/BR) e do Centro de Desenvolvimento Infantojuvenil (CDI), primeiro espaço transdisciplinar DIRFloortime do Brasil. Professora da Escola da Educação Positiva, integrante do laboratório DEC e do MONAN (UFPE), e do grupo NINAPI (UFRPE). Autora dos livros 'Autismo na Educação Infantil: um olhar para interação social e inclusão escolar' e 'Autismo e intersubjetividade na escola'. Palestrante e atuante em cursos e discussões sobre Autismo e Educação, com reflexões sobre desenvolvimento, aprendizagem, inclusão e o contexto escolar.",
+  },
+  {
+    id: 6,
+    name: "Maria Aparecida Silva Melo",
+    role: "Psicóloga Clínica Infantil",
+    image: "/images/maria-aparecida.jpeg",
+    bio: "Psicóloga (CRP 21/01508), graduada pela Universidade Estadual do Piauí – UESPI (2011), especialista em Psicopedagogia, AEE (Atendimento Educacional Especializado) e Intervenção ABA para Autismo e Deficiência Intelectual. Atuou como acompanhante terapêutica junto a crianças com desenvolvimento atípico (2008-2011). Lecionou Desenvolvimento Infantil, Inclusão Escolar e Psicologia Clínica Infantil na UESPI (2016-2018). Realiza atendimento clínico infantil desde 2011, atuando com diversas demandas como autismo (TEA), TDAH, TDO, ansiedade e dificuldades de aprendizagem.",
   },
 ];
 
