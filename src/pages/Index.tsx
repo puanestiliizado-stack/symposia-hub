@@ -16,7 +16,7 @@ import { TICKET_TYPES } from "@/lib/constants";
 const Index = () => {
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [inscricaoModalOpen, setInscricaoModalOpen] = useState(false);
-  const [selectedTicket, setSelectedTicket] = useState<keyof typeof TICKET_TYPES>("profissional");
+  const [selectedTicket, setSelectedTicket] = useState<keyof typeof TICKET_TYPES>("estudante");
 
   const handleTicketSelect = (type: keyof typeof TICKET_TYPES) => {
     setSelectedTicket(type);

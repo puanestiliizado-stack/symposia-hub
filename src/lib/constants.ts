@@ -15,11 +15,6 @@ export const TICKET_TYPES = {
     price: 80,
     description: "Para estudantes com carteirinha válida",
   },
-  profissional: {
-    name: "Profissional",
-    price: 150,
-    description: "Para profissionais da área de saúde e educação",
-  },
   vip: {
     name: "VIP",
     price: 250,

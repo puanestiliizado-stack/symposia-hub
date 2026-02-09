@@ -15,14 +15,6 @@ const features = {
     "Coffee break incluso",
     "Certificado de participação",
   ],
-  profissional: [
-    "Acesso a todas as palestras",
-    "Material didático digital",
-    "Coffee break incluso",
-    "Certificado de participação",
-    "Networking exclusivo",
-    "Acesso aos slides",
-  ],
   vip: [
     "Acesso a todas as palestras",
     "Material didático digital",
@@ -136,7 +128,7 @@ export function TicketsSection({ onSelect }: TicketsSectionProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 max-w-6xl mx-auto items-stretch">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 lg:gap-10 max-w-4xl mx-auto items-stretch">
           {(Object.entries(TICKET_TYPES) as [keyof typeof TICKET_TYPES, typeof TICKET_TYPES[keyof typeof TICKET_TYPES]][]).map(([key, ticket], index) => (
             <Card 
               key={key}
@@ -144,9 +136,7 @@ export function TicketsSection({ onSelect }: TicketsSectionProps) {
                 relative overflow-hidden animate-fade-up group
                 transition-all duration-700 ease-out
                 hover:-translate-y-3
-                ${key === "profissional" 
-                  ? "bg-gradient-to-b from-card via-card to-primary/5 border-primary/20 shadow-[0_8px_40px_-12px_hsl(var(--primary)/0.25)] hover:shadow-[0_20px_60px_-15px_hsl(var(--primary)/0.35)] md:scale-105 z-10 sm:col-span-2 md:col-span-1" 
-                  : key === "vip"
+                ${key === "vip"
                   ? "bg-gradient-to-b from-card via-card to-amber-500/5 border-amber-400/30 shadow-[0_8px_40px_-12px_hsl(45deg_90%_50%/0.2)] hover:shadow-[0_20px_60px_-15px_hsl(45deg_90%_50%/0.3)]"
                   : "bg-gradient-to-b from-card to-muted/30 border-border/40 shadow-[0_4px_24px_-8px_hsl(var(--foreground)/0.08)] hover:shadow-[0_16px_48px_-12px_hsl(var(--foreground)/0.15)]"
                 }
@@ -158,22 +148,6 @@ export function TicketsSection({ onSelect }: TicketsSectionProps) {
               <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none">
                 <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-primary-foreground/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
               </div>
-
-              {key === "profissional" && (
-                <>
-                  {/* Top gradient line */}
-                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-accent to-primary rounded-t-3xl" />
-                  
-                  {/* Popular badge */}
-                  <div className="absolute top-6 right-6 bg-gradient-to-r from-primary to-accent text-primary-foreground text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-2 shadow-lg shadow-primary/30 animate-pulse">
-                    <Crown className="w-3.5 h-3.5" />
-                    Mais Popular
-                  </div>
-
-                  {/* Glow effect */}
-                  <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-40 h-40 bg-primary/20 rounded-full blur-3xl" />
-                </>
-              )}
 
               {key === "vip" && (
                 <>
@@ -194,14 +168,12 @@ export function TicketsSection({ onSelect }: TicketsSectionProps) {
               <CardHeader className="text-center pb-6 sm:pb-8 pt-10 sm:pt-12 relative">
                 {/* Icon background */}
                 <div className={`w-14 sm:w-16 h-14 sm:h-16 mx-auto mb-4 sm:mb-6 rounded-2xl flex items-center justify-center ${
-                  key === "profissional" 
-                    ? "bg-gradient-to-br from-primary/20 to-accent/20" 
-                    : key === "vip"
+                  key === "vip"
                     ? "bg-gradient-to-br from-amber-400/20 to-yellow-300/20"
                     : "bg-muted"
                 }`}>
-                  <span className={`text-xl sm:text-2xl font-bold ${key === "profissional" ? "text-primary" : key === "vip" ? "text-amber-500" : "text-muted-foreground"}`}>
-                    {key === "estudante" ? "🎓" : key === "profissional" ? "⭐" : "👑"}
+                  <span className={`text-xl sm:text-2xl font-bold ${key === "vip" ? "text-amber-500" : "text-muted-foreground"}`}>
+                    {key === "estudante" ? "🎓" : "👑"}
                   </span>
                 </div>
 
@@ -214,9 +186,7 @@ export function TicketsSection({ onSelect }: TicketsSectionProps) {
                   <div className="flex items-baseline justify-center gap-1">
                     <span className="text-muted-foreground text-base sm:text-lg">R$</span>
                     <span className={`text-5xl sm:text-6xl font-bold tracking-tight ${
-                      key === "profissional" 
-                        ? "bg-gradient-to-br from-foreground via-foreground to-primary bg-clip-text text-transparent" 
-                        : key === "vip"
+                      key === "vip"
                         ? "bg-gradient-to-br from-amber-600 via-amber-500 to-yellow-400 bg-clip-text text-transparent"
                         : "text-foreground"
                     }`}>
@@ -243,16 +213,12 @@ export function TicketsSection({ onSelect }: TicketsSectionProps) {
                       style={{ animationDelay: `${(index * 0.1) + (i * 0.05)}s` }}
                     >
                       <div className={`w-5 sm:w-6 h-5 sm:h-6 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300 ${
-                        key === "profissional"
-                          ? "bg-primary/15 group-hover/item:bg-primary/25"
-                          : key === "vip"
+                        key === "vip"
                           ? "bg-amber-400/15 group-hover/item:bg-amber-400/25"
                           : "bg-muted group-hover/item:bg-primary/10"
                       }`}>
                         <Check className={`w-3 sm:w-3.5 h-3 sm:h-3.5 ${
-                          key === "profissional" 
-                            ? "text-primary" 
-                            : key === "vip"
+                          key === "vip"
                             ? "text-amber-500"
                             : "text-muted-foreground group-hover/item:text-primary"
                         } transition-colors duration-300`} />
@@ -264,13 +230,11 @@ export function TicketsSection({ onSelect }: TicketsSectionProps) {
 
                 <Button 
                   className={`w-full py-5 sm:py-7 text-sm sm:text-base font-semibold rounded-2xl transition-all duration-500 group/btn ${
-                    key === "profissional" 
-                      ? "bg-gradient-to-r from-primary via-primary to-accent hover:shadow-[0_8px_30px_-6px_hsl(var(--primary)/0.5)] hover:-translate-y-1" 
-                      : key === "vip"
+                    key === "vip"
                       ? "bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-amber-950 hover:shadow-[0_8px_30px_-6px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1"
                       : "hover:shadow-lg hover:-translate-y-1 hover:bg-primary hover:text-primary-foreground"
                   }`}
-                  variant={key === "profissional" || key === "vip" ? "default" : "outline"}
+                  variant={key === "vip" ? "default" : "outline"}
                   onClick={() => handleSelect(key)}
                 >
                   <span className="relative z-10 flex items-center gap-2">

@@ -10,7 +10,6 @@ const corsHeaders = {
 // Server-side ticket prices - cannot be manipulated by client
 const TICKET_PRICES: Record<string, number> = {
   estudante: 80,
-  profissional: 150,
   vip: 250,
 };
 
@@ -30,7 +29,7 @@ const InscricaoSchema = z.object({
     .transform(val => val.replace(/\D/g, ""))
     .refine(val => val.length >= 10 && val.length <= 15, { message: "WhatsApp deve ter entre 10 e 15 dígitos" }),
   perfil: z.enum(["pai_cuidador", "profissional_saude", "educador", "estudante"]),
-  tipo_ingresso: z.enum(["estudante", "profissional", "vip"]),
+  tipo_ingresso: z.enum(["estudante", "vip"]),
   turnstile_token: z.string().min(1, "Token de verificação é obrigatório"),
 });
 

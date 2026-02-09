@@ -34,7 +34,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
     email: "",
     whatsapp: "",
     perfil: "",
-    tipoIngresso: preSelectedTicket || "profissional",
+    tipoIngresso: preSelectedTicket || "estudante",
   });
   const { toast } = useToast();
   const turnstile = useTurnstile();
