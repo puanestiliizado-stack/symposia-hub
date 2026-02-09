@@ -284,7 +284,7 @@ const Noticias = () => {
       <InscricaoModal 
         open={inscricaoModalOpen} 
         onOpenChange={setInscricaoModalOpen}
-        preSelectedTicket="profissional"
+        preSelectedTicket="estudante"
       />
     </div>
   );
