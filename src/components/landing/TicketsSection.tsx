@@ -182,15 +182,27 @@ export function TicketsSection({ onSelect }: TicketsSectionProps) {
                 </h3>
                 <p className="text-xs sm:text-sm text-muted-foreground mt-2 leading-relaxed px-2">{ticket.description}</p>
                 
+                {/* Lot indicator */}
+                <div className={`mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mx-auto ${
+                  key === "vip"
+                    ? "bg-amber-400/15 text-amber-600"
+                    : "bg-primary/10 text-primary"
+                }`}>
+                  Lote {ticket.lot}
+                </div>
+
                 <div className="pt-6 sm:pt-8 pb-2">
                   <div className="flex items-baseline justify-center gap-1">
                     <span className="text-muted-foreground text-base sm:text-lg">R$</span>
-                    <span className={`text-5xl sm:text-6xl font-bold tracking-tight ${
+                    <span className={`text-4xl sm:text-5xl font-bold tracking-tight ${
                       key === "vip"
                         ? "bg-gradient-to-br from-amber-600 via-amber-500 to-yellow-400 bg-clip-text text-transparent"
                         : "text-foreground"
                     }`}>
-                      {ticket.price}
+                      {typeof ticket.price === 'number' && ticket.price % 1 !== 0
+                        ? ticket.price.toFixed(2).replace('.', ',')
+                        : ticket.price + ",00"
+                      }
                     </span>
                   </div>
                   <p className="text-muted-foreground/60 text-xs sm:text-sm mt-2">pagamento único</p>
