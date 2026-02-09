@@ -67,12 +67,19 @@ export const SPEAKERS = [
     image: "/images/mayanna-magalhaes.jpeg",
     bio: "Fonoaudióloga há mais de 14 anos, especialista em transtornos motores da fala, como apraxia, disartria e atraso motor de fala na infância. É terapeuta Padovan, com foco em reorganização neurofuncional, desenvolvimento da comunicação e da fala, e cuidado centrado na família. Fundadora e diretora do Center Mayanna Magalhães, referência no Piauí em atendimento humanizado. Sua missão é unir ciência, fé e acolhimento para transformar vidas.",
   },
+  {
+    id: 6,
+    name: "Isadora Cavalcante",
+    role: "Neuropediatra",
+    image: "/images/isadora-cavalcante.jpeg",
+    bio: "Residência Médica em Pediatria e Neuropediatria pela Faculdade de Medicina do ABC (FMABC). Título de Especialista em Neurologia Infantil pela Academia Brasileira de Neurologia (ABN) e pela Sociedade Brasileira de Neurologia Infantil (SBNI). Médica do Ambulatório de Neuropediatria do Hospital Infantil Lucídio Portella e do Centro de Terapias Especiais da Unimed Teresina.",
+  },
 ];
 
 export const STATS = [
   { value: "150", label: "Participantes" },
   { value: "13", label: "Cidades" },
-  { value: "5", label: "Palestrantes" },
+  { value: "6", label: "Palestrantes" },
   { value: "97%", label: "Satisfação" },
 ];
 
