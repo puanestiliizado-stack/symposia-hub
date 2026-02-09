@@ -95,12 +95,19 @@ export const SPEAKERS = [
     image: "/images/yan-yoshimitsu.jpeg",
     bio: "Graduado em Terapia Ocupacional pela Universidade Federal de Pernambuco (UFPE), com Formação Internacional em Integração Sensorial e formação combinada do conceito neuroevolutivo BOBATH e Integração Sensorial. Coordenador de formação em Seletividade Alimentar no Transtorno do Espectro Autista, com formações internacionais sobre desenvolvimento infantil nos Estados Unidos, Chile, Argentina, Espanha e Portugal. Professor do curso de pós-graduação em Desenvolvimento Infantil e Intervenção Precoce, supervisor clínico junto ao Instituto Inclusão Eficiente, e responsável técnico e gestor da Clínica Sato - PE.",
   },
+  {
+    id: 10,
+    name: "Mayanna Magalhães",
+    role: "Fonoaudióloga",
+    image: "/images/mayanna-magalhaes.jpeg",
+    bio: "Fonoaudióloga há mais de 14 anos, especialista em transtornos motores da fala, como apraxia, disartria e atraso motor de fala na infância. É terapeuta Padovan, com foco em reorganização neurofuncional, desenvolvimento da comunicação e da fala, e cuidado centrado na família. Fundadora e diretora do Center Mayanna Magalhães, referência no Piauí em atendimento humanizado. Sua missão é unir ciência, fé e acolhimento para transformar vidas.",
+  },
 ];
 
 export const STATS = [
   { value: "150", label: "Participantes" },
   { value: "13", label: "Cidades" },
-  { value: "9", label: "Palestrantes" },
+  { value: "10", label: "Palestrantes" },
   { value: "97%", label: "Satisfação" },
 ];
 
