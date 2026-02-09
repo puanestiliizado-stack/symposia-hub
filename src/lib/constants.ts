@@ -55,10 +55,10 @@ export const SPEAKERS = [
   },
   {
     id: 4,
-    name: "Dr. Paulo Mendes",
-    role: "Neurologista",
-    image: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400&h=400&fit=crop&crop=face",
-    bio: "Neurologista especializado em distúrbios do desenvolvimento infantil, com ênfase em epilepsia e comorbidades associadas ao TEA. Professor adjunto da faculdade de medicina, onde coordena o ambulatório de neurologia infantil. Pesquisador ativo em novos biomarcadores para diagnóstico precoce.",
+    name: "Anabel Madeiro",
+    role: "Psicóloga",
+    image: "/images/anabel-madeiro.jpeg",
+    bio: "Bacharel em Psicologia, com pós-graduação em Psicologia Jurídica e Neuropsicologia (em fase de conclusão). Possui experiência em Psicologia Social, atuando como Técnica de Referência do CRAS de São Félix do Piauí, e em Psicologia Hospitalar, como psicóloga atuante nas enfermarias do Hospital Infantil Lucídio Portela.",
   },
   {
     id: 5,
