@@ -14,11 +14,13 @@ export const TICKET_TYPES = {
     name: "Estudante",
     price: 80,
     description: "Para estudantes com carteirinha válida",
+    lot: 1,
   },
   vip: {
     name: "VIP",
-    price: 250,
+    price: 249.90,
     description: "Inclui certificado premium e kit exclusivo",
+    lot: 1,
   },
 } as const;
 
