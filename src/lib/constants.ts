@@ -74,12 +74,19 @@ export const SPEAKERS = [
     image: "/images/maria-aparecida.jpeg",
     bio: "Psicóloga (CRP 21/01508), graduada pela Universidade Estadual do Piauí – UESPI (2011), especialista em Psicopedagogia, AEE (Atendimento Educacional Especializado) e Intervenção ABA para Autismo e Deficiência Intelectual. Atuou como acompanhante terapêutica junto a crianças com desenvolvimento atípico (2008-2011). Lecionou Desenvolvimento Infantil, Inclusão Escolar e Psicologia Clínica Infantil na UESPI (2016-2018). Realiza atendimento clínico infantil desde 2011, atuando com diversas demandas como autismo (TEA), TDAH, TDO, ansiedade e dificuldades de aprendizagem.",
   },
+  {
+    id: 7,
+    name: "Laura Nascimento",
+    role: "Advogada",
+    image: "/images/laura-nascimento.jpeg",
+    bio: "Advogada especialista em Direito da Saúde e Direito das Pessoas com Deficiência. Auditora de Controle Externo do TCE-PI. Membro do Comitê de Acessibilidade e Inclusão do TCE-PI. Mãe atípica, professora, palestrante e influenciadora da inclusão.",
+  },
 ];
 
 export const STATS = [
   { value: "150", label: "Participantes" },
   { value: "13", label: "Cidades" },
-  { value: "6", label: "Palestrantes" },
+  { value: "7", label: "Palestrantes" },
   { value: "97%", label: "Satisfação" },
 ];
 
