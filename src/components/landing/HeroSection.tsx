@@ -41,33 +41,33 @@ export function HeroSection() {
   const timeLeft = useCountdown("2026-04-19T08:00:00");
 
   return (
-    <section className="w-full bg-gradient-to-b from-[hsl(210,70%,85%)] via-[hsl(210,60%,88%)] to-background">
-      {/* Main image - Full prominence */}
-      <div className="w-full">
+    <section className="w-full">
+      {/* Hero with overlay */}
+      <div className="relative w-full">
         <img 
           src={heroBackground} 
           alt="II Simpósio Piauiense de TEA & TDAH" 
           className="w-full h-auto object-contain"
         />
-      </div>
+        
+        {/* Date and countdown overlay - positioned at bottom of image */}
+        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent py-4 sm:py-8 px-4 sm:px-6 text-center space-y-2 sm:space-y-4">
+          {/* Date */}
+          <p className="text-white/80 text-xs sm:text-sm md:text-base font-light tracking-widest">
+            19 de Abril de 2026
+          </p>
 
-      {/* Date and countdown - Below image */}
-      <div className="py-8 sm:py-12 px-4 sm:px-6 text-center space-y-4 sm:space-y-6 bg-background">
-        {/* Date */}
-        <p className="text-foreground/60 text-sm sm:text-base md:text-lg font-light tracking-widest">
-          19 de Abril de 2026
-        </p>
-
-        {/* Clean Countdown */}
-        <div className="flex items-center justify-center gap-3 sm:gap-6 md:gap-8">
-          <CountdownUnit value={timeLeft.days} label="dias" />
-          <span className="text-foreground/20 text-lg sm:text-xl font-light">:</span>
-          <CountdownUnit value={timeLeft.hours} label="horas" />
-          <span className="text-foreground/20 text-lg sm:text-xl font-light">:</span>
-          <CountdownUnit value={timeLeft.minutes} label="min" />
-          <span className="text-foreground/20 text-lg sm:text-xl font-light hidden sm:block">:</span>
-          <div className="hidden sm:block">
-            <CountdownUnit value={timeLeft.seconds} label="seg" />
+          {/* Clean Countdown */}
+          <div className="flex items-center justify-center gap-2 sm:gap-4 md:gap-6">
+            <CountdownUnit value={timeLeft.days} label="dias" />
+            <span className="text-white/30 text-sm sm:text-lg font-light">:</span>
+            <CountdownUnit value={timeLeft.hours} label="horas" />
+            <span className="text-white/30 text-sm sm:text-lg font-light">:</span>
+            <CountdownUnit value={timeLeft.minutes} label="min" />
+            <span className="text-white/30 text-sm sm:text-lg font-light hidden sm:block">:</span>
+            <div className="hidden sm:block">
+              <CountdownUnit value={timeLeft.seconds} label="seg" />
+            </div>
           </div>
         </div>
       </div>
@@ -78,10 +78,10 @@ export function HeroSection() {
 function CountdownUnit({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col items-center">
-      <span className="text-2xl sm:text-3xl md:text-5xl font-light text-foreground/80 tabular-nums">
+      <span className="text-xl sm:text-2xl md:text-4xl font-light text-white tabular-nums">
         {value.toString().padStart(2, '0')}
       </span>
-      <span className="mt-0.5 sm:mt-1 text-[10px] sm:text-xs text-foreground/40 uppercase tracking-wider">
+      <span className="mt-0.5 text-[9px] sm:text-[10px] text-white/60 uppercase tracking-wider">
         {label}
       </span>
     </div>
