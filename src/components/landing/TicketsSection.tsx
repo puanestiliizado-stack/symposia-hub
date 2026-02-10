@@ -4,8 +4,17 @@ import { Check, Crown, Sparkles } from "lucide-react";
 import { TICKET_TYPES } from "@/lib/constants";
 import confetti from "canvas-confetti";
 
+interface LotInfo {
+  lot: number;
+  vipPrice: number;
+  estudantePrice: number;
+  remainingInLot: number;
+  soldOut: boolean;
+}
+
 interface TicketsSectionProps {
   onSelect: (type: keyof typeof TICKET_TYPES) => void;
+  lotInfo: LotInfo;
 }
 
 const features = {
@@ -92,7 +101,7 @@ const triggerVIPConfetti = () => {
   }, 200);
 };
 
-export function TicketsSection({ onSelect }: TicketsSectionProps) {
+export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
   const handleSelect = (key: keyof typeof TICKET_TYPES) => {
     if (key === "vip") {
       triggerVIPConfetti();
@@ -188,7 +197,7 @@ export function TicketsSection({ onSelect }: TicketsSectionProps) {
                     ? "bg-amber-400/15 text-amber-600"
                     : "bg-primary/10 text-primary"
                 }`}>
-                  Lote {ticket.lot}
+                  Lote {lotInfo.lot}
                 </div>
 
                 <div className="pt-6 sm:pt-8 pb-2">
@@ -199,10 +208,10 @@ export function TicketsSection({ onSelect }: TicketsSectionProps) {
                         ? "bg-gradient-to-br from-amber-600 via-amber-500 to-yellow-400 bg-clip-text text-transparent"
                         : "text-foreground"
                     }`}>
-                      {typeof ticket.price === 'number' && ticket.price % 1 !== 0
-                        ? ticket.price.toFixed(2).replace('.', ',')
-                        : ticket.price + ",00"
-                      }
+                      {(() => {
+                        const price = key === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice;
+                        return price.toFixed(2).replace('.', ',');
+                      })()}
                     </span>
                   </div>
                   <p className="text-muted-foreground/60 text-xs sm:text-sm mt-2">pagamento único</p>

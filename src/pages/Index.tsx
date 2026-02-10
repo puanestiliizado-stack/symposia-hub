@@ -14,11 +14,13 @@ import { LeadModal } from "@/components/modals/LeadModal";
 import { InscricaoModal } from "@/components/modals/InscricaoModal";
 import { ChatBot } from "@/components/chat/ChatBot";
 import { TICKET_TYPES } from "@/lib/constants";
+import { useLotInfo } from "@/hooks/useLotInfo";
 
 const Index = () => {
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [inscricaoModalOpen, setInscricaoModalOpen] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<keyof typeof TICKET_TYPES>("estudante");
+  const { lotInfo } = useLotInfo();
 
   const handleTicketSelect = (type: keyof typeof TICKET_TYPES) => {
     setSelectedTicket(type);
@@ -39,7 +41,7 @@ const Index = () => {
         <StatsSection />
         <SpeakersSection />
         <ScheduleSection />
-        <TicketsSection onSelect={handleTicketSelect} />
+        <TicketsSection onSelect={handleTicketSelect} lotInfo={lotInfo} />
         <EventInfoSection />
         <PartnersSection />
       </main>
@@ -51,6 +53,7 @@ const Index = () => {
         open={inscricaoModalOpen} 
         onOpenChange={setInscricaoModalOpen}
         preSelectedTicket={selectedTicket}
+        lotInfo={lotInfo}
       />
       <ChatBot />
     </div>

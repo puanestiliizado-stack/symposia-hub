@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Calendar, ArrowRight, Clock, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TICKET_TYPES } from "@/lib/constants";
+import { useLotInfo } from "@/hooks/useLotInfo";
 
 const NEWS_ARTICLES = [
   {
@@ -63,6 +64,7 @@ const NEWS_ARTICLES = [
 const Noticias = () => {
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [inscricaoModalOpen, setInscricaoModalOpen] = useState(false);
+  const { lotInfo } = useLotInfo();
   const [selectedArticle, setSelectedArticle] = useState<typeof NEWS_ARTICLES[0] | null>(null);
 
   const formatDate = (dateStr: string) => {
@@ -285,6 +287,7 @@ const Noticias = () => {
         open={inscricaoModalOpen} 
         onOpenChange={setInscricaoModalOpen}
         preSelectedTicket="estudante"
+        lotInfo={lotInfo}
       />
     </div>
   );

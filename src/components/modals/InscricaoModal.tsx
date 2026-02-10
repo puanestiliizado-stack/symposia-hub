@@ -14,17 +14,26 @@ import { Turnstile, useTurnstile } from "@/components/ui/turnstile";
 
 type TicketKey = keyof typeof TICKET_TYPES;
 
+interface LotInfo {
+  lot: number;
+  vipPrice: number;
+  estudantePrice: number;
+  remainingInLot: number;
+  soldOut: boolean;
+}
+
 interface InscricaoModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   preSelectedTicket?: keyof typeof TICKET_TYPES;
+  lotInfo: LotInfo;
 }
 
 const formatPrice = (price: number) => {
   return price.toFixed(2).replace('.', ',');
 };
 
-export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: InscricaoModalProps) {
+export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo }: InscricaoModalProps) {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -225,7 +234,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
                     </Label>
                   </div>
                   <span className="font-bold text-primary whitespace-nowrap">
-                    R$ {formatPrice(ticket.price)}
+                    R$ {formatPrice(key === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice)}
                   </span>
                 </div>
               ))}
@@ -247,7 +256,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
                 Processando...
               </>
             ) : (
-              `Continuar para pagamento — R$ ${formatPrice(selectedTicket.price)}`
+              `Continuar para pagamento — R$ ${formatPrice(formData.tipoIngresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice)}`
             )}
           </Button>
         </form>
