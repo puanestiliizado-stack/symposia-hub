@@ -25,9 +25,9 @@ export function AboutSection() {
                 className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
               />
             </div>
-            {/* Decorative elements */}
-            <div className="absolute -bottom-8 -right-8 w-56 h-56 bg-gradient-to-br from-secondary to-secondary/50 rounded-3xl -z-10" />
-            <div className="absolute -top-4 -left-4 w-24 h-24 bg-primary/10 rounded-2xl -z-10" />
+            {/* Decorative elements - hidden on mobile to prevent overflow */}
+            <div className="hidden sm:block absolute -bottom-8 -right-8 w-56 h-56 bg-gradient-to-br from-secondary to-secondary/50 rounded-3xl -z-10" />
+            <div className="hidden sm:block absolute -top-4 -left-4 w-24 h-24 bg-primary/10 rounded-2xl -z-10" />
           </div>
 
           {/* Content */}
