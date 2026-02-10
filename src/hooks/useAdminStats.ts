@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface AdminStats {
@@ -16,7 +16,8 @@ interface UseAdminStatsReturn {
   refetch: () => Promise<void>;
 }
 
-const TOTAL_VAGAS = 300;
+// Total de vagas = soma dos 5 lotes (100 + 120 + 130 + 90 + 60)
+const TOTAL_VAGAS = 500;
 
 export function useAdminStats(): UseAdminStatsReturn {
   const [stats, setStats] = useState<AdminStats>({
@@ -29,7 +30,7 @@ export function useAdminStats(): UseAdminStatsReturn {
   });
   const [loading, setLoading] = useState(true);
 
-  const fetchStats = async () => {
+  const fetchStats = useCallback(async () => {
     try {
       const today = new Date().toISOString().split("T")[0];
 
@@ -65,11 +66,23 @@ export function useAdminStats(): UseAdminStatsReturn {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchStats();
-  }, []);
+
+    // Realtime: atualiza stats quando inscritos, leads ou pagamentos mudam
+    const channel = supabase
+      .channel("admin-stats-realtime")
+      .on("postgres_changes", { event: "*", schema: "public", table: "inscritos" }, () => fetchStats())
+      .on("postgres_changes", { event: "*", schema: "public", table: "leads" }, () => fetchStats())
+      .on("postgres_changes", { event: "*", schema: "public", table: "pagamentos" }, () => fetchStats())
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [fetchStats]);
 
   return { stats, loading, refetch: fetchStats };
 }
