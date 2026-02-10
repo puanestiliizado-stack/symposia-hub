@@ -7,11 +7,26 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Server-side ticket prices - cannot be manipulated by client
-const TICKET_PRICES: Record<string, number> = {
-  estudante: 124.95,
-  vip: 249.90,
-};
+// Lot configuration - server-side price calculation
+const LOT_THRESHOLDS = [100, 200, 300, 380, 440];
+const VIP_BASE_PRICE = 249.90;
+const VIP_INCREMENT = 49.90;
+
+function getServerPrice(totalSold: number, tipoIngresso: string): number {
+  let currentLot = 1;
+  for (let i = 0; i < LOT_THRESHOLDS.length; i++) {
+    if (totalSold < LOT_THRESHOLDS[i]) {
+      currentLot = i + 1;
+      break;
+    }
+    if (i === LOT_THRESHOLDS.length - 1) {
+      currentLot = LOT_THRESHOLDS.length;
+    }
+  }
+  const vipPrice = VIP_BASE_PRICE + (currentLot - 1) * VIP_INCREMENT;
+  if (tipoIngresso === "vip") return Math.round(vipPrice * 100) / 100;
+  return Math.round(vipPrice * 0.5 * 100) / 100; // estudante = 50% VIP
+}
 
 // Zod schema for strict input validation
 const InscricaoSchema = z.object({
@@ -86,12 +101,18 @@ serve(async (req) => {
     
     console.log("Creating inscricao for:", email);
 
-    // SERVER-SIDE price calculation - cannot be manipulated
-    const valor = TICKET_PRICES[tipo_ingresso];
-
+    // SERVER-SIDE price calculation based on current lot
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Count current inscriptions to determine lot
+    const { count: totalSold } = await supabase
+      .from("inscritos")
+      .select("id", { count: "exact", head: true })
+      .neq("status_pagamento", "cancelado");
+
+    const valor = getServerPrice(totalSold || 0, tipo_ingresso);
 
     const { data, error } = await supabase
       .from("inscritos")

@@ -1,0 +1,46 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+interface LotInfo {
+  lot: number;
+  vipPrice: number;
+  estudantePrice: number;
+  totalSold: number;
+  totalCapacity: number;
+  remainingInLot: number;
+  soldOut: boolean;
+}
+
+const DEFAULT_LOT_INFO: LotInfo = {
+  lot: 1,
+  vipPrice: 249.90,
+  estudantePrice: 124.95,
+  totalSold: 0,
+  totalCapacity: 440,
+  remainingInLot: 100,
+  soldOut: false,
+};
+
+export function useLotInfo() {
+  const [lotInfo, setLotInfo] = useState<LotInfo>(DEFAULT_LOT_INFO);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchLotInfo = async () => {
+      try {
+        const { data, error } = await supabase.functions.invoke("get-lot-info");
+        if (!error && data && !data.error) {
+          setLotInfo(data);
+        }
+      } catch (e) {
+        console.error("Failed to fetch lot info:", e);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLotInfo();
+  }, []);
+
+  return { lotInfo, loading };
+}
