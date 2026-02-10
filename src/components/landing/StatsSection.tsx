@@ -58,9 +58,9 @@ export function StatsSection() {
             <video 
               className="w-full h-full object-cover"
               controls
-              poster="/videos/aftermovie-poster.jpg"
+              preload="metadata"
             >
-              <source src="/videos/aftermovie.mp4" type="video/mp4" />
+              <source src="/videos/aftermovie.mp4#t=0.5" type="video/mp4" />
               Seu navegador não suporta vídeos.
             </video>
           </div>
