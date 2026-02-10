@@ -51,7 +51,7 @@ export function HeroSection() {
         />
         
         {/* Date and countdown overlay - positioned at bottom of image */}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent py-4 sm:py-8 px-4 sm:px-6 text-center space-y-2 sm:space-y-4">
+        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent py-2 sm:py-8 px-4 sm:px-6 text-center space-y-1 sm:space-y-4">
           {/* Date */}
           <p className="text-white/80 text-xs sm:text-sm md:text-base font-light tracking-widest">
             19 de Abril de 2026
