@@ -92,7 +92,7 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
           <Button 
             size="sm" 
             onClick={onInscricaoClick}
-            className="rounded-xl px-5 bg-primary-foreground text-primary hover:bg-primary-foreground/90 shadow-lg hover:shadow-xl transition-all duration-500 hover:-translate-y-0.5"
+            className="rounded-xl px-5 bg-white text-primary font-bold hover:bg-white/90 shadow-lg hover:shadow-xl transition-all duration-500 hover:-translate-y-0.5"
           >
             Inscreva-se
           </Button>
