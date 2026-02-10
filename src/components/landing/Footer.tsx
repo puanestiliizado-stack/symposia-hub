@@ -92,7 +92,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-background/10 mt-10 sm:mt-16 pt-6 sm:pt-10 text-center text-xs sm:text-sm text-background/50">
-          <p>© 2025 Simpósio TEA & TDAH. Todos os direitos reservados.</p>
+          <p>© 2026 Simpósio TEA & TDAH. Todos os direitos reservados.</p>
         </div>
       </div>
     </footer>
