@@ -52,7 +52,7 @@ const NEWS_ARTICLES = [
     id: 5,
     title: "Anunciada a segunda edição do Simpósio TEA & TDAH",
     excerpt: "Após o sucesso da primeira edição, confirmamos a realização do II Simpósio TEA & TDAH para 2026 com novidades especiais.",
-    content: "A segunda edição do Simpósio TEA & TDAH está confirmada para 20 de junho de 2026. Com base no feedback dos participantes, o evento terá mais palestrantes, workshops práticos e espaço ampliado para networking.",
+    content: "A segunda edição do Simpósio TEA & TDAH está confirmada para 19 de abril de 2026. Com base no feedback dos participantes, o evento terá mais palestrantes, workshops práticos e espaço ampliado para networking.",
     date: "2024-06-15",
     author: "Equipe Organizadora",
     image: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800&h=400&fit=crop",
