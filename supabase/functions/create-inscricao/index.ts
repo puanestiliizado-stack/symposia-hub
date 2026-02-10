@@ -35,37 +35,7 @@ const InscricaoSchema = z.object({
     .refine(val => val.length >= 10 && val.length <= 15, { message: "WhatsApp deve ter entre 10 e 15 dígitos" }),
   perfil: z.enum(["pai_cuidador", "profissional_saude", "educador", "estudante"]),
   tipo_ingresso: z.enum(["estudante", "vip"]),
-  turnstile_token: z.string().min(1, "Token de verificação é obrigatório"),
 });
-
-// Verify Turnstile token with Cloudflare
-async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
-  const secretKey = Deno.env.get("TURNSTILE_SECRET_KEY");
-  
-  if (!secretKey) {
-    console.error("TURNSTILE_SECRET_KEY not configured");
-    return false;
-  }
-
-  try {
-    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        secret: secretKey,
-        response: token,
-        remoteip: ip,
-      }),
-    });
-
-    const result = await response.json();
-    console.log("Turnstile verification result:", result.success);
-    return result.success === true;
-  } catch (error) {
-    console.error("Turnstile verification error:", error);
-    return false;
-  }
-}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -73,37 +43,21 @@ serve(async (req) => {
   }
 
   try {
-    const clientIP = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || 
-                     req.headers.get("cf-connecting-ip") || 
-                     "unknown";
-    
     const rawBody = await req.json();
     
     // Validate with zod schema
     const parseResult = InscricaoSchema.safeParse(rawBody);
     
     if (!parseResult.success) {
-      // Log detailed errors server-side only
       console.log("Validation errors:", parseResult.error.issues);
       
-      // Return generic error to client
       return new Response(JSON.stringify({ error: "Dados inválidos. Verifique os campos e tente novamente." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const { nome, nome_cracha, email, whatsapp, perfil, tipo_ingresso, turnstile_token } = parseResult.data;
-
-    // Verify Turnstile token
-    const isHuman = await verifyTurnstile(turnstile_token, clientIP);
-    if (!isHuman) {
-      console.log("Turnstile verification failed for IP:", clientIP);
-      return new Response(JSON.stringify({ error: "Verificação de segurança falhou. Tente novamente." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    const { nome, nome_cracha, email, whatsapp, perfil, tipo_ingresso } = parseResult.data;
     
     console.log("Creating inscricao for:", email);
 
@@ -129,10 +83,8 @@ serve(async (req) => {
       .single();
 
     if (error) {
-      // Log detailed error server-side only
       console.error("Database error:", error.code, error.message);
       
-      // Return generic error to client
       return new Response(JSON.stringify({ error: "Não foi possível processar sua inscrição. Tente novamente." }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -149,7 +101,6 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    // Log detailed error server-side only
     console.error("Create inscricao error:", error);
     
     return new Response(JSON.stringify({ error: "Erro ao processar sua solicitação." }), {

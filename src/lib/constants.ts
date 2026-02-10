@@ -4,8 +4,8 @@ export const EVENT_DATA = {
   date: "19 de Abril de 2026",
   dateISO: "2026-04-19T08:00:00",
   time: "8h às 18h",
-  location: "Centro de Convenções - Cidade Fictícia/SP",
-  address: "Av. das Flores, 1000 - Centro",
+  location: "Auditório Colégio Adventista - Teresina/PI",
+  address: "Av. Rio Poti, 75 - Fátima, Teresina-PI",
   foodDonation: "1kg de alimento não perecível",
 };
 
