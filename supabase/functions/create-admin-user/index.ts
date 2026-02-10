@@ -15,7 +15,7 @@ serve(async (req) => {
     const { email, password, secretKey } = await req.json();
 
     // Simple secret key check - only allow creation with correct key
-    if (secretKey !== Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")?.slice(-10)) {
+    if (!secretKey || secretKey !== Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) {
       return new Response(
         JSON.stringify({ error: "Unauthorized" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }

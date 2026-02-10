@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { Loader2, BadgeCheck } from "lucide-react";
-
+import { Turnstile, useTurnstile } from "@/components/ui/turnstile";
 
 type TicketKey = keyof typeof TICKET_TYPES;
 
@@ -36,6 +36,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
     tipoIngresso: (preSelectedTicket || "estudante") as TicketKey,
   });
   const { toast } = useToast();
+  const { token: turnstileToken, isVerified: captchaVerified, handleVerify, handleError, handleExpire, reset: resetCaptcha } = useTurnstile();
   
 
   useEffect(() => {
@@ -75,7 +76,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
           whatsapp: formData.whatsapp,
           perfil: formData.perfil,
           tipo_ingresso: formData.tipoIngresso,
-          
+          turnstile_token: turnstileToken,
         },
       });
 
@@ -232,11 +233,13 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
           </div>
 
 
+          <Turnstile onVerify={handleVerify} onError={handleError} onExpire={handleExpire} size="normal" className="flex justify-center" />
+
           <Button 
             type="submit" 
             className="w-full py-6 text-base font-semibold rounded-xl" 
             size="lg" 
-            disabled={loading}
+            disabled={loading || !captchaVerified}
           >
             {loading ? (
               <>
