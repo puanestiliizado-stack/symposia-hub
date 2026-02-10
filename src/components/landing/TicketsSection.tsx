@@ -116,7 +116,7 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent" />
       
       <div className="container-custom relative">
-        <div className="text-center mb-20 max-w-3xl mx-auto">
+        <div className="text-center mb-10 sm:mb-20 max-w-3xl mx-auto">
           <span 
             className="text-primary font-medium text-sm uppercase tracking-widest animate-fade-up inline-flex items-center gap-2"
           >
