@@ -35,7 +35,23 @@ const InscricaoSchema = z.object({
     .refine(val => val.length >= 10 && val.length <= 15, { message: "WhatsApp deve ter entre 10 e 15 dígitos" }),
   perfil: z.enum(["pai_cuidador", "profissional_saude", "educador", "estudante"]),
   tipo_ingresso: z.enum(["estudante", "vip"]),
+  turnstile_token: z.string().min(1, { message: "CAPTCHA é obrigatório" }),
 });
+
+async function verifyTurnstile(token: string): Promise<boolean> {
+  const secret = Deno.env.get("TURNSTILE_SECRET_KEY");
+  if (!secret) {
+    console.error("TURNSTILE_SECRET_KEY not configured");
+    return false;
+  }
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ secret, response: token }),
+  });
+  const result = await res.json();
+  return result.success === true;
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -57,7 +73,16 @@ serve(async (req) => {
       });
     }
 
-    const { nome, nome_cracha, email, whatsapp, perfil, tipo_ingresso } = parseResult.data;
+    const { nome, nome_cracha, email, whatsapp, perfil, tipo_ingresso, turnstile_token } = parseResult.data;
+
+    // Verify Turnstile CAPTCHA
+    const turnstileValid = await verifyTurnstile(turnstile_token);
+    if (!turnstileValid) {
+      return new Response(JSON.stringify({ error: "Verificação CAPTCHA falhou. Tente novamente." }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     
     console.log("Creating inscricao for:", email);
 
