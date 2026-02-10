@@ -10,20 +10,20 @@ interface TicketsSectionProps {
 
 const features = {
   estudante: [
+    "Kit participante",
+    "Certificado de 8h",
     "Acesso a todas as palestras",
-    "Material didático digital",
-    "Coffee break incluso",
-    "Certificado de participação",
+    "Coffee break",
+    "Networking exclusivo",
+    "Roda de conversa familiar",
   ],
   vip: [
+    "Kit participante",
+    "Certificado de 8h",
     "Acesso a todas as palestras",
-    "Material didático digital",
-    "Coffee break premium",
-    "Certificado premium impresso",
+    "Coffee break",
     "Networking exclusivo",
-    "Acesso aos slides",
-    "Kit exclusivo do evento",
-    "Lugar reservado na primeira fila",
+    "Roda de conversa familiar",
   ],
 };
 
