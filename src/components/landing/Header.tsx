@@ -39,7 +39,7 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
           }`}>
             <span className="font-bold text-xl text-primary-foreground">S</span>
           </div>
-          <span className="font-display font-semibold text-lg hidden sm:block transition-colors duration-500 text-primary-foreground">
+          <span className="font-display font-semibold text-sm sm:text-lg transition-colors duration-500 text-primary-foreground">
             Simpósio TEA & TDAH
           </span>
         </div>
