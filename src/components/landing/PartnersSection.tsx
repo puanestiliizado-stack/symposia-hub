@@ -39,7 +39,7 @@ export function PartnersSection() {
               <img 
                 src="/images/ladob-logo.png" 
                 alt="Logo Lado B" 
-                className="w-14 h-14 rounded-xl object-contain"
+                className="w-[76px] h-[76px] rounded-xl object-contain"
               />
               <div>
                 <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
