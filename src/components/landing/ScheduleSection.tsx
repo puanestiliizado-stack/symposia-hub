@@ -1,0 +1,202 @@
+import { Clock, Coffee, MessageSquare, Award, UtensilsCrossed } from "lucide-react";
+import heroLogo from "@/assets/hero-logo.jpeg";
+
+const SCHEDULE_ITEMS = [
+  {
+    type: "break" as const,
+    time: "07:30 - 08:00",
+    title: "Coffee Time & Credenciamento",
+    icon: Coffee,
+  },
+  {
+    type: "talk" as const,
+    number: 1,
+    time: "08:00 - 08:50",
+    speaker: "Dra. Isadora Cavalcante",
+    role: "Pediatra e Neuropediatra",
+    topic: "TEA e TDAH na Prática Clínica",
+  },
+  {
+    type: "talk" as const,
+    number: 2,
+    time: "09:00 - 09:50",
+    speaker: "Yan Yoshimitsu",
+    role: "Terapeuta Ocupacional",
+    topic: "Atividades de Vida Diária (AVD)",
+  },
+  {
+    type: "talk" as const,
+    number: 3,
+    time: "10:00 - 10:50",
+    speaker: "Cida Melo",
+    role: "Psicóloga",
+    topic: "Psicoeducação para famílias: como fortalecer a rede de apoio? Guiar pais para além do desespero e da culpa.",
+  },
+  {
+    type: "talk" as const,
+    number: 4,
+    time: "11:00 - 11:50",
+    speaker: "Mayanna Magalhães",
+    role: "Fonoaudiologia",
+    topic: "Nem todo silêncio é paz: Quando a falta de comunicação aprisionam os talentos",
+  },
+  {
+    type: "talk" as const,
+    number: 5,
+    time: "12:00 - 12:50",
+    speaker: "Carol Mota",
+    role: "Psicopedagoga",
+    topic: "Entre vozes e vivências: A subjetividade da pessoa Autista",
+  },
+  {
+    type: "break" as const,
+    time: "12:50 - 14:50",
+    title: "Intervalo para Almoço",
+    icon: UtensilsCrossed,
+  },
+  {
+    type: "panel" as const,
+    time: "15:30 - 17:00",
+    title: "Mesa Redonda — Direitos das Pessoas Autistas e TDAH",
+    subtitle: "O que você precisa saber para garantir seus direitos.",
+    panelists: [
+      { name: "Laura Nascimento", role: "Membro da Comissão da Pessoa com Autismo" },
+      { name: "Dayanne Miranda", role: "Membro da Comissão dos Direitos da Pessoa com Autismo - OAB" },
+    ],
+  },
+  {
+    type: "closing" as const,
+    time: "17:30 - 18:00",
+    title: "Agradecimentos / Encerramento",
+    subtitle: "Os participantes do evento receberão um certificado de 8h.",
+    icon: Award,
+  },
+];
+
+export function ScheduleSection() {
+  return (
+    <section id="programacao" className="section-padding relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-background via-muted/30 to-background" />
+
+      <div className="container-custom relative">
+        {/* Header with logo */}
+        <div className="flex flex-col items-center mb-16">
+          <img
+            src={heroLogo}
+            alt="II Simpósio Piauiense de TEA & TDAH"
+            className="w-32 h-32 sm:w-40 sm:h-40 object-contain mb-6 rounded-2xl"
+          />
+          <span className="text-primary font-medium text-sm uppercase tracking-widest animate-fade-up">
+            Agenda do Evento
+          </span>
+          <h2
+            className="font-display text-4xl md:text-5xl font-bold text-foreground mt-3 mb-4 animate-fade-up text-center"
+            style={{ animationDelay: "0.1s" }}
+          >
+            Programação
+          </h2>
+          <p
+            className="text-muted-foreground text-lg leading-relaxed animate-fade-up text-center max-w-2xl"
+            style={{ animationDelay: "0.2s" }}
+          >
+            Confira a programação completa do II Simpósio Piauiense de TEA & TDAH
+          </p>
+        </div>
+
+        {/* Timeline */}
+        <div className="max-w-3xl mx-auto relative">
+          {/* Vertical line */}
+          <div className="absolute left-6 sm:left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-primary/60 via-primary/30 to-primary/60" />
+
+          <div className="space-y-6">
+            {SCHEDULE_ITEMS.map((item, index) => (
+              <div
+                key={index}
+                className="relative pl-16 sm:pl-20 animate-fade-up"
+                style={{ animationDelay: `${(index + 3) * 0.08}s` }}
+              >
+                {/* Timeline dot */}
+                <div
+                  className={`absolute left-4 sm:left-6 w-4 h-4 rounded-full border-2 top-5 ${
+                    item.type === "talk"
+                      ? "bg-primary border-primary shadow-lg shadow-primary/30"
+                      : item.type === "panel"
+                      ? "bg-accent border-accent shadow-lg shadow-accent/30"
+                      : item.type === "closing"
+                      ? "bg-yellow-500 border-yellow-500 shadow-lg shadow-yellow-500/30"
+                      : "bg-muted-foreground/40 border-muted-foreground/40"
+                  }`}
+                />
+
+                {item.type === "talk" ? (
+                  <div className="bg-card border border-border rounded-2xl p-5 sm:p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-xs font-bold text-primary bg-primary/10 px-3 py-1 rounded-full">
+                        {item.number}ª Palestra
+                      </span>
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {item.time}
+                      </span>
+                    </div>
+                    <h3 className="font-display font-semibold text-foreground text-base sm:text-lg group-hover:text-primary transition-colors">
+                      {item.speaker}
+                    </h3>
+                    <p className="text-xs text-muted-foreground mb-2">{item.role}</p>
+                    <p className="text-sm text-foreground/80 font-medium leading-relaxed">
+                      <span className="text-primary">Tema:</span> {item.topic}
+                    </p>
+                  </div>
+                ) : item.type === "panel" ? (
+                  <div className="bg-gradient-to-br from-accent/10 to-primary/10 border border-accent/30 rounded-2xl p-5 sm:p-6">
+                    <div className="flex items-center gap-2 mb-3">
+                      <MessageSquare className="w-4 h-4 text-accent" />
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {item.time}
+                      </span>
+                    </div>
+                    <h3 className="font-display font-semibold text-foreground text-base sm:text-lg mb-1">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-foreground/70 mb-4">{item.subtitle}</p>
+                    <div className="space-y-2">
+                      {item.panelists?.map((p, i) => (
+                        <div key={i} className="flex items-center gap-2">
+                          <div className="w-2 h-2 rounded-full bg-accent" />
+                          <span className="text-sm font-medium text-foreground">{p.name}</span>
+                          <span className="text-xs text-muted-foreground">— {p.role}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : item.type === "closing" ? (
+                  <div className="bg-gradient-to-r from-yellow-500/10 to-primary/10 border border-yellow-500/30 rounded-2xl p-5 sm:p-6 text-center">
+                    <div className="flex items-center justify-center gap-2 mb-2">
+                      <Award className="w-5 h-5 text-yellow-500" />
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {item.time}
+                      </span>
+                    </div>
+                    <h3 className="font-display font-semibold text-foreground text-base sm:text-lg">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm text-primary font-medium mt-2">{item.subtitle}</p>
+                  </div>
+                ) : (
+                  <div className="bg-muted/50 border border-border/50 rounded-xl p-4 flex items-center gap-3">
+                    {item.icon && <item.icon className="w-5 h-5 text-muted-foreground" />}
+                    <div>
+                      <p className="font-medium text-foreground text-sm">{item.title}</p>
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3" /> {item.time}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
