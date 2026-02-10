@@ -89,13 +89,12 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
           >
             Mais Informações
           </Button>
-          <Button 
-            size="sm" 
+          <button 
             onClick={onInscricaoClick}
-            className="rounded-xl px-5 bg-white text-primary font-bold hover:bg-white/90 shadow-lg hover:shadow-xl transition-all duration-500 hover:-translate-y-0.5 border-2 border-white"
+            className="h-9 rounded-xl px-5 text-sm font-bold bg-white text-primary hover:bg-white/90 shadow-lg hover:shadow-xl transition-all duration-500 hover:-translate-y-0.5 border-2 border-white"
           >
             Inscreva-se
-          </Button>
+          </button>
         </nav>
 
         {/* Mobile Menu Button */}
