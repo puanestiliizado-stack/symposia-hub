@@ -94,13 +94,13 @@ function DashboardContent() {
               <div className="flex justify-between items-center">
                 <span className="text-muted-foreground">Ocupação</span>
                 <span className="font-semibold">
-                  {Math.round((stats.totalInscritos / 500) * 100)}%
+                  {Math.round((stats.totalInscritos / 440) * 100)}%
                 </span>
               </div>
               <div className="w-full bg-muted rounded-full h-2">
                 <div
                   className="bg-primary h-2 rounded-full transition-all"
-                  style={{ width: `${Math.min((stats.totalInscritos / 500) * 100, 100)}%` }}
+                  style={{ width: `${Math.min((stats.totalInscritos / 440) * 100, 100)}%` }}
                 />
               </div>
               <div className="flex justify-between items-center text-sm">

@@ -16,8 +16,8 @@ interface UseAdminStatsReturn {
   refetch: () => Promise<void>;
 }
 
-// Total de vagas = soma dos 5 lotes (100 + 120 + 130 + 90 + 60)
-const TOTAL_VAGAS = 500;
+// Total de vagas = soma dos 5 lotes (100 + 100 + 100 + 80 + 60)
+const TOTAL_VAGAS = 440;
 
 export function useAdminStats(): UseAdminStatsReturn {
   const [stats, setStats] = useState<AdminStats>({
