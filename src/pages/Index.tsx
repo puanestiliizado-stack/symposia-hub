@@ -5,6 +5,7 @@ import { AudienceSection } from "@/components/landing/AudienceSection";
 import { AboutSection } from "@/components/landing/AboutSection";
 import { StatsSection } from "@/components/landing/StatsSection";
 import { SpeakersSection } from "@/components/landing/SpeakersSection";
+import { ScheduleSection } from "@/components/landing/ScheduleSection";
 import { TicketsSection } from "@/components/landing/TicketsSection";
 import { EventInfoSection } from "@/components/landing/EventInfoSection";
 import { Footer } from "@/components/landing/Footer";
@@ -36,6 +37,7 @@ const Index = () => {
         <AboutSection />
         <StatsSection />
         <SpeakersSection />
+        <ScheduleSection />
         <TicketsSection onSelect={handleTicketSelect} />
         <EventInfoSection />
       </main>
