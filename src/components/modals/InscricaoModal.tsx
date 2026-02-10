@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { Loader2, BadgeCheck } from "lucide-react";
-import { Turnstile, useTurnstile } from "@/components/ui/turnstile";
+
 
 type TicketKey = keyof typeof TICKET_TYPES;
 
@@ -36,7 +36,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
     tipoIngresso: (preSelectedTicket || "estudante") as TicketKey,
   });
   const { toast } = useToast();
-  const turnstile = useTurnstile();
+  
 
   useEffect(() => {
     if (preSelectedTicket) {
@@ -63,14 +63,6 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
       return;
     }
 
-    if (!turnstile.token) {
-      toast({
-        title: "Verificação necessária",
-        description: "Por favor, complete a verificação de segurança.",
-        variant: "destructive",
-      });
-      return;
-    }
 
     setLoading(true);
     
@@ -83,7 +75,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
           whatsapp: formData.whatsapp,
           perfil: formData.perfil,
           tipo_ingresso: formData.tipoIngresso,
-          turnstile_token: turnstile.token,
+          
         },
       });
 
@@ -95,7 +87,6 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
           description: data.error,
           variant: "destructive",
         });
-        turnstile.reset();
         return;
       }
 
@@ -108,7 +99,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
         description: "Não foi possível processar sua inscrição. Tente novamente.",
         variant: "destructive",
       });
-      turnstile.reset();
+      
     } finally {
       setLoading(false);
     }
@@ -240,27 +231,12 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket }: Inscri
             </RadioGroup>
           </div>
 
-          <div className="flex justify-center py-2">
-            <Turnstile
-              onVerify={turnstile.handleVerify}
-              onError={turnstile.handleError}
-              onExpire={turnstile.handleExpire}
-              theme="auto"
-              size="normal"
-            />
-          </div>
-
-          {turnstile.error && (
-            <p className="text-sm text-destructive text-center">
-              Erro na verificação. Por favor, tente novamente.
-            </p>
-          )}
 
           <Button 
             type="submit" 
             className="w-full py-6 text-base font-semibold rounded-xl" 
             size="lg" 
-            disabled={loading || !turnstile.isVerified}
+            disabled={loading}
           >
             {loading ? (
               <>

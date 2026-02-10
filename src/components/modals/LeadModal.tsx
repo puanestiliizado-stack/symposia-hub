@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PERFIL_LABELS } from "@/lib/constants";
 import { Loader2 } from "lucide-react";
-import { Turnstile, useTurnstile } from "@/components/ui/turnstile";
+
 
 interface LeadModalProps {
   open: boolean;
@@ -23,7 +23,7 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
     perfil: "",
   });
   const { toast } = useToast();
-  const turnstile = useTurnstile();
+  
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,14 +37,6 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
       return;
     }
 
-    if (!turnstile.token) {
-      toast({
-        title: "Verificação necessária",
-        description: "Por favor, complete a verificação de segurança.",
-        variant: "destructive",
-      });
-      return;
-    }
 
     setLoading(true);
     
@@ -55,7 +47,7 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
           nome: formData.nome,
           whatsapp: formData.whatsapp,
           perfil: formData.perfil,
-          turnstile_token: turnstile.token,
+          
         },
       });
 
@@ -67,7 +59,6 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
           description: data.error,
           variant: "destructive",
         });
-        turnstile.reset();
         return;
       }
 
@@ -77,7 +68,6 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
       });
       
       setFormData({ nome: "", whatsapp: "", perfil: "" });
-      turnstile.reset();
       onOpenChange(false);
     } catch (error) {
       console.error("Error saving lead:", error);
@@ -86,7 +76,7 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
         description: "Não foi possível salvar seus dados. Tente novamente.",
         variant: "destructive",
       });
-      turnstile.reset();
+      
     } finally {
       setLoading(false);
     }
@@ -146,26 +136,11 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
             </Select>
           </div>
 
-          <div className="flex justify-center py-2">
-            <Turnstile
-              onVerify={turnstile.handleVerify}
-              onError={turnstile.handleError}
-              onExpire={turnstile.handleExpire}
-              theme="auto"
-              size="normal"
-            />
-          </div>
-
-          {turnstile.error && (
-            <p className="text-sm text-destructive text-center">
-              Erro na verificação. Por favor, tente novamente.
-            </p>
-          )}
 
           <Button 
             type="submit" 
             className="w-full" 
-            disabled={loading || !turnstile.isVerified}
+            disabled={loading}
           >
             {loading ? (
               <>
