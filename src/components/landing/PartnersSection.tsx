@@ -1,3 +1,5 @@
+import { Disc3 } from "lucide-react";
+
 export function PartnersSection() {
   return (
     <section className="section-padding relative overflow-hidden">
@@ -25,6 +27,35 @@ export function PartnersSection() {
             alt="Realização: Lado B, Co-Produção: Evolue Marketing, Apoio: CTI Brinquedos, Casa Massa, Casa Segura, ServControl, Mayanna Magalhães, X Brasil"
             className="w-full h-auto object-contain"
           />
+        </div>
+
+        {/* História da Lado B */}
+        <div 
+          className="mt-16 max-w-3xl mx-auto animate-fade-up"
+          style={{ animationDelay: "0.3s" }}
+        >
+          <div className="p-8 sm:p-10 rounded-2xl bg-card/60 backdrop-blur-sm border border-border/30">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="icon-container w-12 h-12 rounded-xl flex items-center justify-center">
+                <Disc3 className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
+                  Lado B
+                </h3>
+                <p className="text-xs uppercase tracking-widest text-primary font-medium">
+                  Produção &amp; Criação
+                </p>
+              </div>
+            </div>
+            <p className="text-muted-foreground leading-relaxed text-sm sm:text-base">
+              No vinil, o "Lado B" revelava a essência dos artistas. Inspirados por esse conceito, 
+              posicionamos a <strong className="text-foreground">Lado B</strong> como uma agência de 
+              comunicação, tráfego pago e experiências, com uma grande bagagem em marketing esportivo 
+              e atuação híbrida em outros segmentos. Nossa missão é dar voz à verdadeira essência da 
+              marca e despertar o seu Lado B.
+            </p>
+          </div>
         </div>
       </div>
     </section>
