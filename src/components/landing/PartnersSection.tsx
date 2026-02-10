@@ -35,10 +35,12 @@ export function PartnersSection() {
           style={{ animationDelay: "0.3s" }}
         >
           <div className="p-8 sm:p-10 rounded-2xl bg-card/60 backdrop-blur-sm border border-border/30">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="icon-container w-12 h-12 rounded-xl flex items-center justify-center">
-                <Disc3 className="w-6 h-6 text-primary" />
-              </div>
+            <div className="flex items-center gap-4 mb-6">
+              <img 
+                src="/images/ladob-logo.png" 
+                alt="Logo Lado B" 
+                className="w-14 h-14 rounded-xl object-contain"
+              />
               <div>
                 <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
                   Lado B
