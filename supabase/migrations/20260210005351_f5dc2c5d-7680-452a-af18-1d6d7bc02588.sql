@@ -1,0 +1,1 @@
+ALTER TABLE public.inscritos ADD COLUMN nome_cracha text;

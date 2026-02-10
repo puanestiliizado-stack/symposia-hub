@@ -9,8 +9,8 @@ const corsHeaders = {
 
 // Server-side ticket prices - cannot be manipulated by client
 const TICKET_PRICES: Record<string, number> = {
-  estudante: 80,
-  vip: 250,
+  estudante: 124.95,
+  vip: 249.90,
 };
 
 // Zod schema for strict input validation
@@ -20,6 +20,11 @@ const InscricaoSchema = z.object({
     .max(100)
     .transform(val => val.trim())
     .refine(val => val.length >= 2, { message: "Nome deve ter pelo menos 2 caracteres" }),
+  nome_cracha: z.string()
+    .max(20)
+    .transform(val => val.trim())
+    .optional()
+    .default(""),
   email: z.string()
     .email()
     .max(255)
@@ -88,7 +93,7 @@ serve(async (req) => {
       });
     }
 
-    const { nome, email, whatsapp, perfil, tipo_ingresso, turnstile_token } = parseResult.data;
+    const { nome, nome_cracha, email, whatsapp, perfil, tipo_ingresso, turnstile_token } = parseResult.data;
 
     // Verify Turnstile token
     const isHuman = await verifyTurnstile(turnstile_token, clientIP);
@@ -113,6 +118,7 @@ serve(async (req) => {
       .from("inscritos")
       .insert({
         nome,
+        nome_cracha: nome_cracha || nome.split(" ")[0],
         email,
         whatsapp,
         perfil,
