@@ -88,12 +88,19 @@ export const SPEAKERS = [
     image: "/images/dayane-miranda.jpeg",
     bio: "Advogada especialista em Direito da Saúde e Direitos das Pessoas com Deficiência. Pós-graduada em Direito Civil e Processo Civil. Mãe atípica da Helena.",
   },
+  {
+    id: 9,
+    name: "Samara Barros",
+    role: "Terapeuta Ocupacional",
+    image: "/images/samara-barros.jpeg",
+    bio: "Terapeuta Ocupacional pela UFPE (2006), com 19 anos de prática clínica. Idealizadora e Diretora Clínica do ETI - Espaço Terapêutico Integrado de Teresina. Supervisora Clínica do Setor de Terapia Ocupacional do ETI Presidente Dutra/MA. Especialista em Gestão em Saúde pela UESPI e mestranda em Administração de Serviços em Saúde pela UCES/Argentina. Pioneira no Piauí na Abordagem de Integração Sensorial, com Certificação Internacional pela USC - Universidade do Sul da Califórnia (2013). Professora pesquisadora do livro 'EU, VOCÊ E O OUTRO - juntos pela Inclusão'. Compõe a Diretoria da Integra Brasil - Associação Brasileira de Integração Sensorial, Processamento e Práxis.",
+  },
 ];
 
 export const STATS = [
   { value: "150", label: "Participantes" },
   { value: "13", label: "Cidades" },
-  { value: "8", label: "Palestrantes" },
+  { value: "9", label: "Palestrantes" },
   { value: "97%", label: "Satisfação" },
 ];
 
