@@ -10,6 +10,17 @@ import { useLotInfo } from "@/hooks/useLotInfo";
 
 const NEWS_ARTICLES = [
   {
+    id: 6,
+    title: "I Simpósio Piauiense de TEA e TDAH reunirá profissionais da área para ampla discussão desses transtornos",
+    excerpt: "Em alusão ao Abril Azul, mês de conscientização do Autismo, o evento busca promover informação de qualidade e discussão aprofundada sobre TEA e TDAH.",
+    content: "O mês de abril é reconhecido mundialmente como o mês de conscientização do Autismo, conhecido como 'Abril Azul'. Diante do aumento expressivo nos diagnósticos dos transtornos do neurodesenvolvimento TEA (Transtorno do Espectro Autista) e TDAH (Transtorno do Déficit de Atenção e Hiperatividade), aconteceu o I Simpósio Piauiense de TEA e TDAH: Abordagens Multidisciplinares no Diagnóstico e Tratamento.\n\nCom inscrições abertas, o evento buscou atender à alta demanda parental e profissional existente, promovendo um espaço atualizado para a troca de informações e o aprimoramento de conhecimentos sobre esses transtornos. O objetivo do simpósio foi proporcionar informação de qualidade, esclarecimento de dúvidas e discussão aprofundada sobre o TEA e o TDAH por meio de palestras e debates ministrados por uma equipe de especialistas multiprofissionais.\n\nO público-alvo foram profissionais da saúde, entre eles psiquiatras, terapeutas ocupacionais, psicólogos, fonoaudiólogos, neuropsicopedagogos, educadores e gestores escolares, advogados e juristas especialistas em direitos dos autistas e TDAHs, familiares de pessoas com TEA e TDAH, estudantes e pesquisadores da área.",
+    date: "2025-03-20",
+    author: "Portal Sanjoanense",
+    image: "https://www.portalsanjoanense.com.br/images/noticias/37890/73cef506cd9689dbb4813309faeeecce.webp",
+    category: "Imprensa",
+    externalLink: "https://www.portalsanjoanense.com.br/noticia/37890/i-simposio-piauiense-de-tea-e-tdah-reunira-profissionais-da-area-para-ampla-discussao-desses-transtornos",
+  },
+  {
     id: 1,
     title: "I Simpósio TEA & TDAH foi um sucesso absoluto",
     excerpt: "O evento reuniu mais de 150 participantes de 13 cidades diferentes, com palestras de alto nível sobre diagnóstico, intervenção e inclusão.",
