@@ -40,7 +40,7 @@ const Index = () => {
         <AboutSection />
         <StatsSection />
         <SpeakersSection />
-        <ScheduleSection />
+        {/* <ScheduleSection /> — oculto até segunda ordem */}
         <TicketsSection onSelect={handleTicketSelect} lotInfo={lotInfo} />
         <EventInfoSection />
         <PartnersSection />
