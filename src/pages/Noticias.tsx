@@ -20,6 +20,28 @@ const NEWS_ARTICLES = [
     category: "Imprensa",
     externalLink: "https://www.portalsanjoanense.com.br/noticia/37890/i-simposio-piauiense-de-tea-e-tdah-reunira-profissionais-da-area-para-ampla-discussao-desses-transtornos",
   },
+  {
+    id: 7,
+    title: "I Simpósio Piauiense de TEA e TDAH reunirá profissionais da área para discussão",
+    excerpt: "O objetivo do simpósio é proporcionar informação de qualidade, esclarecimento de dúvidas e discussão aprofundada sobre o TEA e o TDAH por meio de palestras e debates.",
+    content: "O mês de abril é reconhecido mundialmente como o mês de conscientização do Autismo, conhecido como 'Abril Azul'. Em alusão a esse tema sensível e diante do aumento expressivo nos diagnósticos dos transtornos do neurodesenvolvimento TEA e TDAH, acontecerá o I Simpósio Piauiense de TEA e TDAH: Abordagens Multidisciplinares no Diagnóstico e Tratamento, no auditório da Escola Superior de Advocacia do Piauí (ESA-PI), em Teresina.\n\nCom inscrições abertas, o evento busca atender à alta demanda parental e profissional existente, promovendo um espaço atualizado para a troca de informações e o aprimoramento de conhecimentos sobre esses transtornos. O evento visa fomentar a conscientização, capacitação e inclusão, promovendo melhores condições de diagnóstico e tratamento.\n\nO público-alvo são profissionais da saúde, educadores e gestores escolares, advogados e juristas especialistas em direitos dos autistas e TDAHs, familiares de pessoas com TEA e TDAH, estudantes e pesquisadores da área.",
+    date: "2025-03-22",
+    author: "Portal AZ",
+    image: "https://www.portalaz.com.br/media/image_bank/2025/3/thumbs/simposio-tea.jpeg.1200x0_q95_crop.jpg",
+    category: "Imprensa",
+    externalLink: "https://www.portalaz.com.br/noticia/saude/79006/i-simposio-piauiense-de-tea-e-tdah-reunira-profissionais-da-area-para-discussao/",
+  },
+  {
+    id: 8,
+    title: "Inscrições abertas para o I Simpósio Piauiense de TEA e TDAH",
+    excerpt: "Evento acontecerá no dia 05 de abril no auditório da ESA-PI, em Teresina, com palestras de especialistas multiprofissionais sobre diagnóstico e tratamento.",
+    content: "O mês de abril é reconhecido mundialmente como o mês de conscientização do Autismo, conhecido como 'Abril Azul'. Em alusão a esse tema e diante do aumento expressivo nos diagnósticos de TEA e TDAH, acontecerá o I Simpósio Piauiense de TEA e TDAH: Abordagens Multidisciplinares no Diagnóstico e Tratamento, no auditório da Escola Superior de Advocacia do Piauí (ESA-PI), em Teresina.\n\nO evento busca atender à alta demanda parental e profissional existente, promovendo um espaço atualizado para a troca de informações e o aprimoramento de conhecimentos sobre esses transtornos. O evento visa fomentar a conscientização, capacitação e inclusão.\n\nO evento acontecerá de 07h30 às 18 horas, com certificado de 8h para os participantes. A realização é da empresa Lado B Criativo, com apoio da OAB-ESA-PI e parcerias com a Comissão dos Direitos da Pessoa com Autismo-OAB-PI.",
+    date: "2025-03-21",
+    author: "Longah",
+    image: "https://longah.com/images/noticias/24131/0762a326ee744c451439974729f7bddb.webp",
+    category: "Imprensa",
+    externalLink: "https://longah.com/noticia/24131/inscricoes-abertas-para-o-i-simposio-piauiense-de-tea-e-tdah",
+  },
 ];
 
 const Noticias = () => {
