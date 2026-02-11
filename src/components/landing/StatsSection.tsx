@@ -24,13 +24,13 @@ export function StatsSection() {
             className="font-display text-4xl md:text-5xl font-bold mt-3 mb-6 animate-fade-up"
             style={{ animationDelay: "0.1s" }}
           >
-            Edição 2024: Um Sucesso!
+            Edição 2025: Um Sucesso!
           </h2>
           <p 
             className="text-primary-foreground/80 text-lg leading-relaxed animate-fade-up"
             style={{ animationDelay: "0.2s" }}
           >
-            A primeira edição do Simpósio reuniu centenas de participantes 
+            A segunda edição do Simpósio reuniu centenas de participantes 
             de diversas cidades, consolidando-se como referência na área.
           </p>
         </div>
@@ -65,7 +65,7 @@ export function StatsSection() {
             </video>
           </div>
           <p className="text-center text-primary-foreground/60 font-medium text-sm sm:text-base mt-4 sm:mt-6">
-            Aftermovie - Edição 2024
+            Aftermovie - Edição 2025
           </p>
         </div>
       </div>
