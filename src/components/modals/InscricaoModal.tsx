@@ -119,7 +119,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden p-4 sm:p-6 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl">
             Inscrição
@@ -212,30 +212,34 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
             <RadioGroup
               value={formData.tipoIngresso}
               onValueChange={(value) => setFormData({ ...formData, tipoIngresso: value as TicketKey })}
-              className="space-y-2"
+              className="space-y-2 pr-1"
             >
               {Object.entries(TICKET_TYPES).map(([key, ticket]) => (
                 <div 
                   key={key}
-                  className={`flex items-center justify-between p-4 rounded-xl border-2 transition-all cursor-pointer ${
+                  className={`p-3 sm:p-4 rounded-xl border-2 transition-all cursor-pointer ${
                     formData.tipoIngresso === key 
                       ? "border-primary bg-primary/5 shadow-sm" 
                       : "border-border hover:border-primary/30"
                   }`}
                   onClick={() => setFormData({ ...formData, tipoIngresso: key as TicketKey })}
                 >
-                  <div className="flex items-center gap-3">
-                    <RadioGroupItem value={key} id={key} />
-                    <Label htmlFor={key} className="cursor-pointer">
-                      <span className="font-semibold">{ticket.name}</span>
-                      <span className="text-sm text-muted-foreground block">
+                  <div className="flex items-start gap-2 sm:gap-3">
+                    <RadioGroupItem value={key} id={key} className="shrink-0 mt-1" />
+                    <div className="flex-1 min-w-0 overflow-hidden">
+                      <div className="flex items-baseline justify-between gap-1 sm:gap-2">
+                        <Label htmlFor={key} className="cursor-pointer font-semibold shrink-0">
+                          {ticket.name}
+                        </Label>
+                        <span className="font-bold text-primary whitespace-nowrap text-sm sm:text-base">
+                          R$ {formatPrice(key === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice)}
+                        </span>
+                      </div>
+                      <span className="text-sm text-muted-foreground block mt-0.5">
                         {ticket.description}
                       </span>
-                    </Label>
+                    </div>
                   </div>
-                  <span className="font-bold text-primary whitespace-nowrap">
-                    R$ {formatPrice(key === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice)}
-                  </span>
                 </div>
               ))}
             </RadioGroup>
