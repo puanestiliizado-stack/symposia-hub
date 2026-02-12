@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Clock, Coffee, MessageSquare, Award, UtensilsCrossed, CalendarDays, ChevronDown } from "lucide-react";
+import { Clock, Coffee, MessageSquare, Award, UtensilsCrossed, CalendarDays, ChevronDown, Heart } from "lucide-react";
 import heroLogo from "@/assets/hero-logo.jpeg";
 
 const SCHEDULE_ITEMS = [
@@ -56,8 +56,17 @@ const SCHEDULE_ITEMS = [
     icon: UtensilsCrossed,
   },
   {
+    type: "special" as const,
+    time: "15:00 - 16:30",
+    title: "Roda de Conversa Familiar",
+    subtitle: "Um momento especial de acolhimento, troca de experiências e fortalecimento de vínculos entre famílias.",
+    speaker: "Samara Barros",
+    speakerRole: "Terapeuta Ocupacional",
+    icon: Heart,
+  },
+  {
     type: "panel" as const,
-    time: "15:30 - 17:00",
+    time: "16:30 - 17:30",
     title: "Mesa Redonda — Direitos das Pessoas Autistas e TDAH",
     subtitle: "O que você precisa saber para garantir seus direitos.",
     panelists: [
@@ -184,6 +193,8 @@ export function ScheduleSection() {
                           ? "bg-primary border-primary shadow-lg shadow-primary/30"
                           : item.type === "panel"
                           ? "bg-accent border-accent shadow-lg shadow-accent/30"
+                          : item.type === "special"
+                          ? "bg-primary border-primary shadow-lg shadow-primary/30"
                           : item.type === "closing"
                           ? "bg-amber-500 border-amber-500 shadow-lg shadow-amber-500/30"
                           : "bg-muted-foreground/40 border-muted-foreground/40"
@@ -229,6 +240,26 @@ export function ScheduleSection() {
                             </div>
                           ))}
                         </div>
+                      </div>
+                    ) : item.type === "special" ? (
+                      <div className="bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/30 rounded-2xl p-5 sm:p-6">
+                        <div className="flex items-center gap-2 mb-3">
+                          {item.icon && <item.icon className="w-4 h-4 text-primary" />}
+                          <span className="text-xs text-muted-foreground flex items-center gap-1">
+                            <Clock className="w-3 h-3" /> {item.time}
+                          </span>
+                        </div>
+                        <h3 className="font-display font-semibold text-foreground text-base sm:text-lg mb-1">
+                          {item.title}
+                        </h3>
+                        <p className="text-sm text-foreground/70 mb-3">{item.subtitle}</p>
+                        {item.speaker && (
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-primary" />
+                            <span className="text-sm font-medium text-foreground">{item.speaker}</span>
+                            <span className="text-xs text-muted-foreground">— {item.speakerRole}</span>
+                          </div>
+                        )}
                       </div>
                     ) : item.type === "closing" ? (
                       <div className="bg-gradient-to-r from-amber-500/10 to-primary/10 border border-amber-500/30 rounded-2xl p-5 sm:p-6 text-center">
