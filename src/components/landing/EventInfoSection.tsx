@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Calendar, Clock, MapPin, Gift, Heart } from "lucide-react";
+import { Calendar, Clock, MapPin, Gift, Heart, Users, Target, Sparkles } from "lucide-react";
 import { EVENT_DATA } from "@/lib/constants";
 
 export function EventInfoSection() {
@@ -7,7 +7,6 @@ export function EventInfoSection() {
     { icon: Calendar, label: "Data", value: EVENT_DATA.date },
     { icon: Clock, label: "Horário", value: EVENT_DATA.time },
     { icon: MapPin, label: "Local", value: EVENT_DATA.location },
-    { icon: Heart, label: "Especial", value: "Roda de conversa familiar" },
     { icon: Gift, label: "Solidariedade", value: EVENT_DATA.foodDonation },
   ];
 
@@ -31,7 +30,7 @@ export function EventInfoSection() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6 max-w-6xl mx-auto">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 max-w-6xl mx-auto">
           {infoItems.map((item, index) => (
             <Card 
               key={index} 
@@ -47,6 +46,107 @@ export function EventInfoSection() {
               </CardContent>
             </Card>
           ))}
+        </div>
+
+        {/* Roda de Escuta e Apoio Familiar */}
+        <div 
+          className="mt-16 max-w-5xl mx-auto animate-fade-up"
+          style={{ animationDelay: "0.5s" }}
+        >
+          <Card className="overflow-hidden border-0 shadow-xl bg-gradient-to-br from-card via-card to-primary/5">
+            <CardContent className="p-0">
+              <div className="grid grid-cols-1 lg:grid-cols-5">
+                {/* Content */}
+                <div className="lg:col-span-3 p-6 sm:p-8 lg:p-10">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                      <Heart className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-primary font-semibold uppercase tracking-widest">Ação Especial</p>
+                      <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
+                        Roda de Escuta e Apoio Familiar
+                      </h3>
+                    </div>
+                  </div>
+
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-500/10 text-green-600 text-xs font-bold mb-5">
+                    <Sparkles className="w-3 h-3" />
+                    GRATUITO
+                  </div>
+
+                  <p className="text-muted-foreground leading-relaxed mb-6">
+                    Rodas de conversa conduzidas por psicólogos e terapeutas ocupacionais, 
+                    voltadas a pais e cuidadores de pessoas com TEA e TDAH.
+                  </p>
+
+                  <div className="space-y-4">
+                    <div className="flex items-start gap-3">
+                      <Target className="w-4 h-4 text-primary mt-1 shrink-0" />
+                      <div>
+                        <p className="font-semibold text-foreground text-sm">Objetivo</p>
+                        <p className="text-muted-foreground text-sm leading-relaxed">
+                          Oferecer acolhimento emocional, orientação prática e troca de experiências, 
+                          fortalecendo redes de apoio familiar gratuito.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <Clock className="w-4 h-4 text-primary mt-1 shrink-0" />
+                      <div>
+                        <p className="font-semibold text-foreground text-sm">Execução</p>
+                        <p className="text-muted-foreground text-sm leading-relaxed">
+                          Sessões de 1h30 durante o evento, com agendamento prévio e espaço reservado para conforto.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <Users className="w-4 h-4 text-primary mt-1 shrink-0" />
+                      <div>
+                        <p className="font-semibold text-foreground text-sm">Impacto Esperado</p>
+                        <p className="text-muted-foreground text-sm leading-relaxed">
+                          Atendimento de até 50 famílias (1 pessoa por família); fortalecimento da rede local de apoio.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Speakers Photos */}
+                <div className="lg:col-span-2 bg-gradient-to-br from-primary/5 to-primary/10 p-6 sm:p-8 flex flex-col items-center justify-center gap-6">
+                  <p className="text-xs text-primary font-semibold uppercase tracking-widest mb-2">Conduzido por</p>
+                  
+                  <div className="flex flex-row lg:flex-col gap-6 items-center">
+                    <div className="text-center group">
+                      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden mx-auto mb-3 shadow-lg transition-transform duration-500 group-hover:scale-105">
+                        <img 
+                          src="/images/samara-barros.jpeg" 
+                          alt="Samara Barros" 
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <p className="font-semibold text-foreground text-sm">Samara Barros</p>
+                      <p className="text-xs text-muted-foreground">Terapeuta Ocupacional</p>
+                    </div>
+
+                    <div className="text-center group">
+                      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden mx-auto mb-3 shadow-lg transition-transform duration-500 group-hover:scale-105">
+                        <img 
+                          src="/images/anabel-madeiro.jpeg" 
+                          alt="Anabel Madeira" 
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <p className="font-semibold text-foreground text-sm">Anabel Madeira</p>
+                      <p className="text-xs text-muted-foreground">Psicóloga</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         <div 

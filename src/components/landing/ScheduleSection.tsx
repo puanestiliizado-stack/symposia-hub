@@ -58,10 +58,10 @@ const SCHEDULE_ITEMS = [
   {
     type: "special" as const,
     time: "15:00 - 16:30",
-    title: "Roda de Conversa Familiar",
-    subtitle: "Um momento especial de acolhimento, troca de experiências e fortalecimento de vínculos entre famílias.",
-    speaker: "Samara Barros",
-    speakerRole: "Terapeuta Ocupacional",
+    title: "Roda de Escuta e Apoio Familiar",
+    subtitle: "Rodas de conversa conduzidas por psicólogos e terapeutas ocupacionais, voltadas a pais e cuidadores de pessoas com TEA e TDAH. Gratuito.",
+    speaker: "Samara Barros e Anabel Madeira",
+    speakerRole: "Terapeuta Ocupacional e Psicóloga",
     icon: Heart,
   },
   {
