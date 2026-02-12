@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Calendar, Clock, MapPin, Gift } from "lucide-react";
+import { Calendar, Clock, MapPin, Gift, Heart } from "lucide-react";
 import { EVENT_DATA } from "@/lib/constants";
 
 export function EventInfoSection() {
@@ -7,6 +7,7 @@ export function EventInfoSection() {
     { icon: Calendar, label: "Data", value: EVENT_DATA.date },
     { icon: Clock, label: "Horário", value: EVENT_DATA.time },
     { icon: MapPin, label: "Local", value: EVENT_DATA.location },
+    { icon: Heart, label: "Especial", value: "Roda de conversa familiar" },
     { icon: Gift, label: "Solidariedade", value: EVENT_DATA.foodDonation },
   ];
 
@@ -30,7 +31,7 @@ export function EventInfoSection() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 max-w-6xl mx-auto">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6 max-w-6xl mx-auto">
           {infoItems.map((item, index) => (
             <Card 
               key={index} 
