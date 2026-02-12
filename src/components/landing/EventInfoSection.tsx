@@ -70,14 +70,21 @@ export function EventInfoSection() {
                     </div>
                   </div>
 
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-500/10 text-green-600 text-xs font-bold mb-5">
-                    <Sparkles className="w-3 h-3" />
-                    GRATUITO
+                  <div className="flex flex-wrap gap-2 mb-5">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-500/10 text-green-600 text-xs font-bold">
+                      <Sparkles className="w-3 h-3" />
+                      GRATUITO
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-bold">
+                      <Users className="w-3 h-3" />
+                      APENAS 50 VAGAS
+                    </div>
                   </div>
 
                   <p className="text-muted-foreground leading-relaxed mb-6">
                     Rodas de conversa conduzidas por psicólogos e terapeutas ocupacionais, 
-                    voltadas a pais e cuidadores de pessoas com TEA e TDAH.
+                    voltadas a famílias de baixa renda com pessoas com TEA e TDAH. 
+                    <strong className="text-foreground">Necessária apresentação do CadÚnico.</strong>
                   </p>
 
                   <div className="space-y-4">
