@@ -101,7 +101,8 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
       }
 
       onOpenChange(false);
-      navigate(`/checkout/${data.access_token}`);
+      // Redirect to InfinityPay checkout
+      window.location.href = "https://checkout.infinitepay.io/ladobcriativo/2Q7BTf2HU9";
     } catch (error) {
       console.error("Error saving inscrito:", error);
       toast({
