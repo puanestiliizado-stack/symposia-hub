@@ -7,6 +7,8 @@ import Index from "./pages/Index";
 import Checkout from "./pages/Checkout";
 import Obrigado from "./pages/Obrigado";
 import ObrigadoPagamento from "./pages/ObrigadoPagamento";
+import PagamentoAprovado from "./pages/PagamentoAprovado";
+import PagamentoRecusado from "./pages/PagamentoRecusado";
 import Noticias from "./pages/Noticias";
 import AdminLogin from "./pages/admin/Login";
 import AdminDashboard from "./pages/admin/Dashboard";
@@ -29,6 +31,8 @@ const App = () => (
           <Route path="/checkout/:inscritoId" element={<Checkout />} />
           <Route path="/obrigado/:inscritoId" element={<Obrigado />} />
           <Route path="/pagamento/obrigado" element={<ObrigadoPagamento />} />
+          <Route path="/pagamento/aprovado" element={<PagamentoAprovado />} />
+          <Route path="/pagamento/recusado" element={<PagamentoRecusado />} />
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminDashboard />}>
             <Route path="inscritos" element={<Inscritos />} />
