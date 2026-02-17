@@ -1,19 +1,12 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { EVENT_DATA } from "@/lib/constants";
-import { XCircle, MessageCircle, Home, RefreshCw } from "lucide-react";
+import { XCircle, Home } from "lucide-react";
 
 export default function PagamentoRecusado() {
   return (
     <div className="min-h-screen" style={{ background: "var(--gradient-soft)" }}>
-      {/* Header com logo */}
-      <header className="w-full bg-primary py-4 px-4">
-        <div className="container-custom flex items-center justify-center">
-          <img src="/images/ladob-logo.png" alt="Lado B Criativo" className="h-12 md:h-16" />
-        </div>
-      </header>
-
-      <main className="container-custom max-w-2xl py-12 px-4">
+      <main className="container-custom max-w-2xl py-16 px-4">
         {/* Status */}
         <div className="text-center mb-10 animate-fade-up">
           <div className="w-24 h-24 bg-destructive rounded-full flex items-center justify-center mx-auto mb-6">
@@ -50,28 +43,12 @@ export default function PagamentoRecusado() {
           </ul>
         </div>
 
-        {/* Action buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-8 animate-fade-up stagger-2">
-          <Button className="flex-1" size="lg" asChild>
-            <Link to="/">
-              <RefreshCw className="w-4 h-4 mr-2" />
-              Tentar Novamente
-            </Link>
-          </Button>
-          <Button className="flex-1 btn-glow" variant="outline" size="lg" asChild>
-            <a href="#" target="_blank">
-              <MessageCircle className="w-4 h-4 mr-2" />
-              Falar no WhatsApp
-            </a>
-          </Button>
-        </div>
-
         {/* Back to Home */}
-        <div className="text-center animate-fade-up stagger-3">
-          <Button variant="ghost" size="lg" asChild>
+        <div className="text-center animate-fade-up stagger-2">
+          <Button size="lg" asChild>
             <Link to="/">
               <Home className="w-4 h-4 mr-2" />
-              Voltar ao início
+              Menu Principal
             </Link>
           </Button>
         </div>
