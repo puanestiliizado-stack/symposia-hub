@@ -48,7 +48,7 @@ export default function PagamentoRecusado() {
           <Button size="lg" asChild>
             <Link to="/">
               <Home className="w-4 h-4 mr-2" />
-              Menu Principal
+              Tentar Novamente
             </Link>
           </Button>
         </div>
