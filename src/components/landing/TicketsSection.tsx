@@ -160,12 +160,6 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
                 <>
                   {/* Top gradient line - Golden */}
                   <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 rounded-t-3xl" />
-                  
-                  {/* VIP badge */}
-                  <div className="absolute top-6 right-6 bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-950 text-xs font-bold px-4 py-2 rounded-full flex items-center gap-2 shadow-lg shadow-amber-500/40">
-                     <span className="text-base">⭐</span>
-                    Geral
-                  </div>
 
                   {/* Golden glow effect */}
                   <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-40 h-40 bg-amber-400/20 rounded-full blur-3xl" />
