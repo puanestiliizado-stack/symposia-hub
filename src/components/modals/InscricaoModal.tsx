@@ -99,7 +99,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
       }
 
       // Criar pagamento no backend
-      const paymentResponse = await fetch('https://webhook-evento.irannunes98.repl.co/create_payment', {
+      const paymentResponse = await fetch('https://seu-backend.loca.lt/notification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
