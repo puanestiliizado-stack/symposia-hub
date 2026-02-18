@@ -3,7 +3,7 @@ export const EVENT_DATA = {
   name: "II Simpósio TEA & TDAH",
   date: "19 de Abril de 2026",
   dateISO: "2026-04-19T08:00:00",
-  time: "7h30 às 18h",
+  time: "7h30 às 18h30",
   location: "Auditório Colégio Adventista - Teresina/PI",
   address: "Av. Rio Poti, 75 - Fátima, Teresina-PI",
   foodDonation: "1kg de alimento não perecível",

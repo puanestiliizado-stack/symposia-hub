@@ -76,7 +76,7 @@ const SCHEDULE_ITEMS = [
   },
   {
     type: "closing" as const,
-    time: "17:30 - 18:00",
+    time: "17:30 - 18:30",
     title: "Agradecimentos / Encerramento",
     subtitle: "Os participantes do evento receberão um certificado de 8h.",
     icon: Award,
