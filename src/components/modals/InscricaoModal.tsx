@@ -9,6 +9,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
+
+const BACKEND_URL = 'https://seu-backend.loca.lt';
 import { Loader2, BadgeCheck } from "lucide-react";
 
 type TicketKey = keyof typeof TICKET_TYPES;
@@ -99,7 +101,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
       }
 
       // Criar pagamento no backend
-      const paymentResponse = await fetch('https://seu-backend.loca.lt/notification', {
+      const paymentResponse = await fetch(`${BACKEND_URL}/notification`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
