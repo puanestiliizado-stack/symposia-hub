@@ -50,7 +50,8 @@ const InscricaoSchema = z.object({
     .refine(val => val.length >= 10 && val.length <= 15, { message: "WhatsApp deve ter entre 10 e 15 dígitos" }),
   perfil: z.enum(["pai_cuidador", "profissional_saude", "educador", "estudante"]),
   tipo_ingresso: z.enum(["estudante", "vip"]),
-  turnstile_token: z.string().min(1, { message: "CAPTCHA é obrigatório" }),
+  turnstile_token: z.string().optional().default(""),
+  carteirinha_url: z.string().url().nullable().optional().default(null),
 });
 
 async function verifyTurnstile(token: string): Promise<boolean> {
@@ -88,17 +89,8 @@ serve(async (req) => {
       });
     }
 
-    const { nome, nome_cracha, email, whatsapp, perfil, tipo_ingresso, turnstile_token } = parseResult.data;
+    const { nome, nome_cracha, email, whatsapp, perfil, tipo_ingresso, carteirinha_url } = parseResult.data;
 
-    // Verify Turnstile CAPTCHA
-    const turnstileValid = await verifyTurnstile(turnstile_token);
-    if (!turnstileValid) {
-      return new Response(JSON.stringify({ error: "Verificação CAPTCHA falhou. Tente novamente." }), {
-        status: 403,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-    
     console.log("Creating inscricao for:", email);
 
     // SERVER-SIDE price calculation based on current lot
@@ -124,6 +116,7 @@ serve(async (req) => {
         perfil,
         tipo_ingresso,
         valor,
+        carteirinha_url,
       })
       .select("id, access_token")
       .single();

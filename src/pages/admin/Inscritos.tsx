@@ -3,7 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { DataTable } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, RefreshCw } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Download, RefreshCw, ImageIcon } from "lucide-react";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
@@ -13,6 +14,7 @@ type Inscrito = Tables<"inscritos">;
 export default function Inscritos() {
   const [inscritos, setInscritos] = useState<Inscrito[]>([]);
   const [loading, setLoading] = useState(true);
+  const [carteirinhaModal, setCarteirinhaModal] = useState<string | null>(null);
 
   const fetchInscritos = async () => {
     setLoading(true);
@@ -122,6 +124,25 @@ export default function Inscritos() {
       ),
     },
     {
+      key: "carteirinha_url",
+      header: "Carteirinha",
+      render: (item: Inscrito) => {
+        const url = (item as any).carteirinha_url;
+        if (!url) return <span className="text-muted-foreground text-xs">—</span>;
+        return (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setCarteirinhaModal(url)}
+            className="text-primary"
+          >
+            <ImageIcon className="w-4 h-4 mr-1" />
+            Ver
+          </Button>
+        );
+      },
+    },
+    {
       key: "created_at",
       header: "Data",
       render: (item: Inscrito) =>
@@ -158,6 +179,21 @@ export default function Inscritos() {
         emptyMessage="Nenhum inscrito encontrado"
         emptyDescription="Os inscritos aparecerão aqui quando realizarem o cadastro."
       />
+
+      <Dialog open={!!carteirinhaModal} onOpenChange={() => setCarteirinhaModal(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Carteirinha de Estudante</DialogTitle>
+          </DialogHeader>
+          {carteirinhaModal && (
+            <img
+              src={carteirinhaModal}
+              alt="Carteirinha de estudante"
+              className="w-full rounded-lg"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

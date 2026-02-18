@@ -17,6 +17,7 @@ export type Database = {
       inscritos: {
         Row: {
           access_token: string | null
+          carteirinha_url: string | null
           created_at: string
           email: string
           id: string
@@ -30,6 +31,7 @@ export type Database = {
         }
         Insert: {
           access_token?: string | null
+          carteirinha_url?: string | null
           created_at?: string
           email: string
           id?: string
@@ -43,6 +45,7 @@ export type Database = {
         }
         Update: {
           access_token?: string | null
+          carteirinha_url?: string | null
           created_at?: string
           email?: string
           id?: string
