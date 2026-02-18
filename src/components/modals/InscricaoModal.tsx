@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 
 const BACKEND_URL = 'https://symposio-backend.loca.lt';
-import { Loader2, BadgeCheck } from "lucide-react";
+import { Loader2, BadgeCheck, Upload, ImageIcon } from "lucide-react";
 
 type TicketKey = keyof typeof TICKET_TYPES;
 
@@ -45,8 +45,9 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
     perfil: "",
     tipoIngresso: (preSelectedTicket || "estudante") as TicketKey,
   });
+  const [carteirinhaFile, setCarteirinhaFile] = useState<File | null>(null);
+  const [carteirinhaPreview, setCarteirinhaPreview] = useState<string | null>(null);
   const { toast } = useToast();
-  
 
   useEffect(() => {
     if (preSelectedTicket) {
@@ -68,6 +69,15 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
       toast({
         title: "Campos obrigatórios",
         description: "Por favor, preencha todos os campos.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.tipoIngresso === "estudante" && !carteirinhaFile) {
+      toast({
+        title: "Carteirinha obrigatória",
+        description: "Para ingresso estudante, é necessário anexar a foto da carteirinha.",
         variant: "destructive",
       });
       return;
@@ -102,7 +112,31 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
 
       console.log(`Preço atual: R$ ${priceData.preco} - Lote ${priceData.lote}`);
 
-      // 2. Salvar inscrição no banco
+      // 2. Upload da carteirinha se for estudante
+      let carteirinhaUrl: string | null = null;
+      if (formData.tipoIngresso === "estudante" && carteirinhaFile) {
+        const fileExt = carteirinhaFile.name.split(".").pop();
+        const fileName = `${crypto.randomUUID()}.${fileExt}`;
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from("carteirinhas")
+          .upload(fileName, carteirinhaFile, { contentType: carteirinhaFile.type });
+
+        if (uploadError) {
+          toast({
+            title: "Erro no upload",
+            description: "Não foi possível enviar a foto da carteirinha. Tente novamente.",
+            variant: "destructive",
+          });
+          return;
+        }
+
+        const { data: urlData } = supabase.storage
+          .from("carteirinhas")
+          .getPublicUrl(uploadData.path);
+        carteirinhaUrl = urlData.publicUrl;
+      }
+
+      // 3. Salvar inscrição no banco
       const { data, error } = await supabase.functions.invoke("create-inscricao", {
         body: {
           nome: formData.nome,
@@ -112,6 +146,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
           perfil: formData.perfil,
           tipo_ingresso: formData.tipoIngresso,
           turnstile_token: "",
+          carteirinha_url: carteirinhaUrl,
         },
       });
 
@@ -293,10 +328,62 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
             </RadioGroup>
           </div>
 
+          {/* Upload de carteirinha para estudante */}
+          {formData.tipoIngresso === "estudante" && (
+            <div className="space-y-2 p-4 rounded-xl border-2 border-dashed border-primary/30 bg-primary/5">
+              <Label className="flex items-center gap-2 text-sm font-semibold">
+                <ImageIcon className="w-4 h-4" />
+                Foto da Carteirinha de Estudante *
+              </Label>
+              <p className="text-xs text-muted-foreground">
+                Envie uma foto legível da sua carteirinha de estudante válida para garantir o desconto.
+              </p>
+              <div className="flex items-center gap-3">
+                <label
+                  htmlFor="carteirinha-upload"
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium cursor-pointer hover:bg-primary/90 transition-colors"
+                >
+                  <Upload className="w-4 h-4" />
+                  {carteirinhaFile ? "Trocar foto" : "Selecionar foto"}
+                </label>
+                <input
+                  id="carteirinha-upload"
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      if (file.size > 5 * 1024 * 1024) {
+                        toast({
+                          title: "Arquivo muito grande",
+                          description: "A foto deve ter no máximo 5MB.",
+                          variant: "destructive",
+                        });
+                        return;
+                      }
+                      setCarteirinhaFile(file);
+                      setCarteirinhaPreview(URL.createObjectURL(file));
+                    }
+                  }}
+                />
+                {carteirinhaFile && (
+                  <span className="text-xs text-muted-foreground truncate max-w-[150px]">
+                    {carteirinhaFile.name}
+                  </span>
+                )}
+              </div>
+              {carteirinhaPreview && (
+                <img
+                  src={carteirinhaPreview}
+                  alt="Preview da carteirinha"
+                  className="mt-2 rounded-lg max-h-40 object-contain border"
+                />
+              )}
+            </div>
+          )}
 
-          
-
-          <Button 
+          <Button
             type="submit" 
             className="w-full py-6 text-base font-semibold rounded-xl" 
             size="lg" 
