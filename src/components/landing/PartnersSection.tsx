@@ -45,17 +45,19 @@ export function PartnersSection() {
                 <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
                   Lado B
                 </h3>
-                <p className="text-xs uppercase tracking-widest text-primary font-medium">
-                  Produção &amp; Criação
+              <p className="text-xs uppercase tracking-widest text-primary font-medium">
+                  Agência de Marketing
                 </p>
               </div>
             </div>
             <p className="text-muted-foreground leading-relaxed text-sm sm:text-base">
-              No vinil, o "Lado B" revelava a essência dos artistas. Inspirados por esse conceito, 
-              posicionamos a <strong className="text-foreground">Lado B</strong> como uma agência de 
-              comunicação, tráfego pago e experiências, com uma grande bagagem em marketing esportivo 
-              e atuação híbrida em outros segmentos. Nossa missão é dar voz à verdadeira essência da 
-              marca e despertar o seu Lado B.
+              A <strong className="text-foreground">Lado B Criativo</strong> é uma agência consolidada 
+              no mercado piauiense, especialista em gestão de marketing corporativo, educacional, 
+              esportivo e institucional. Com mais de <strong className="text-foreground">150 eventos 
+              realizados</strong> nas mais diversas cidades piauienses, atua com foco em ativação de 
+              marcas, gestão de redes sociais, tráfego pago, campanhas, assessoria de imprensa, 
+              estratégias comerciais, branding, produção audiovisual, análise de marcas, marketing 
+              de influência, inteligência artificial e trade marketing.
             </p>
           </div>
         </div>
