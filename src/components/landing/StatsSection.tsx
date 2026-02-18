@@ -24,7 +24,7 @@ export function StatsSection() {
             className="font-display text-4xl md:text-5xl font-bold mt-3 mb-6 animate-fade-up"
             style={{ animationDelay: "0.1s" }}
           >
-            Edição 2025
+            1ª Edição 2025
           </h2>
           <div className="space-y-4 animate-fade-up" style={{ animationDelay: "0.2s" }}>
             <p className="text-primary-foreground/80 text-base sm:text-lg leading-relaxed">
