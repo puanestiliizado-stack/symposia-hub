@@ -23,8 +23,8 @@ export function PartnersSection() {
           style={{ animationDelay: "0.2s" }}
         >
           <img 
-            src="/images/partners/sponsors-banner.jpeg" 
-            alt="Realização: Lado B, Co-Produção: Evolue Marketing, Apoio: CTI Brinquedos, Casa Massa, Casa Segura, ServControl, Mayanna Magalhães, X Brasil"
+            src="/images/partners/parceiros-banner.jpeg" 
+            alt="Realização: Lado B, Co-Produção: Evolue Marketing, ETI Brinquedos, Apoio: Casa Massa, Casa Segura, ServControl, Mayanna Magalhães, Trade Comunicação, X Brasil"
             className="w-full h-auto object-contain"
           />
         </div>
