@@ -98,9 +98,29 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
         return;
       }
 
-      onOpenChange(false);
-      // Redirect to InfinityPay checkout
-      window.location.href = "https://checkout.infinitepay.io/ladobcriativo/2Q7BTf2HU9";
+      // Criar pagamento no backend
+      const paymentResponse = await fetch('https://webhook-evento.irannunes98.repl.co/create_payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          categoria: formData.tipoIngresso,
+          customer_email: formData.email,
+          customer_name: formData.nome,
+          customer_phone: formData.whatsapp.replace(/\D/g, ''),
+          customer_profile: formData.perfil,
+          success_url: `${window.location.origin}/pagamento/aprovado`,
+          failure_url: `${window.location.origin}/pagamento/recusado`,
+        }),
+      });
+
+      const paymentData = await paymentResponse.json();
+
+      if (paymentData.success && paymentData.checkout_url) {
+        onOpenChange(false);
+        window.location.href = paymentData.checkout_url;
+      } else {
+        throw new Error(paymentData.error || 'Erro ao criar pagamento');
+      }
     } catch (error) {
       console.error("Error saving inscrito:", error);
       toast({
