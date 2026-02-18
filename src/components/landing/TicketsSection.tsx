@@ -103,9 +103,7 @@ const triggerVIPConfetti = () => {
 
 export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
   const handleSelect = (key: keyof typeof TICKET_TYPES) => {
-    if (key === "vip") {
-      triggerVIPConfetti();
-    }
+    triggerVIPConfetti();
     onSelect(key);
   };
 
@@ -165,8 +163,8 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
                   
                   {/* VIP badge */}
                   <div className="absolute top-6 right-6 bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-950 text-xs font-bold px-4 py-2 rounded-full flex items-center gap-2 shadow-lg shadow-amber-500/40">
-                    <span className="text-base">👑</span>
-                    Experiência VIP
+                     <span className="text-base">⭐</span>
+                    Geral
                   </div>
 
                   {/* Golden glow effect */}

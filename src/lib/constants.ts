@@ -17,9 +17,9 @@ export const TICKET_TYPES = {
     lot: 1,
   },
   vip: {
-    name: "VIP",
+    name: "Geral",
     price: 249.90,
-    description: "Inclui certificado premium e kit exclusivo",
+    description: "Acesso completo ao evento com certificado e kit",
     lot: 1,
   },
 } as const;
