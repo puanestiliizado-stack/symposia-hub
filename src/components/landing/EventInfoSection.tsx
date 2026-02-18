@@ -83,8 +83,7 @@ export function EventInfoSection() {
 
                   <p className="text-muted-foreground leading-relaxed mb-6">
                     Rodas de conversa conduzidas por psicólogos e terapeutas ocupacionais, 
-                    voltadas a famílias de baixa renda com pessoas com TEA e TDAH. 
-                    <strong className="text-foreground">Necessária apresentação do CadÚnico.</strong>
+                    voltadas a famílias de baixa renda com pessoas com TEA e TDAH.
                   </p>
 
                   <div className="space-y-4">
