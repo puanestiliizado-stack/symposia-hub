@@ -77,6 +77,32 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
     setLoading(true);
     
     try {
+      // 1. Obter preço atual do backend
+      const priceResponse = await fetch(`${BACKEND_URL}/get_current_price`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'bypass-tunnel-reminder': 'true',
+        },
+        body: JSON.stringify({
+          categoria: formData.tipoIngresso.toLowerCase(),
+        }),
+      });
+
+      const priceData = await priceResponse.json();
+
+      if (!priceResponse.ok || !priceData.disponivel) {
+        toast({
+          title: "Ingressos indisponíveis",
+          description: priceData.error || "Este tipo de ingresso não está mais disponível.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      console.log(`Preço atual: R$ ${priceData.preco} - Lote ${priceData.lote}`);
+
+      // 2. Salvar inscrição no banco
       const { data, error } = await supabase.functions.invoke("create-inscricao", {
         body: {
           nome: formData.nome,
@@ -100,7 +126,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
         return;
       }
 
-      // Criar pagamento no backend
+      // 3. Criar pagamento no backend
       const paymentResponse = await fetch(`${BACKEND_URL}/create_payment`, {
         method: 'POST',
         headers: {
