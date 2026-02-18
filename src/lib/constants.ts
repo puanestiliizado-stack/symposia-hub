@@ -77,14 +77,14 @@ export const SPEAKERS = [
   {
     id: 7,
     name: "Laura Nascimento",
-    role: "Advogada",
+    role: "Membro da Comissão do Direito das Pessoas com Autismo - OAB",
     image: "/images/laura-nascimento.jpeg",
     bio: "Advogada especialista em Direito da Saúde e Direito das Pessoas com Deficiência. Auditora de Controle Externo do TCE-PI. Membro do Comitê de Acessibilidade e Inclusão do TCE-PI. Mãe atípica, professora, palestrante e influenciadora da inclusão.",
   },
   {
     id: 8,
     name: "Dra. Dayane Miranda",
-    role: "Advogada",
+    role: "Membro da Comissão do Direito das Pessoas com Autismo - OAB",
     image: "/images/dayane-miranda.jpeg",
     bio: "Advogada especialista em Direito da Saúde e Direitos das Pessoas com Deficiência. Pós-graduada em Direito Civil e Processo Civil. Mãe atípica da Helena.",
   },
