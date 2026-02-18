@@ -1,4 +1,4 @@
-import { STATS } from "@/lib/constants";
+
 
 export function StatsSection() {
   return (
@@ -14,7 +14,7 @@ export function StatsSection() {
       }} />
       
       <div className="container-custom relative">
-        <div className="text-center mb-16 max-w-3xl mx-auto">
+        <div className="text-center mb-10 md:mb-14 max-w-3xl mx-auto">
           <span 
             className="font-medium text-sm uppercase tracking-widest text-primary-foreground/70 animate-fade-up"
           >
@@ -24,36 +24,23 @@ export function StatsSection() {
             className="font-display text-4xl md:text-5xl font-bold mt-3 mb-6 animate-fade-up"
             style={{ animationDelay: "0.1s" }}
           >
-            Edição 2025: Um Sucesso!
+            Edição 2025
           </h2>
-          <p 
-            className="text-primary-foreground/80 text-lg leading-relaxed animate-fade-up"
-            style={{ animationDelay: "0.2s" }}
-          >
-            A segunda edição do Simpósio reuniu centenas de participantes 
-            de diversas cidades, consolidando-se como referência na área.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 lg:gap-12">
-          {STATS.map((stat, index) => (
-            <div 
-              key={index} 
-              className="text-center p-4 sm:p-6 lg:p-8 rounded-2xl bg-primary-foreground/5 backdrop-blur-sm border border-primary-foreground/10 animate-fade-up hover:bg-primary-foreground/10 transition-all duration-500 group"
-              style={{ animationDelay: `${(index + 3) * 0.1}s` }}
-            >
-              <div className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-2 sm:mb-3 bg-gradient-to-b from-primary-foreground to-primary-foreground/70 bg-clip-text text-transparent group-hover:scale-110 transition-transform duration-500">
-                {stat.value}
-              </div>
-              <div className="text-primary-foreground/70 text-xs sm:text-sm uppercase tracking-wider font-medium">
-                {stat.label}
-              </div>
-            </div>
-          ))}
+          <div className="space-y-4 animate-fade-up" style={{ animationDelay: "0.2s" }}>
+            <p className="text-primary-foreground/80 text-base sm:text-lg leading-relaxed">
+              O I Simpósio Piauiense de TEA e TDAH superou todas as expectativas, tornando-se um marco na conscientização e capacitação sobre esses transtornos. Um marco de transformação, unindo conhecimento, empatia e compromisso social.
+            </p>
+            <p className="text-primary-foreground/80 text-base sm:text-lg leading-relaxed">
+              O evento reuniu participantes de diversos municípios do Piauí, Ceará, Maranhão e Tocantins.
+            </p>
+            <p className="text-primary-foreground/80 text-base sm:text-lg leading-relaxed">
+              E o II Simpósio Piauiense de TEA e TDAH chega ainda mais forte e com palestrantes renomados de nível local e nacional, que trarão novas abordagens, estudos atualizados e perspectivas inovadoras sobre o diagnóstico e tratamento destes transtornos.
+            </p>
+          </div>
         </div>
 
         {/* Aftermovie Video */}
-        <div className="mt-12 sm:mt-16 lg:mt-20 animate-fade-up px-2" style={{ animationDelay: "0.6s" }}>
+        <div className="animate-fade-up px-2" style={{ animationDelay: "0.4s" }}>
           <div className="aspect-video max-w-4xl mx-auto rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-primary-foreground/10">
             <video 
               className="w-full h-full object-cover"
