@@ -101,15 +101,16 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
       }
 
       // Criar pagamento no backend
-      const paymentResponse = await fetch(`${BACKEND_URL}/notification`, {
+      const paymentResponse = await fetch(`${BACKEND_URL}/create_payment`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'bypass-tunnel-reminder': 'true',
+        },
         body: JSON.stringify({
-          categoria: formData.tipoIngresso,
+          categoria: formData.tipoIngresso.toLowerCase(),
           customer_email: formData.email,
           customer_name: formData.nome,
-          customer_phone: formData.whatsapp.replace(/\D/g, ''),
-          customer_profile: formData.perfil,
           success_url: `${window.location.origin}/pagamento/aprovado`,
           failure_url: `${window.location.origin}/pagamento/recusado`,
         }),
@@ -117,7 +118,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
 
       const paymentData = await paymentResponse.json();
 
-      if (paymentData.success && paymentData.checkout_url) {
+      if (paymentResponse.ok && paymentData.checkout_url) {
         onOpenChange(false);
         window.location.href = paymentData.checkout_url;
       } else {
