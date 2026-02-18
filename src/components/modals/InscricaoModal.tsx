@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 
-const BACKEND_URL = 'https://seu-backend.loca.lt';
+const BACKEND_URL = 'https://symposio-backend.loca.lt';
 import { Loader2, BadgeCheck } from "lucide-react";
 
 type TicketKey = keyof typeof TICKET_TYPES;
