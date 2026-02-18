@@ -38,8 +38,8 @@ const SCHEDULE_ITEMS = [
     number: 4,
     time: "11:00 - 11:50",
     speaker: "Mayanna Magalhães",
-    role: "Fonoaudiologia",
-    topic: "Nem todo silêncio é paz: Quando a falta de comunicação aprisionam os talentos",
+    role: "Fonoaudióloga",
+    topic: "Nem todo silêncio é paz: Quando a falta de comunicação aprisiona os talentos",
   },
   {
     type: "talk" as const,
@@ -70,8 +70,8 @@ const SCHEDULE_ITEMS = [
     title: "Mesa Redonda — Direitos das Pessoas Autistas e TDAH",
     subtitle: "O que você precisa saber para garantir seus direitos.",
     panelists: [
-      { name: "Laura Nascimento", role: "Membro da Comissão da Pessoa com Autismo" },
-      { name: "Dayanne Miranda", role: "Membro da Comissão dos Direitos da Pessoa com Autismo - OAB" },
+      { name: "Laura Nascimento", role: "Membro da Comissão do Direito das Pessoas com Autismo - OAB" },
+      { name: "Dayane Miranda", role: "Membro da Comissão do Direito das Pessoas com Autismo - OAB" },
     ],
   },
   {
