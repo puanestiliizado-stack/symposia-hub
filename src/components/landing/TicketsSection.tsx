@@ -133,6 +133,12 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
           >
             Escolha a categoria que melhor se adapta às suas necessidades.
           </p>
+          <div 
+            className="mt-4 inline-flex items-center gap-2 bg-amber-500/10 text-amber-700 dark:text-amber-400 px-5 py-2.5 rounded-full text-sm font-semibold animate-fade-up"
+            style={{ animationDelay: "0.3s" }}
+          >
+            🍎 Obrigatório: 1kg de alimento não perecível
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 lg:gap-10 max-w-4xl mx-auto items-stretch">
