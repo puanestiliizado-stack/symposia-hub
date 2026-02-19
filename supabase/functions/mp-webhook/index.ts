@@ -6,13 +6,56 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-access-token",
 };
 
+/**
+ * Verify Mercado Pago webhook signature using HMAC-SHA256.
+ * Follows: https://www.mercadopago.com.br/developers/en/docs/your-integrations/notifications/webhooks
+ */
+async function verifyMercadoPagoSignature(
+  xSignature: string,
+  xRequestId: string,
+  dataId: string,
+  secret: string
+): Promise<boolean> {
+  // Parse x-signature header: "ts=...,v1=..."
+  const parts: Record<string, string> = {};
+  for (const part of xSignature.split(",")) {
+    const [key, ...valueParts] = part.split("=");
+    parts[key.trim()] = valueParts.join("=").trim();
+  }
+
+  const ts = parts["ts"];
+  const v1 = parts["v1"];
+  if (!ts || !v1) return false;
+
+  // Build the manifest string per MP docs
+  const manifest = `id:${dataId};request-id:${xRequestId};ts:${ts};`;
+
+  // Generate HMAC-SHA256
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signatureBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(manifest));
+
+  // Convert to hex
+  const computedHex = Array.from(new Uint8Array(signatureBuffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  return computedHex === v1;
+}
+
 serve(async (req) => {
   // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
-  // Handle GET requests (Mercado Pago URL verification)
+  // Only accept POST requests (and GET for MP URL verification)
   if (req.method === "GET") {
     console.log("GET request received (URL verification)");
     return new Response(JSON.stringify({ status: "ok" }), {
@@ -21,19 +64,28 @@ serve(async (req) => {
     });
   }
 
+  if (req.method !== "POST") {
+    console.warn(`Rejected ${req.method} request`);
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
-    // Safely parse body - Mercado Pago sometimes sends empty bodies
+    // Safely parse body
     let body: any;
+    let rawText: string;
     try {
-      const text = await req.text();
-      if (!text || text.trim() === "") {
+      rawText = await req.text();
+      if (!rawText || rawText.trim() === "") {
         console.log("Empty body received, acknowledging");
         return new Response(JSON.stringify({ received: true }), {
           status: 200,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      body = JSON.parse(text);
+      body = JSON.parse(rawText);
     } catch (parseError) {
       console.error("Failed to parse body:", parseError);
       return new Response(JSON.stringify({ received: true }), {
@@ -42,10 +94,38 @@ serve(async (req) => {
       });
     }
 
+    // === SIGNATURE VERIFICATION ===
+    const webhookSecret = Deno.env.get("MERCADO_PAGO_WEBHOOK_SECRET");
+    if (webhookSecret) {
+      const xSignature = req.headers.get("x-signature");
+      const xRequestId = req.headers.get("x-request-id");
+      const dataId = body.data?.id ? String(body.data.id) : "";
+
+      if (!xSignature || !xRequestId) {
+        console.warn("Missing x-signature or x-request-id headers - rejecting request");
+        return new Response(JSON.stringify({ error: "Unauthorized" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const isValid = await verifyMercadoPagoSignature(xSignature, xRequestId, dataId, webhookSecret);
+      if (!isValid) {
+        console.warn("Invalid webhook signature - possible forgery attempt");
+        return new Response(JSON.stringify({ error: "Invalid signature" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      console.log("Webhook signature verified successfully");
+    } else {
+      console.warn("MERCADO_PAGO_WEBHOOK_SECRET not configured - skipping signature verification");
+    }
+
     console.log("Webhook received:", JSON.stringify(body));
 
-    // Mercado Pago sends different notification types
-    // We care about "payment" type
+    // Filter event types - only process payment events
     if (body.type !== "payment" && body.action !== "payment.updated" && body.action !== "payment.created") {
       console.log("Ignoring notification type:", body.type, body.action);
       return new Response(JSON.stringify({ received: true }), {
@@ -63,7 +143,7 @@ serve(async (req) => {
       });
     }
 
-    // Fetch payment details from Mercado Pago
+    // === FETCH PAYMENT FROM MERCADO PAGO API (server-side validation) ===
     const mpAccessToken = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN");
     if (!mpAccessToken) {
       console.error("MERCADO_PAGO_ACCESS_TOKEN not configured");
@@ -77,8 +157,16 @@ serve(async (req) => {
       headers: { "Authorization": `Bearer ${mpAccessToken}` },
     });
 
+    if (!mpResponse.ok) {
+      console.error("Failed to fetch payment from MP API:", mpResponse.status);
+      return new Response(JSON.stringify({ error: "Payment verification failed" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const payment = await mpResponse.json();
-    console.log("Payment details:", payment.id, "status:", payment.status, "external_ref:", payment.external_reference);
+    console.log("Payment verified from MP API - id:", payment.id, "status:", payment.status, "external_ref:", payment.external_reference);
 
     if (!payment.external_reference) {
       console.error("No external_reference in payment");
@@ -92,6 +180,14 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // === IDEMPOTENCY CHECK ===
+    // Check if this payment was already processed with the same status
+    const { data: existingPagamento } = await supabase
+      .from("pagamentos")
+      .select("status")
+      .eq("referencia_externa", String(paymentId))
+      .maybeSingle();
 
     // Map Mercado Pago status to our status
     let statusPagamento: "pendente" | "aprovado" | "cancelado";
@@ -109,6 +205,15 @@ serve(async (req) => {
         statusPagamento = "pendente";
     }
 
+    // Skip if already processed with same status (idempotency)
+    if (existingPagamento && existingPagamento.status === statusPagamento) {
+      console.log(`Payment ${paymentId} already processed with status ${statusPagamento} - skipping`);
+      return new Response(JSON.stringify({ received: true, status: statusPagamento, skipped: true }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Update inscrito status
     const { error: updateError } = await supabase
       .from("inscritos")
@@ -123,9 +228,9 @@ serve(async (req) => {
       });
     }
 
-    // Also record in pagamentos table
-    const metodo = payment.payment_type_id === "credit_card" || payment.payment_type_id === "debit_card" 
-      ? "cartao" 
+    // Record in pagamentos table
+    const metodo = payment.payment_type_id === "credit_card" || payment.payment_type_id === "debit_card"
+      ? "cartao"
       : "pix";
 
     const { error: pagamentoError } = await supabase
