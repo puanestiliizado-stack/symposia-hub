@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 
-const BACKEND_URL = 'https://symposio-backend.loca.lt';
+const BACKEND_URL = 'https://python--irannunes98.replit.dev';
 import { Loader2, BadgeCheck, Upload, ImageIcon } from "lucide-react";
 
 type TicketKey = keyof typeof TICKET_TYPES;
@@ -111,7 +111,6 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'bypass-tunnel-reminder': 'true',
         },
         body: JSON.stringify({
           categoria: formData.tipoIngresso.toLowerCase(),
@@ -186,7 +185,6 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'bypass-tunnel-reminder': 'true',
         },
         body: JSON.stringify({
           categoria: formData.tipoIngresso.toLowerCase(),
