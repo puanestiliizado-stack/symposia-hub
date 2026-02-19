@@ -7,8 +7,6 @@ import { TICKET_TYPES, EVENT_DATA } from "@/lib/constants";
 import { Loader2, ArrowLeft } from "lucide-react";
 import { useLotInfo } from "@/hooks/useLotInfo";
 
-const BACKEND_URL = 'https://python--irannunes98.replit.dev';
-
 export default function Checkout() {
   const { inscritoId: accessToken } = useParams();
   const navigate = useNavigate();
@@ -52,28 +50,31 @@ export default function Checkout() {
   }, [accessToken, navigate]);
 
   const handleProcessPayment = async () => {
-    if (!inscrito) return;
+    if (!inscrito || !accessToken) return;
     setProcessing(true);
     
     try {
-      const paymentResponse = await fetch(`${BACKEND_URL}/create_payment`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          categoria: inscrito.tipo_ingresso.toLowerCase(),
-          customer_email: inscrito.email,
-          customer_name: inscrito.nome,
-          success_url: `${window.location.origin}/pagamento/aprovado`,
-          failure_url: `${window.location.origin}/pagamento/recusado`,
-        }),
-      });
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-payment`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-access-token": accessToken,
+          },
+          body: JSON.stringify({
+            success_url: `${window.location.origin}/pagamento/aprovado`,
+            failure_url: `${window.location.origin}/pagamento/recusado`,
+          }),
+        }
+      );
 
-      const paymentData = await paymentResponse.json();
+      const data = await response.json();
 
-      if (paymentResponse.ok && paymentData.checkout_url) {
-        window.location.href = paymentData.checkout_url;
+      if (response.ok && data.checkout_url) {
+        window.location.href = data.checkout_url;
       } else {
-        throw new Error(paymentData.error || 'Erro ao criar pagamento');
+        throw new Error(data.error || "Erro ao criar pagamento");
       }
     } catch (error) {
       console.error("Payment processing error:", error);
