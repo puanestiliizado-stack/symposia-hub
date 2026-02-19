@@ -39,6 +39,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     nome: "",
+    cpf: "",
     nomeCracha: "",
     email: "",
     whatsapp: "",
@@ -62,13 +63,31 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
     return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
   };
 
+  const formatCPF = (value: string) => {
+    const digits = value.replace(/\D/g, "").slice(0, 11);
+    if (digits.length <= 3) return digits;
+    if (digits.length <= 6) return `${digits.slice(0, 3)}.${digits.slice(3)}`;
+    if (digits.length <= 9) return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
+    return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.nome || !formData.email || !formData.whatsapp || !formData.perfil) {
+    const cpfDigits = formData.cpf.replace(/\D/g, "");
+    if (!formData.nome || !formData.cpf || !formData.email || !formData.whatsapp || !formData.perfil) {
       toast({
         title: "Campos obrigatórios",
         description: "Por favor, preencha todos os campos.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (cpfDigits.length !== 11) {
+      toast({
+        title: "CPF inválido",
+        description: "Informe um CPF válido com 11 dígitos.",
         variant: "destructive",
       });
       return;
@@ -141,6 +160,7 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
         body: {
           nome: formData.nome,
           nome_cracha: formData.nomeCracha || formData.nome.split(" ")[0],
+          cpf: formData.cpf.replace(/\D/g, ""),
           email: formData.email,
           whatsapp: formData.whatsapp,
           perfil: formData.perfil,
@@ -223,6 +243,18 @@ export function InscricaoModal({ open, onOpenChange, preSelectedTicket, lotInfo 
                 value={formData.nome}
                 onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
                 maxLength={100}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="cpf">CPF *</Label>
+              <Input
+                id="cpf"
+                placeholder="000.000.000-00"
+                value={formData.cpf}
+                onChange={(e) => setFormData({ ...formData, cpf: formatCPF(e.target.value) })}
+                maxLength={14}
                 required
               />
             </div>

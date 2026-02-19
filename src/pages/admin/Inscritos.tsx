@@ -78,6 +78,12 @@ export default function Inscritos() {
       ),
     },
     {
+      key: "cpf",
+      header: "CPF",
+      searchable: true,
+      render: (item: Inscrito) => (item as any).cpf || "—",
+    },
+    {
       key: "email",
       header: "Email",
       searchable: true,

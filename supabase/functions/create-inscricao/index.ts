@@ -40,6 +40,9 @@ const InscricaoSchema = z.object({
     .transform(val => val.trim())
     .optional()
     .default(""),
+  cpf: z.string()
+    .transform(val => val.replace(/\D/g, ""))
+    .refine(val => val.length === 11, { message: "CPF deve ter 11 dígitos" }),
   email: z.string()
     .email()
     .max(255)
@@ -89,7 +92,7 @@ serve(async (req) => {
       });
     }
 
-    const { nome, nome_cracha, email, whatsapp, perfil, tipo_ingresso, carteirinha_url } = parseResult.data;
+    const { nome, nome_cracha, cpf, email, whatsapp, perfil, tipo_ingresso, carteirinha_url } = parseResult.data;
 
     console.log("Creating inscricao for:", email);
 
@@ -111,6 +114,7 @@ serve(async (req) => {
       .insert({
         nome,
         nome_cracha: nome_cracha || nome.split(" ")[0],
+        cpf,
         email,
         whatsapp,
         perfil,
