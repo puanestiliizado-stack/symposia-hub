@@ -71,6 +71,11 @@ serve(async (req) => {
         name: inscrito.nome,
         email: inscrito.email,
       },
+      payment_methods: {
+        excluded_payment_types: [
+          { id: "ticket" },
+        ],
+      },
       back_urls: {
         success: success_url,
         failure: failure_url,
