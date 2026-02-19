@@ -49,7 +49,7 @@ export function AudienceSection() {
                   <div className="icon-container w-14 sm:w-16 lg:w-20 h-14 sm:h-16 lg:h-20 rounded-xl sm:rounded-2xl flex items-center justify-center mx-auto mb-4 sm:mb-6 transition-transform duration-500 group-hover:scale-110">
                     <IconComponent className="w-7 sm:w-8 lg:w-10 h-7 sm:h-8 lg:h-10 text-primary" />
                   </div>
-                  <h3 className="font-display font-semibold text-sm sm:text-lg lg:text-xl mb-2 sm:mb-3 text-foreground">
+                  <h3 className="font-display font-semibold text-sm sm:text-base lg:text-xl mb-2 sm:mb-3 text-foreground break-words">
                     {profile.title}
                   </h3>
                   <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed hidden sm:block">

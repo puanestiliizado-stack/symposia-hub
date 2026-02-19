@@ -78,10 +78,10 @@ export function SpeakersSection() {
                   <div className="p-4 sm:p-6 lg:p-8 text-center relative">
                     {/* Decorative line */}
                     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-12 sm:w-16 h-1 bg-gradient-to-r from-primary/50 to-accent/50 rounded-full transition-all duration-500 group-hover:w-20 sm:group-hover:w-24" />
-                    <h3 className="font-display font-semibold text-sm sm:text-lg lg:text-xl text-foreground mt-2 group-hover:text-primary transition-colors duration-300 line-clamp-1">
+                    <h3 className="font-display font-semibold text-sm sm:text-lg lg:text-xl text-foreground mt-2 group-hover:text-primary transition-colors duration-300 line-clamp-1 lg:line-clamp-none">
                       {speaker.name}
                     </h3>
-                    <p className="text-primary text-xs sm:text-sm mt-1 sm:mt-2 font-medium line-clamp-1">{speaker.role}</p>
+                    <p className="text-primary text-xs sm:text-sm mt-1 sm:mt-2 font-medium line-clamp-1 lg:line-clamp-none">{speaker.role}</p>
                   </div>
                 </CardContent>
               </Card>
