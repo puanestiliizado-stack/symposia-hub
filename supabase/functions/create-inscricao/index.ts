@@ -7,10 +7,10 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Lot configuration - server-side price calculation
-const LOT_THRESHOLDS = [100, 200, 300, 380, 440];
-const VIP_BASE_PRICE = 249.90;
-const VIP_INCREMENT = 49.90;
+// Lot configuration - must match get-lot-info
+const LOT_THRESHOLDS = [100, 220, 350, 440];
+const VIP_PRICES = [249.90, 299.90, 349.90, 399.90];
+const ESTUDANTE_PRICES = [124.95, 149.95, 174.95, 199.95];
 
 function getServerPrice(totalSold: number, tipoIngresso: string): number {
   let currentLot = 1;
@@ -23,12 +23,10 @@ function getServerPrice(totalSold: number, tipoIngresso: string): number {
       currentLot = LOT_THRESHOLDS.length;
     }
   }
-  const vipPrice = VIP_BASE_PRICE + (currentLot - 1) * VIP_INCREMENT;
-  if (tipoIngresso === "vip") return Math.round(vipPrice * 100) / 100;
-  return Math.round(vipPrice * 0.5 * 100) / 100; // estudante = 50% VIP
+  const lotIndex = currentLot - 1;
+  return tipoIngresso === "vip" ? VIP_PRICES[lotIndex] : ESTUDANTE_PRICES[lotIndex];
 }
 
-// Zod schema for strict input validation
 const InscricaoSchema = z.object({
   nome: z.string()
     .min(1)
@@ -53,24 +51,8 @@ const InscricaoSchema = z.object({
     .refine(val => val.length >= 10 && val.length <= 15, { message: "WhatsApp deve ter entre 10 e 15 dígitos" }),
   perfil: z.enum(["pai_cuidador", "profissional_saude", "educador", "estudante"]),
   tipo_ingresso: z.enum(["estudante", "vip"]),
-  turnstile_token: z.string().optional().default(""),
   carteirinha_url: z.string().url().nullable().optional().default(null),
 });
-
-async function verifyTurnstile(token: string): Promise<boolean> {
-  const secret = Deno.env.get("TURNSTILE_SECRET_KEY");
-  if (!secret) {
-    console.error("TURNSTILE_SECRET_KEY not configured");
-    return false;
-  }
-  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ secret, response: token }),
-  });
-  const result = await res.json();
-  return result.success === true;
-}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -79,13 +61,10 @@ serve(async (req) => {
 
   try {
     const rawBody = await req.json();
-    
-    // Validate with zod schema
     const parseResult = InscricaoSchema.safeParse(rawBody);
-    
+
     if (!parseResult.success) {
       console.log("Validation errors:", parseResult.error.issues);
-      
       return new Response(JSON.stringify({ error: "Dados inválidos. Verifique os campos e tente novamente." }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -96,12 +75,10 @@ serve(async (req) => {
 
     console.log("Creating inscricao for:", email);
 
-    // SERVER-SIDE price calculation based on current lot
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Count current inscriptions to determine lot
     const { count: totalSold } = await supabase
       .from("inscritos")
       .select("id", { count: "exact", head: true })
@@ -127,7 +104,6 @@ serve(async (req) => {
 
     if (error) {
       console.error("Database error:", error.code, error.message);
-      
       return new Response(JSON.stringify({ error: "Não foi possível processar sua inscrição. Tente novamente." }), {
         status: 500,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -136,16 +112,15 @@ serve(async (req) => {
 
     console.log("Inscricao created successfully:", data.id);
 
-    return new Response(JSON.stringify({ 
-      id: data.id, 
-      access_token: data.access_token 
+    return new Response(JSON.stringify({
+      id: data.id,
+      access_token: data.access_token,
     }), {
       status: 201,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
     console.error("Create inscricao error:", error);
-    
     return new Response(JSON.stringify({ error: "Erro ao processar sua solicitação." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
