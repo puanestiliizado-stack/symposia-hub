@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.get-lot-info]
 verify_jwt = false
+
+[functions.create-payment]
+verify_jwt = false
