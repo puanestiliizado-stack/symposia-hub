@@ -1,0 +1,1 @@
+ALTER TABLE public.pagamentos ADD CONSTRAINT pagamentos_referencia_externa_key UNIQUE (referencia_externa);
