@@ -3,16 +3,45 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-access-token",
 };
 
 serve(async (req) => {
+  // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Handle GET requests (Mercado Pago URL verification)
+  if (req.method === "GET") {
+    console.log("GET request received (URL verification)");
+    return new Response(JSON.stringify({ status: "ok" }), {
+      status: 200,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   try {
-    const body = await req.json();
+    // Safely parse body - Mercado Pago sometimes sends empty bodies
+    let body: any;
+    try {
+      const text = await req.text();
+      if (!text || text.trim() === "") {
+        console.log("Empty body received, acknowledging");
+        return new Response(JSON.stringify({ received: true }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      body = JSON.parse(text);
+    } catch (parseError) {
+      console.error("Failed to parse body:", parseError);
+      return new Response(JSON.stringify({ received: true }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     console.log("Webhook received:", JSON.stringify(body));
 
     // Mercado Pago sends different notification types
