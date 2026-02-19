@@ -6,10 +6,11 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Lot configuration: thresholds are cumulative sold count
-const LOT_THRESHOLDS = [100, 200, 300, 380, 440]; // cumulative: lot 1 ends at 100, lot 2 at 200, etc.
-const VIP_BASE_PRICE = 249.90;
-const VIP_INCREMENT = 49.90;
+// Lot configuration: 4 lots with cumulative thresholds
+// Lot 1: 100 ingressos, Lot 2: 120, Lot 3: 130, Lot 4: 90 = total 440
+const LOT_THRESHOLDS = [100, 220, 350, 440];
+const VIP_PRICES = [249.90, 299.90, 349.90, 399.90];
+const ESTUDANTE_PRICES = [124.95, 149.95, 174.95, 199.95];
 
 function getLotInfo(totalSold: number) {
   let currentLot = 1;
@@ -19,15 +20,16 @@ function getLotInfo(totalSold: number) {
       break;
     }
     if (i === LOT_THRESHOLDS.length - 1) {
-      currentLot = LOT_THRESHOLDS.length; // last lot
+      currentLot = LOT_THRESHOLDS.length;
     }
   }
 
-  const vipPrice = VIP_BASE_PRICE + (currentLot - 1) * VIP_INCREMENT;
-  const estudantePrice = Math.round(vipPrice * 0.5 * 100) / 100; // 50% of VIP
+  const lotIndex = currentLot - 1;
+  const vipPrice = VIP_PRICES[lotIndex];
+  const estudantePrice = ESTUDANTE_PRICES[lotIndex];
 
-  const currentThreshold = LOT_THRESHOLDS[currentLot - 1] || LOT_THRESHOLDS[LOT_THRESHOLDS.length - 1];
-  const previousThreshold = currentLot > 1 ? LOT_THRESHOLDS[currentLot - 2] : 0;
+  const currentThreshold = LOT_THRESHOLDS[lotIndex];
+  const previousThreshold = currentLot > 1 ? LOT_THRESHOLDS[lotIndex - 1] : 0;
   const lotCapacity = currentThreshold - previousThreshold;
   const soldInCurrentLot = totalSold - previousThreshold;
   const remainingInLot = Math.max(0, lotCapacity - soldInCurrentLot);
@@ -54,7 +56,6 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Count all inscriptions (not cancelled)
     const { count, error } = await supabase
       .from("inscritos")
       .select("id", { count: "exact", head: true })

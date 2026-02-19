@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Dialog,
@@ -20,8 +20,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { TICKET_TYPES, PERFIL_LABELS } from "@/lib/constants";
-import { Loader2 } from "lucide-react";
-import { Turnstile, useTurnstile } from "@/components/ui/turnstile";
+import { Loader2, Upload, X } from "lucide-react";
 
 interface InscricaoModalProps {
   open: boolean;
@@ -45,6 +44,9 @@ export function InscricaoModal({
   lotInfo,
 }: InscricaoModalProps) {
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [carteirinhaUrl, setCarteirinhaUrl] = useState<string | null>(null);
+  const [carteirinhaName, setCarteirinhaName] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     nome: "",
     email: "",
@@ -52,95 +54,118 @@ export function InscricaoModal({
     cpf: "",
     nome_cracha: "",
     perfil: "",
-    tipo_ingresso: preSelectedTicket,
+    tipo_ingresso: preSelectedTicket as string,
   });
   const { toast } = useToast();
   const navigate = useNavigate();
-  const {
-    token: turnstileToken,
-    isVerified: captchaVerified,
-    handleVerify,
-    handleError,
-    handleExpire,
-  } = useTurnstile();
 
-  // Sync preSelectedTicket when it changes
-  useState(() => {
+  useEffect(() => {
     setFormData((prev) => ({ ...prev, tipo_ingresso: preSelectedTicket }));
-  });
+  }, [preSelectedTicket]);
 
   const currentPrice =
     formData.tipo_ingresso === "vip"
       ? lotInfo.vipPrice
       : lotInfo.estudantePrice;
 
+  const isEstudante = formData.tipo_ingresso === "estudante";
+
+  const handleCarteirinhaUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast({ title: "Arquivo muito grande", description: "O tamanho máximo é 5MB.", variant: "destructive" });
+      return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+      toast({ title: "Formato inválido", description: "Envie uma imagem (JPG, PNG, etc).", variant: "destructive" });
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop();
+      const fileName = `${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage
+        .from("carteirinhas")
+        .upload(fileName, file, { contentType: file.type });
+
+      if (error) throw error;
+
+      const { data: urlData } = supabase.storage
+        .from("carteirinhas")
+        .getPublicUrl(fileName);
+
+      setCarteirinhaUrl(urlData.publicUrl);
+      setCarteirinhaName(file.name);
+    } catch {
+      toast({ title: "Erro no upload", description: "Não foi possível enviar a carteirinha.", variant: "destructive" });
+    } finally {
+      setUploading(false);
+    }
+  }, [toast]);
+
+  const formatWhatsApp = (value: string) => {
+    const digits = value.replace(/\D/g, "").slice(0, 11);
+    if (digits.length <= 2) return digits;
+    if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+    return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  };
+
+  const formatCPF = (value: string) => {
+    const digits = value.replace(/\D/g, "").slice(0, 11);
+    if (digits.length <= 3) return digits;
+    if (digits.length <= 6) return `${digits.slice(0, 3)}.${digits.slice(3)}`;
+    if (digits.length <= 9) return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
+    return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (
-      !formData.nome ||
-      !formData.email ||
-      !formData.whatsapp ||
-      !formData.perfil
-    ) {
-      toast({
-        title: "Campos obrigatórios",
-        description: "Por favor, preencha todos os campos obrigatórios.",
-        variant: "destructive",
-      });
+    if (!formData.nome || !formData.email || !formData.whatsapp || !formData.cpf || !formData.perfil) {
+      toast({ title: "Campos obrigatórios", description: "Preencha todos os campos obrigatórios.", variant: "destructive" });
+      return;
+    }
+
+    if (isEstudante && !carteirinhaUrl) {
+      toast({ title: "Carteirinha obrigatória", description: "Envie a foto da carteirinha de estudante.", variant: "destructive" });
       return;
     }
 
     setLoading(true);
 
     try {
-      const { data, error } = await supabase.functions.invoke(
-        "create-inscricao",
-        {
-          body: {
-            nome: formData.nome,
-            email: formData.email,
-            whatsapp: formData.whatsapp,
-            cpf: formData.cpf,
-            nome_cracha: formData.nome_cracha || formData.nome,
-            perfil: formData.perfil,
-            tipo_ingresso: formData.tipo_ingresso,
-            valor: currentPrice,
-            turnstile_token: turnstileToken,
-          },
-        }
-      );
+      const { data, error } = await supabase.functions.invoke("create-inscricao", {
+        body: {
+          nome: formData.nome,
+          email: formData.email,
+          whatsapp: formData.whatsapp,
+          cpf: formData.cpf,
+          nome_cracha: formData.nome_cracha || formData.nome.split(" ")[0],
+          perfil: formData.perfil,
+          tipo_ingresso: formData.tipo_ingresso,
+          carteirinha_url: carteirinhaUrl,
+        },
+      });
 
       if (error) throw error;
 
       if (data?.error) {
-        toast({
-          title: "Erro",
-          description: data.error,
-          variant: "destructive",
-        });
+        toast({ title: "Erro", description: data.error, variant: "destructive" });
         return;
       }
 
-      toast({
-        title: "Inscrição realizada!",
-        description: "Redirecionando para o pagamento...",
-      });
-
+      toast({ title: "Inscrição realizada!", description: "Redirecionando para o pagamento..." });
       onOpenChange(false);
 
-      // Redirect to checkout using the access_token
       if (data?.access_token) {
         navigate(`/checkout/${data.access_token}`);
       }
-    } catch (error) {
-      console.error("Error creating inscription:", error);
-      toast({
-        title: "Erro",
-        description:
-          "Não foi possível completar sua inscrição. Tente novamente.",
-        variant: "destructive",
-      });
+    } catch {
+      toast({ title: "Erro", description: "Não foi possível completar sua inscrição. Tente novamente.", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -150,12 +175,9 @@ export function InscricaoModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl">
-            Inscrição
-          </DialogTitle>
+          <DialogTitle className="font-display text-2xl">Inscrição</DialogTitle>
           <DialogDescription>
-            Preencha seus dados para se inscrever no evento. Após a inscrição
-            você será redirecionado para o pagamento.
+            Preencha seus dados para se inscrever. Após a inscrição você será redirecionado ao pagamento via Mercado Pago.
           </DialogDescription>
         </DialogHeader>
 
@@ -166,10 +188,9 @@ export function InscricaoModal({
               id="insc-nome"
               placeholder="Seu nome completo"
               value={formData.nome}
-              onChange={(e) =>
-                setFormData({ ...formData, nome: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
               maxLength={100}
+              required
             />
           </div>
 
@@ -180,49 +201,45 @@ export function InscricaoModal({
               type="email"
               placeholder="seu@email.com"
               value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
-              maxLength={100}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              maxLength={255}
+              required
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="insc-whatsapp">WhatsApp *</Label>
-            <Input
-              id="insc-whatsapp"
-              placeholder="(00) 00000-0000"
-              value={formData.whatsapp}
-              onChange={(e) =>
-                setFormData({ ...formData, whatsapp: e.target.value })
-              }
-              maxLength={20}
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="insc-whatsapp">WhatsApp *</Label>
+              <Input
+                id="insc-whatsapp"
+                placeholder="(00) 00000-0000"
+                value={formData.whatsapp}
+                onChange={(e) => setFormData({ ...formData, whatsapp: formatWhatsApp(e.target.value) })}
+                maxLength={16}
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="insc-cpf">CPF *</Label>
+              <Input
+                id="insc-cpf"
+                placeholder="000.000.000-00"
+                value={formData.cpf}
+                onChange={(e) => setFormData({ ...formData, cpf: formatCPF(e.target.value) })}
+                maxLength={14}
+                required
+              />
+            </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="insc-cpf">CPF</Label>
-            <Input
-              id="insc-cpf"
-              placeholder="000.000.000-00"
-              value={formData.cpf}
-              onChange={(e) =>
-                setFormData({ ...formData, cpf: e.target.value })
-              }
-              maxLength={14}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="insc-cracha">Nome no crachá</Label>
+            <Label htmlFor="insc-cracha">Nome no crachá (máx. 20 caracteres)</Label>
             <Input
               id="insc-cracha"
               placeholder="Como deseja ser chamado"
               value={formData.nome_cracha}
-              onChange={(e) =>
-                setFormData({ ...formData, nome_cracha: e.target.value })
-              }
-              maxLength={50}
+              onChange={(e) => setFormData({ ...formData, nome_cracha: e.target.value })}
+              maxLength={20}
             />
           </div>
 
@@ -230,18 +247,14 @@ export function InscricaoModal({
             <Label htmlFor="insc-perfil">Perfil *</Label>
             <Select
               value={formData.perfil}
-              onValueChange={(value) =>
-                setFormData({ ...formData, perfil: value })
-              }
+              onValueChange={(value) => setFormData({ ...formData, perfil: value })}
             >
               <SelectTrigger id="insc-perfil">
                 <SelectValue placeholder="Selecione seu perfil" />
               </SelectTrigger>
               <SelectContent>
                 {Object.entries(PERFIL_LABELS).map(([key, label]) => (
-                  <SelectItem key={key} value={key}>
-                    {label}
-                  </SelectItem>
+                  <SelectItem key={key} value={key}>{label}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -251,47 +264,80 @@ export function InscricaoModal({
             <Label htmlFor="insc-ingresso">Tipo de ingresso *</Label>
             <Select
               value={formData.tipo_ingresso}
-              onValueChange={(value) =>
-                setFormData({
-                  ...formData,
-                  tipo_ingresso: value as keyof typeof TICKET_TYPES,
-                })
-              }
+              onValueChange={(value) => {
+                setFormData({ ...formData, tipo_ingresso: value });
+                if (value !== "estudante") {
+                  setCarteirinhaUrl(null);
+                  setCarteirinhaName(null);
+                }
+              }}
             >
               <SelectTrigger id="insc-ingresso">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {Object.entries(TICKET_TYPES).map(([key, ticket]) => (
-                  <SelectItem key={key} value={key}>
-                    {ticket.name}
-                  </SelectItem>
+                  <SelectItem key={key} value={key}>{ticket.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
+          {/* Upload carteirinha for estudante */}
+          {isEstudante && (
+            <div className="space-y-2">
+              <Label>Foto da carteirinha de estudante *</Label>
+              {carteirinhaUrl ? (
+                <div className="flex items-center gap-2 p-3 bg-muted rounded-lg text-sm">
+                  <Upload className="w-4 h-4 text-primary flex-shrink-0" />
+                  <span className="truncate flex-1">{carteirinhaName}</span>
+                  <button
+                    type="button"
+                    onClick={() => { setCarteirinhaUrl(null); setCarteirinhaName(null); }}
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors">
+                  {uploading ? (
+                    <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+                  ) : (
+                    <>
+                      <Upload className="w-6 h-6 text-muted-foreground mb-2" />
+                      <span className="text-sm text-muted-foreground">Clique para enviar (máx. 5MB)</span>
+                    </>
+                  )}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleCarteirinhaUpload}
+                    disabled={uploading}
+                  />
+                </label>
+              )}
+            </div>
+          )}
+
+          {/* Lot and price info */}
           <div className="p-3 bg-muted rounded-lg text-sm">
-            <div className="flex justify-between">
-              <span>Lote {lotInfo.lot}</span>
-              <span className="font-bold text-primary">
+            <div className="flex justify-between items-center">
+              <span className="text-muted-foreground">Lote {lotInfo.lot} — {formData.tipo_ingresso === "vip" ? "Geral" : "Estudante"}</span>
+              <span className="font-bold text-primary text-base">
                 R$ {currentPrice.toFixed(2).replace(".", ",")}
               </span>
             </div>
+            {lotInfo.remainingInLot <= 20 && !lotInfo.soldOut && (
+              <p className="text-xs text-amber-600 mt-1">⚠️ Restam apenas {lotInfo.remainingInLot} ingressos neste lote!</p>
+            )}
           </div>
-
-          <Turnstile
-            onVerify={handleVerify}
-            onError={handleError}
-            onExpire={handleExpire}
-            size="normal"
-            className="flex justify-center"
-          />
 
           <Button
             type="submit"
             className="w-full"
-            disabled={loading || !captchaVerified}
+            disabled={loading || (isEstudante && !carteirinhaUrl)}
           >
             {loading ? (
               <>
