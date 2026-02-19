@@ -94,11 +94,8 @@ export function InscricaoModal({
 
       if (error) throw error;
 
-      const { data: urlData } = supabase.storage
-        .from("carteirinhas")
-        .getPublicUrl(fileName);
-
-      setCarteirinhaUrl(urlData.publicUrl);
+      // Store the file path for the edge function/admin to use
+      setCarteirinhaUrl(fileName);
       setCarteirinhaName(file.name);
     } catch {
       toast({ title: "Erro no upload", description: "Não foi possível enviar a carteirinha.", variant: "destructive" });
