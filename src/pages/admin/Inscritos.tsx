@@ -133,13 +133,24 @@ export default function Inscritos() {
       key: "carteirinha_url",
       header: "Carteirinha",
       render: (item: Inscrito) => {
-        const url = (item as any).carteirinha_url;
+        const url = item.carteirinha_url;
         if (!url) return <span className="text-muted-foreground text-xs">—</span>;
         return (
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setCarteirinhaModal(url)}
+            onClick={async () => {
+              const path = url.split('/carteirinhas/')[1];
+              if (!path) return;
+              const { data } = await supabase.storage
+                .from('carteirinhas')
+                .createSignedUrl(path, 3600);
+              if (data?.signedUrl) {
+                setCarteirinhaModal(data.signedUrl);
+              } else {
+                toast.error("Erro ao carregar carteirinha");
+              }
+            }}
             className="text-primary"
           >
             <ImageIcon className="w-4 h-4 mr-1" />
