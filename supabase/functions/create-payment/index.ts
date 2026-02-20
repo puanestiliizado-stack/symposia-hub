@@ -84,7 +84,7 @@ serve(async (req) => {
       },
       auto_return: "approved",
       external_reference: inscrito.id,
-      notification_url: "https://simposio-piteaetdah.com.br/notification",
+      notification_url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/mp-webhook`,
       statement_descriptor: "SIMPOSIO TEA TDAH",
     };
 
