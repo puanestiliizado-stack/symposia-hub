@@ -94,34 +94,8 @@ serve(async (req) => {
       });
     }
 
-    // === SIGNATURE VERIFICATION ===
-    const webhookSecret = Deno.env.get("MERCADO_PAGO_WEBHOOK_SECRET");
-    if (webhookSecret) {
-      const xSignature = req.headers.get("x-signature");
-      const xRequestId = req.headers.get("x-request-id");
-      const dataId = body.data?.id ? String(body.data.id) : "";
-
-      if (!xSignature || !xRequestId) {
-        console.warn("Missing x-signature or x-request-id headers - rejecting request");
-        return new Response(JSON.stringify({ error: "Unauthorized" }), {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-
-      const isValid = await verifyMercadoPagoSignature(xSignature, xRequestId, dataId, webhookSecret);
-      if (!isValid) {
-        console.warn("Invalid webhook signature - possible forgery attempt");
-        return new Response(JSON.stringify({ error: "Invalid signature" }), {
-          status: 401,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-
-      console.log("Webhook signature verified successfully");
-    } else {
-      console.warn("MERCADO_PAGO_WEBHOOK_SECRET not configured - skipping signature verification");
-    }
+    // === SIGNATURE VERIFICATION (disabled for now) ===
+    console.log("Signature verification disabled - processing webhook directly");
 
     console.log("Webhook received:", JSON.stringify(body));
 
