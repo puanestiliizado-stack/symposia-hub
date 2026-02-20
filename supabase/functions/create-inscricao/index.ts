@@ -43,6 +43,12 @@ function getServerPrice(totalSold: number, tipoIngresso: string): number {
   return tipoIngresso === "vip" ? VIP_PRICES[lotIndex] : ESTUDANTE_PRICES[lotIndex];
 }
 
+const CarteirinhaSchema = z.object({
+  base64: z.string().max(7 * 1024 * 1024), // ~5MB file in base64
+  contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+  fileName: z.string().max(255),
+}).nullable().optional();
+
 const InscricaoSchema = z.object({
   nome: z.string()
     .min(1)
@@ -67,7 +73,7 @@ const InscricaoSchema = z.object({
     .refine(val => val.length >= 10 && val.length <= 15, { message: "WhatsApp deve ter entre 10 e 15 dígitos" }),
   perfil: z.enum(["pai_cuidador", "profissional_saude", "educador", "estudante"]),
   tipo_ingresso: z.enum(["estudante", "vip"]),
-  carteirinha_url: z.string().url().nullable().optional().default(null),
+  carteirinha: CarteirinhaSchema,
 });
 
 serve(async (req) => {
@@ -95,9 +101,43 @@ serve(async (req) => {
       });
     }
 
-    const { nome, nome_cracha, cpf, email, whatsapp, perfil, tipo_ingresso, carteirinha_url } = parseResult.data;
+    const { nome, nome_cracha, cpf, email, whatsapp, perfil, tipo_ingresso, carteirinha } = parseResult.data;
 
     console.log("Creating inscricao for:", email);
+
+    // Upload carteirinha if provided (server-side only, using service role key)
+    let carteirinhaUrl: string | null = null;
+    if (carteirinha) {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const uploadClient = createClient(supabaseUrl, supabaseServiceKey);
+
+      const ext = carteirinha.contentType.split("/")[1] === "jpeg" ? "jpg" : carteirinha.contentType.split("/")[1];
+      const fileName = `${crypto.randomUUID()}.${ext}`;
+      const fileBytes = Uint8Array.from(atob(carteirinha.base64), c => c.charCodeAt(0));
+
+      // Validate actual file size server-side (max 5MB)
+      if (fileBytes.length > 5 * 1024 * 1024) {
+        return new Response(JSON.stringify({ error: "Arquivo muito grande. Máximo 5MB." }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const { error: uploadError } = await uploadClient.storage
+        .from("carteirinhas")
+        .upload(fileName, fileBytes, { contentType: carteirinha.contentType });
+
+      if (uploadError) {
+        console.error("Upload error:", uploadError.message);
+        return new Response(JSON.stringify({ error: "Erro ao enviar carteirinha." }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      carteirinhaUrl = fileName;
+    }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;

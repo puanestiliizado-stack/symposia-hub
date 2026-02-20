@@ -74,31 +74,33 @@ export function InscricaoModal({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 5 * 1024 * 1024) {
+    const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+    const MAX_SIZE = 5 * 1024 * 1024;
+
+    if (file.size > MAX_SIZE) {
       toast({ title: "Arquivo muito grande", description: "O tamanho máximo é 5MB.", variant: "destructive" });
       return;
     }
 
-    if (!file.type.startsWith("image/")) {
-      toast({ title: "Formato inválido", description: "Envie uma imagem (JPG, PNG, etc).", variant: "destructive" });
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      toast({ title: "Formato inválido", description: "Envie uma imagem JPG, PNG ou WebP.", variant: "destructive" });
       return;
     }
 
     setUploading(true);
     try {
-      const ext = file.name.split(".").pop();
-      const fileName = `${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage
-        .from("carteirinhas")
-        .upload(fileName, file, { contentType: file.type });
+      // Convert file to base64 to send via edge function (no direct storage access)
+      const reader = new FileReader();
+      const base64 = await new Promise<string>((resolve, reject) => {
+        reader.onload = () => resolve((reader.result as string).split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
 
-      if (error) throw error;
-
-      // Store the file path for the edge function/admin to use
-      setCarteirinhaUrl(fileName);
+      setCarteirinhaUrl(JSON.stringify({ base64, contentType: file.type, fileName: file.name }));
       setCarteirinhaName(file.name);
     } catch {
-      toast({ title: "Erro no upload", description: "Não foi possível enviar a carteirinha.", variant: "destructive" });
+      toast({ title: "Erro no upload", description: "Não foi possível processar a carteirinha.", variant: "destructive" });
     } finally {
       setUploading(false);
     }
@@ -135,6 +137,16 @@ export function InscricaoModal({
     setLoading(true);
 
     try {
+      // Parse carteirinha data if present (base64 encoded file)
+      let carteirinhaData = null;
+      if (carteirinhaUrl) {
+        try {
+          carteirinhaData = JSON.parse(carteirinhaUrl);
+        } catch {
+          carteirinhaData = null;
+        }
+      }
+
       const { data, error } = await supabase.functions.invoke("create-inscricao", {
         body: {
           nome: formData.nome,
@@ -144,7 +156,7 @@ export function InscricaoModal({
           nome_cracha: formData.nome_cracha || formData.nome.split(" ")[0],
           perfil: formData.perfil,
           tipo_ingresso: formData.tipo_ingresso,
-          carteirinha_url: carteirinhaUrl,
+          carteirinha: carteirinhaData,
         },
       });
 
