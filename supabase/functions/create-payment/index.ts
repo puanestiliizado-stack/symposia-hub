@@ -75,6 +75,7 @@ serve(async (req) => {
         excluded_payment_types: [
           { id: "ticket" },
         ],
+        installments: 6,
       },
       back_urls: {
         success: success_url,

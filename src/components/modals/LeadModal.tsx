@@ -8,7 +8,6 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PERFIL_LABELS } from "@/lib/constants";
 import { Loader2 } from "lucide-react";
-import { Turnstile, useTurnstile } from "@/components/ui/turnstile";
 
 interface LeadModalProps {
   open: boolean;
@@ -23,7 +22,6 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
     perfil: "",
   });
   const { toast } = useToast();
-  const { token: turnstileToken, isVerified: captchaVerified, handleVerify, handleError, handleExpire } = useTurnstile();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,17 +35,14 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
       return;
     }
 
-
     setLoading(true);
     
     try {
-      // Use edge function for server-side validation
       const { data, error } = await supabase.functions.invoke("create-lead", {
         body: {
           nome: formData.nome,
           whatsapp: formData.whatsapp,
           perfil: formData.perfil,
-          turnstile_token: turnstileToken,
         },
       });
 
@@ -76,7 +71,6 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
         description: "Não foi possível salvar seus dados. Tente novamente.",
         variant: "destructive",
       });
-      
     } finally {
       setLoading(false);
     }
@@ -136,12 +130,10 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
             </Select>
           </div>
 
-          <Turnstile onVerify={handleVerify} onError={handleError} onExpire={handleExpire} size="normal" className="flex justify-center" />
-
           <Button 
             type="submit" 
             className="w-full" 
-            disabled={loading || !captchaVerified}
+            disabled={loading}
           >
             {loading ? (
               <>
