@@ -161,7 +161,7 @@ serve(async (req) => {
         perfil,
         tipo_ingresso,
         valor,
-        carteirinha_url,
+        carteirinha_url: carteirinhaUrl,
       })
       .select("id, access_token")
       .single();
