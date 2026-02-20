@@ -81,7 +81,15 @@ export default function Inscritos() {
       key: "cpf",
       header: "CPF",
       searchable: true,
-      render: (item: Inscrito) => (item as any).cpf || "—",
+      render: (item: Inscrito) => {
+        const cpf = (item as any).cpf;
+        if (!cpf) return "—";
+        const digits = cpf.replace(/\D/g, "");
+        if (digits.length === 11) {
+          return `***.***.*${digits.slice(7, 9)}-${digits.slice(9)}`;
+        }
+        return "***";
+      },
     },
     {
       key: "email",
@@ -135,13 +143,13 @@ export default function Inscritos() {
       render: (item: Inscrito) => {
         const url = item.carteirinha_url;
         if (!url) return <span className="text-muted-foreground text-xs">—</span>;
+        // carteirinha_url is now just the filename (e.g. "uuid.jpg")
+        const path = url.includes('/') ? url.split('/carteirinhas/').pop() || url : url;
         return (
           <Button
             variant="ghost"
             size="sm"
             onClick={async () => {
-              const path = url.split('/carteirinhas/')[1];
-              if (!path) return;
               const { data } = await supabase.storage
                 .from('carteirinhas')
                 .createSignedUrl(path, 3600);
