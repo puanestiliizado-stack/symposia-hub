@@ -36,12 +36,13 @@ export function useAdminStats(): UseAdminStatsReturn {
 
       const [inscritosRes, leadsRes, pagamentosRes, inscritosHojeRes, leadsHojeRes] =
         await Promise.all([
-          supabase.from("inscritos").select("*", { count: "exact", head: true }),
+          supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("status_pagamento", "aprovado"),
           supabase.from("leads").select("*", { count: "exact", head: true }),
           supabase.from("pagamentos").select("valor").eq("status", "aprovado"),
           supabase
             .from("inscritos")
             .select("*", { count: "exact", head: true })
+            .eq("status_pagamento", "aprovado")
             .gte("created_at", today),
           supabase
             .from("leads")
