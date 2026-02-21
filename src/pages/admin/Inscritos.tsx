@@ -22,6 +22,7 @@ export default function Inscritos() {
       const { data, error } = await supabase
         .from("inscritos")
         .select("*")
+        .eq("status_pagamento", "aprovado")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
