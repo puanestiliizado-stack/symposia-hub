@@ -59,7 +59,7 @@ serve(async (req) => {
     const { count, error } = await supabase
       .from("inscritos")
       .select("id", { count: "exact", head: true })
-      .neq("status_pagamento", "cancelado");
+      .eq("status_pagamento", "aprovado");
 
     if (error) {
       console.error("Error counting inscritos:", error);
