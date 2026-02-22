@@ -55,7 +55,7 @@ export const SPEAKERS = [
   },
   {
     id: 4,
-    name: "Anabel Madeiro",
+    name: "Anabel Madeira",
     role: "Psicóloga",
     image: "/images/anabel-madeiro.jpeg",
     bio: "Bacharel em Psicologia, com pós-graduação em Psicologia Jurídica e Neuropsicologia (em fase de conclusão). Possui experiência em Psicologia Social, atuando como Técnica de Referência do CRAS de São Félix do Piauí, e em Psicologia Hospitalar, como psicóloga atuante nas enfermarias do Hospital Infantil Lucídio Portela.",
