@@ -65,7 +65,8 @@ export const SPEAKERS = [
     name: "Carol Mota",
     role: "Doutora em Psicologia Cognitiva",
     image: "/images/carol-mota.png",
-    bio: "Graduada em Pedagogia (UFPE), Pós-graduada em Psicopedagogia Clínica e Institucional (UNIFAFIRE), Líder de treinamento DIRFloortime (ICDL/USA), Mestra em Educação, Culturas e Identidades (UFRPE/FUNDAJ) e Doutora em Psicologia Cognitiva (UFPE). É coordenadora da Inclusão na Educação Básica da Associação Nacional para Inclusão das Pessoas Autistas (ANIA/BR) e do Centro de Desenvolvimento Infantojuvenil (CDI), primeiro espaço transdisciplinar DIRFloortime do Brasil. Professora da Escola da Educação Positiva, integrante do laboratório DEC e do MONAN (UFPE), e do grupo NINAPI (UFRPE). Autora dos livros 'Autismo na Educação Infantil: um olhar para interação social e inclusão escolar' e 'Autismo e intersubjetividade na escola'. Palestrante e atuante em cursos e discussões sobre Autismo e Educação, com reflexões sobre desenvolvimento, aprendizagem, inclusão e o contexto escolar.",
+    bio: "Pedagoga (UFPE), Pós-graduada em Psicopedagogia Clínica e Institucional (UNIFAFIRE), Mestra em Educação, Culturas e Identidades (UFRPE/FUNDAJ) e Doutora em Psicologia Cognitiva (UFPE). Líder de treinamento DIRFloortime (ICDL/USA), coordenadora da Inclusão na Educação Básica da Associação Nacional para Inclusão das Pessoas Autistas (ANIA/BR) e autora dos livros 'Autismo na Educação Infantil: um olhar para interação social e inclusão escolar' e 'Autismo e intersubjetividade na escola'. Atua há mais de uma década na interface entre autismo, educação e desenvolvimento humano, com base no modelo DIRFloortime. Defende e luta por uma educação respeitosa e sensível às singularidades das pessoas autistas, articulando prática, escuta, formação teórica e compromisso ético com a inclusão.",
+    instagram: "@autismoeeducacao",
   },
   {
     id: 6,
