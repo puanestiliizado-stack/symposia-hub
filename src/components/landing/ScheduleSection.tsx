@@ -46,7 +46,7 @@ const SCHEDULE_ITEMS = [
     number: 5,
     time: "12:00 - 12:50",
     speaker: "Carol Mota",
-    role: "Psicopedagoga",
+    role: "Dra. em Psicologia Cognitiva | Psicopedagoga",
     topic: "Entre vozes e vivências: A subjetividade da pessoa Autista",
     description: "Nesta palestra, o autismo é abordado a partir das vozes e vivências de pessoas autistas, com ênfase na subjetividade e na intersubjetividade em diálogo com o contexto escolar.",
   },

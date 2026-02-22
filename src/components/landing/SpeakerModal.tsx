@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { X, Instagram } from "lucide-react";
 
 interface Speaker {
   id: number;
@@ -7,6 +7,7 @@ interface Speaker {
   role: string;
   image: string;
   bio?: string;
+  instagram?: string;
 }
 
 interface SpeakerModalProps {
@@ -142,6 +143,17 @@ export function SpeakerModal({ speaker, isOpen, onClose }: SpeakerModalProps) {
                 style={{ transform: "translateZ(15px)" }}
               >
                 <p>{speaker.bio || "Biografia em breve."}</p>
+                {speaker.instagram && (
+                  <a
+                    href={`https://www.instagram.com/${speaker.instagram.replace("@", "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors font-medium mt-2"
+                  >
+                    <Instagram className="w-4 h-4" />
+                    {speaker.instagram}
+                  </a>
+                )}
               </div>
 
               {/* Decorative bottom line */}
