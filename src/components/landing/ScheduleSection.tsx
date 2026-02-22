@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Clock, Coffee, MessageSquare, Award, UtensilsCrossed, CalendarDays, ChevronDown, Heart } from "lucide-react";
+import { Clock, Coffee, MessageSquare, Award, UtensilsCrossed, CalendarDays, ChevronDown } from "lucide-react";
 import heroLogo from "@/assets/hero-logo.jpeg";
 
 const SCHEDULE_ITEMS = [
@@ -48,6 +48,7 @@ const SCHEDULE_ITEMS = [
     speaker: "Carol Mota",
     role: "Psicopedagoga",
     topic: "Entre vozes e vivências: A subjetividade da pessoa Autista",
+    description: "Nesta palestra, o autismo é abordado a partir das vozes e vivências de pessoas autistas, com ênfase na subjetividade e na intersubjetividade em diálogo com o contexto escolar.",
   },
   {
     type: "break" as const,
@@ -56,27 +57,18 @@ const SCHEDULE_ITEMS = [
     icon: UtensilsCrossed,
   },
   {
-    type: "special" as const,
-    time: "15:00 - 16:30",
-    title: "Roda de Escuta e Apoio Familiar",
-    subtitle: "Rodas de conversa conduzidas por psicólogos e terapeutas ocupacionais, voltadas a pais e cuidadores de pessoas com TEA e TDAH. Gratuito.",
-    speaker: "Samara Barros e Anabel Madeira",
-    speakerRole: "Terapeuta Ocupacional e Psicóloga",
-    icon: Heart,
-  },
-  {
     type: "panel" as const,
-    time: "16:30 - 17:30",
+    time: "15:30 - 17:00",
     title: "Mesa Redonda — Direitos das Pessoas Autistas e TDAH",
     subtitle: "O que você precisa saber para garantir seus direitos.",
     panelists: [
-      { name: "Laura Nascimento", role: "Membro da Comissão do Direito das Pessoas com Autismo - OAB" },
-      { name: "Dayane Miranda", role: "Membro da Comissão do Direito das Pessoas com Autismo - OAB" },
+      { name: "Dra. Laura Nascimento", role: "Membro da Comissão da Pessoa com Autismo - OAB" },
+      { name: "Dra. Dayanne Miranda", role: "Membro da Comissão da Pessoa com Autismo - OAB" },
     ],
   },
   {
     type: "closing" as const,
-    time: "17:30 - 18:30",
+    time: "17:30 - 18:00",
     title: "Agradecimentos / Encerramento",
     subtitle: "Os participantes do evento receberão um certificado de 8h.",
     icon: Award,
@@ -193,8 +185,6 @@ export function ScheduleSection() {
                           ? "bg-primary border-primary shadow-lg shadow-primary/30"
                           : item.type === "panel"
                           ? "bg-accent border-accent shadow-lg shadow-accent/30"
-                          : item.type === "special"
-                          ? "bg-primary border-primary shadow-lg shadow-primary/30"
                           : item.type === "closing"
                           ? "bg-amber-500 border-amber-500 shadow-lg shadow-amber-500/30"
                           : "bg-muted-foreground/40 border-muted-foreground/40"
@@ -218,6 +208,11 @@ export function ScheduleSection() {
                         <p className="text-sm text-foreground/80 font-medium leading-relaxed">
                           <span className="text-primary">Tema:</span> {item.topic}
                         </p>
+                        {item.description && (
+                          <p className="text-xs text-muted-foreground mt-2 leading-relaxed italic">
+                            {item.description}
+                          </p>
+                        )}
                       </div>
                     ) : item.type === "panel" ? (
                       <div className="bg-gradient-to-br from-accent/10 to-primary/10 border border-accent/30 rounded-2xl p-5 sm:p-6">
@@ -240,26 +235,6 @@ export function ScheduleSection() {
                             </div>
                           ))}
                         </div>
-                      </div>
-                    ) : item.type === "special" ? (
-                      <div className="bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/30 rounded-2xl p-5 sm:p-6">
-                        <div className="flex items-center gap-2 mb-3">
-                          {item.icon && <item.icon className="w-4 h-4 text-primary" />}
-                          <span className="text-xs text-muted-foreground flex items-center gap-1">
-                            <Clock className="w-3 h-3" /> {item.time}
-                          </span>
-                        </div>
-                        <h3 className="font-display font-semibold text-foreground text-base sm:text-lg mb-1">
-                          {item.title}
-                        </h3>
-                        <p className="text-sm text-foreground/70 mb-3">{item.subtitle}</p>
-                        {item.speaker && (
-                          <div className="flex items-center gap-2">
-                            <div className="w-2 h-2 rounded-full bg-primary" />
-                            <span className="text-sm font-medium text-foreground">{item.speaker}</span>
-                            <span className="text-xs text-muted-foreground">— {item.speakerRole}</span>
-                          </div>
-                        )}
                       </div>
                     ) : item.type === "closing" ? (
                       <div className="bg-gradient-to-r from-amber-500/10 to-primary/10 border border-amber-500/30 rounded-2xl p-5 sm:p-6 text-center">

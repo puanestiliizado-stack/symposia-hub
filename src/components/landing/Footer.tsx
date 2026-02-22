@@ -1,4 +1,4 @@
-import { Instagram, Facebook, Linkedin, Mail } from "lucide-react";
+import { Instagram, Mail } from "lucide-react";
 
 export function Footer() {
   return (
@@ -60,30 +60,18 @@ export function Footer() {
             <h4 className="font-semibold mb-4 sm:mb-6 text-base sm:text-lg">Redes Sociais</h4>
             <div className="flex gap-3 sm:gap-4">
               <a 
-                href="#" 
+                href="https://www.instagram.com/simposio_tea_tdah" 
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-10 sm:w-12 h-10 sm:h-12 rounded-xl bg-background/10 flex items-center justify-center hover:bg-primary hover:shadow-lg transition-all duration-500 hover:-translate-y-1 group"
-                aria-label="Instagram"
+                aria-label="Instagram @simposio_tea_tdah"
               >
                 <Instagram className="w-4 sm:w-5 h-4 sm:h-5 group-hover:scale-110 transition-transform duration-300" />
               </a>
               <a 
-                href="#" 
+                href="mailto:atendimento_simposio@hotmail.com" 
                 className="w-10 sm:w-12 h-10 sm:h-12 rounded-xl bg-background/10 flex items-center justify-center hover:bg-primary hover:shadow-lg transition-all duration-500 hover:-translate-y-1 group"
-                aria-label="Facebook"
-              >
-                <Facebook className="w-4 sm:w-5 h-4 sm:h-5 group-hover:scale-110 transition-transform duration-300" />
-              </a>
-              <a 
-                href="#" 
-                className="w-10 sm:w-12 h-10 sm:h-12 rounded-xl bg-background/10 flex items-center justify-center hover:bg-primary hover:shadow-lg transition-all duration-500 hover:-translate-y-1 group"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="w-4 sm:w-5 h-4 sm:h-5 group-hover:scale-110 transition-transform duration-300" />
-              </a>
-              <a 
-                href="#" 
-                className="w-10 sm:w-12 h-10 sm:h-12 rounded-xl bg-background/10 flex items-center justify-center hover:bg-primary hover:shadow-lg transition-all duration-500 hover:-translate-y-1 group"
-                aria-label="Email"
+                aria-label="Email atendimento_simposio@hotmail.com"
               >
                 <Mail className="w-4 sm:w-5 h-4 sm:h-5 group-hover:scale-110 transition-transform duration-300" />
               </a>
