@@ -45,7 +45,7 @@ function getServerPrice(totalSold: number, tipoIngresso: string): number {
 
 const CarteirinhaSchema = z.object({
   base64: z.string().max(7 * 1024 * 1024), // ~5MB file in base64
-  contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
+  contentType: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]),
   fileName: z.string().max(255),
 }).nullable().optional();
 
@@ -112,7 +112,7 @@ serve(async (req) => {
       const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
       const uploadClient = createClient(supabaseUrl, supabaseServiceKey);
 
-      const ext = carteirinha.contentType.split("/")[1] === "jpeg" ? "jpg" : carteirinha.contentType.split("/")[1];
+      const ext = carteirinha.contentType === "application/pdf" ? "pdf" : (carteirinha.contentType.split("/")[1] === "jpeg" ? "jpg" : carteirinha.contentType.split("/")[1]);
       const fileName = `${crypto.randomUUID()}.${ext}`;
       const fileBytes = Uint8Array.from(atob(carteirinha.base64), c => c.charCodeAt(0));
 

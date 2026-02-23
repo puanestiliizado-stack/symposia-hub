@@ -74,7 +74,7 @@ export function InscricaoModal({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+    const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
     const MAX_SIZE = 5 * 1024 * 1024;
 
     if (file.size > MAX_SIZE) {
@@ -83,7 +83,7 @@ export function InscricaoModal({
     }
 
     if (!ALLOWED_TYPES.includes(file.type)) {
-      toast({ title: "Formato inválido", description: "Envie uma imagem JPG, PNG ou WebP.", variant: "destructive" });
+      toast({ title: "Formato inválido", description: "Envie uma imagem JPG, PNG, WebP ou PDF.", variant: "destructive" });
       return;
     }
 
@@ -130,7 +130,7 @@ export function InscricaoModal({
     }
 
     if (isEstudante && !carteirinhaUrl) {
-      toast({ title: "Carteirinha obrigatória", description: "Envie a foto da carteirinha de estudante.", variant: "destructive" });
+      toast({ title: "Comprovante obrigatório", description: "Envie a carteirinha de estudante ou declaração escolar.", variant: "destructive" });
       return;
     }
 
@@ -295,7 +295,7 @@ export function InscricaoModal({
           {/* Upload carteirinha for estudante */}
           {isEstudante && (
             <div className="space-y-2">
-              <Label>Foto da carteirinha de estudante *</Label>
+              <Label>Carteirinha de estudante ou declaração escolar/universitária *</Label>
               {carteirinhaUrl ? (
                 <div className="flex items-center gap-2 p-3 bg-muted rounded-lg text-sm">
                   <Upload className="w-4 h-4 text-primary flex-shrink-0" />
@@ -315,12 +315,12 @@ export function InscricaoModal({
                   ) : (
                     <>
                       <Upload className="w-6 h-6 text-muted-foreground mb-2" />
-                      <span className="text-sm text-muted-foreground">Clique para enviar (máx. 5MB)</span>
+                      <span className="text-sm text-muted-foreground text-center">Envie carteirinha ou declaração escolar (máx. 5MB)</span>
                     </>
                   )}
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/*,.pdf"
                     className="hidden"
                     onChange={handleCarteirinhaUpload}
                     disabled={uploading}
