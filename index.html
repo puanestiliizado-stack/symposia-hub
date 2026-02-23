@@ -17,6 +17,65 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@Lovable" />
     <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+    <!-- Google Analytics Completo -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G1GHK3XNEF"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-G1GHK3XNEF', {
+        send_page_view: true,
+        anonymize_ip: true
+      });
+      let startTime = new Date().getTime();
+      window.addEventListener("beforeunload", function () {
+        let timeSpent = Math.round((new Date().getTime() - startTime) / 1000);
+        gtag('event', 'time_on_page', {
+          event_category: 'engagement',
+          event_label: window.location.pathname,
+          value: timeSpent
+        });
+      });
+      let scrollTracked = false;
+      window.addEventListener("scroll", function () {
+        let scrollTop = window.scrollY;
+        let docHeight = document.body.scrollHeight - window.innerHeight;
+        let scrollPercent = Math.round((scrollTop / docHeight) * 100);
+        if (!scrollTracked && scrollPercent >= 50) {
+          scrollTracked = true;
+          gtag('event', 'scroll_50', {
+            event_category: 'engagement',
+            event_label: window.location.pathname
+          });
+        }
+      });
+      document.addEventListener("click", function(e) {
+        let target = e.target;
+        if (target.tagName === "BUTTON" || target.closest("button")) {
+          let buttonText = target.innerText || "botao_sem_texto";
+          gtag('event', 'button_click', {
+            event_category: 'interaction',
+            event_label: buttonText
+          });
+        }
+      });
+      document.addEventListener("click", function(e) {
+        let link = e.target.closest("a");
+        if (!link) return;
+        if (link.hostname !== window.location.hostname) {
+          gtag('event', 'external_link_click', {
+            event_category: 'interaction',
+            event_label: link.href
+          });
+        }
+      });
+      document.addEventListener("submit", function(e) {
+        gtag('event', 'form_submit', {
+          event_category: 'conversion',
+          event_label: window.location.pathname
+        });
+      });
+    </script>
     <!-- Meta Pixel Code -->
     <script>
     !function(f,b,e,v,n,t,s)
