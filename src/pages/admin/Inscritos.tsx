@@ -4,7 +4,7 @@ import { DataTable } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Download, RefreshCw, ImageIcon } from "lucide-react";
+import { Download, RefreshCw, ImageIcon, Mail } from "lucide-react";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
@@ -15,6 +15,41 @@ export default function Inscritos() {
   const [inscritos, setInscritos] = useState<Inscrito[]>([]);
   const [loading, setLoading] = useState(true);
   const [carteirinhaModal, setCarteirinhaModal] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+
+  const handleResendEmails = async () => {
+    setResending(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Sessão expirada. Faça login novamente.");
+        return;
+      }
+
+      const response = await supabase.functions.invoke("resend-emails-batch", {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+
+      if (response.error) {
+        toast.error("Erro ao reenviar e-mails");
+        return;
+      }
+
+      const result = response.data;
+      if (result.sent === 0 && result.failed === 0) {
+        toast.info("Nenhum e-mail pendente para envio");
+      } else {
+        toast.success(`${result.sent} e-mail(s) enviado(s)${result.failed > 0 ? `, ${result.failed} falha(s)` : ""}`);
+      }
+    } catch (error) {
+      console.error("Resend error:", error);
+      toast.error("Erro ao reenviar e-mails");
+    } finally {
+      setResending(false);
+    }
+  };
 
   const fetchInscritos = async () => {
     setLoading(true);
@@ -186,6 +221,10 @@ export default function Inscritos() {
           </p>
         </div>
         <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={handleResendEmails} disabled={resending}>
+            <Mail className="w-4 h-4 mr-2" />
+            {resending ? "Enviando..." : "Reenviar E-mails"}
+          </Button>
           <Button variant="outline" size="sm" onClick={fetchInscritos}>
             <RefreshCw className="w-4 h-4 mr-2" />
             Atualizar

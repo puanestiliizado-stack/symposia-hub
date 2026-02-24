@@ -21,6 +21,7 @@ export type Database = {
           cpf: string | null
           created_at: string
           email: string
+          email_enviado: boolean
           id: string
           nome: string
           nome_cracha: string | null
@@ -36,6 +37,7 @@ export type Database = {
           cpf?: string | null
           created_at?: string
           email: string
+          email_enviado?: boolean
           id?: string
           nome: string
           nome_cracha?: string | null
@@ -51,6 +53,7 @@ export type Database = {
           cpf?: string | null
           created_at?: string
           email?: string
+          email_enviado?: boolean
           id?: string
           nome?: string
           nome_cracha?: string | null

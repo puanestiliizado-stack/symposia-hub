@@ -185,7 +185,7 @@ serve(async (req) => {
         tipo_ingresso,
         valor,
       };
-      await fetch(`${supabaseUrl}/functions/v1/send-confirmation-email`, {
+      const emailResp = await fetch(`${supabaseUrl}/functions/v1/send-confirmation-email`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -193,6 +193,9 @@ serve(async (req) => {
         },
         body: JSON.stringify(emailPayload),
       });
+      if (emailResp.ok) {
+        await supabase.from("inscritos").update({ email_enviado: true }).eq("id", data.id);
+      }
       console.log("Confirmation email triggered for:", email);
     } catch (emailError) {
       console.error("Failed to send confirmation email:", emailError);
