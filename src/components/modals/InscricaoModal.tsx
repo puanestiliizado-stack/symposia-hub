@@ -190,9 +190,9 @@ export function InscricaoModal({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-          <div className="space-y-2">
-            <Label htmlFor="insc-nome">Nome completo *</Label>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3 pt-4">
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="insc-nome" className="block text-sm font-medium">Nome completo *</Label>
             <Input
               id="insc-nome"
               placeholder="Seu nome completo"
@@ -203,8 +203,8 @@ export function InscricaoModal({
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="insc-email">E-mail *</Label>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="insc-email" className="block text-sm font-medium">E-mail *</Label>
             <Input
               id="insc-email"
               type="email"
@@ -216,9 +216,9 @@ export function InscricaoModal({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="insc-whatsapp">WhatsApp *</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="insc-whatsapp" className="block text-sm font-medium">WhatsApp *</Label>
               <Input
                 id="insc-whatsapp"
                 placeholder="(00) 00000-0000"
@@ -228,8 +228,8 @@ export function InscricaoModal({
                 required
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="insc-cpf">CPF *</Label>
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="insc-cpf" className="block text-sm font-medium">CPF *</Label>
               <Input
                 id="insc-cpf"
                 placeholder="000.000.000-00"
@@ -241,8 +241,8 @@ export function InscricaoModal({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="insc-cracha">Nome no crachá (máx. 20 caracteres)</Label>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="insc-cracha" className="block text-sm font-medium">Nome no crachá (máx. 20 caracteres)</Label>
             <Input
               id="insc-cracha"
               placeholder="Como deseja ser chamado"
@@ -252,8 +252,8 @@ export function InscricaoModal({
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="insc-perfil">Perfil *</Label>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="insc-perfil" className="block text-sm font-medium">Perfil *</Label>
             <Select
               value={formData.perfil}
               onValueChange={(value) => setFormData({ ...formData, perfil: value })}
@@ -269,8 +269,8 @@ export function InscricaoModal({
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="insc-ingresso">Tipo de ingresso *</Label>
+          <div className="flex flex-col gap-1">
+            <Label htmlFor="insc-ingresso" className="block text-sm font-medium">Tipo de ingresso *</Label>
             <Select
               value={formData.tipo_ingresso}
               onValueChange={(value) => {
@@ -294,8 +294,8 @@ export function InscricaoModal({
 
           {/* Upload carteirinha for estudante */}
           {isEstudante && (
-            <div className="space-y-2">
-              <Label>Carteirinha de estudante ou declaração escolar/universitária *</Label>
+            <div className="flex flex-col gap-1">
+              <Label className="block text-sm font-medium">Carteirinha de estudante ou declaração escolar/universitária *</Label>
               {carteirinhaUrl ? (
                 <div className="flex items-center gap-2 p-3 bg-muted rounded-lg text-sm">
                   <Upload className="w-4 h-4 text-primary flex-shrink-0" />
