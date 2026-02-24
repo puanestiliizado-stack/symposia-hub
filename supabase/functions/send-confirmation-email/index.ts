@@ -113,7 +113,7 @@ serve(async (req) => {
     }
 
     const { error } = await resend.emails.send({
-      from: "II Simpósio TEA & TDAH <onboarding@resend.dev>",
+      from: "II Simpósio TEA & TDAH <naoresponda@simposio-piteaetdah.com.br>",
       to: [to],
       subject,
       html,
