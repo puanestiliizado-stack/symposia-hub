@@ -176,6 +176,29 @@ serve(async (req) => {
 
     console.log("Inscricao created successfully:", data.id);
 
+    // Send confirmation email (fire and forget)
+    try {
+      const emailPayload = {
+        to: email,
+        nome,
+        tipo: "inscricao",
+        tipo_ingresso,
+        valor,
+      };
+      await fetch(`${supabaseUrl}/functions/v1/send-confirmation-email`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${supabaseServiceKey}`,
+        },
+        body: JSON.stringify(emailPayload),
+      });
+      console.log("Confirmation email triggered for:", email);
+    } catch (emailError) {
+      console.error("Failed to send confirmation email:", emailError);
+      // Don't fail the inscription if email fails
+    }
+
     return new Response(JSON.stringify({
       id: data.id,
       access_token: data.access_token,
