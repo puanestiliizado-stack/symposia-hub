@@ -170,7 +170,8 @@ serve(async (req) => {
     const { subject, html } = buildEmailTemplate(firstName, tipo, tipoLabel, valorFormatado);
 
     // Use verified domain or Resend test domain
-    const fromEmail = "II Simpósio TEA & TDAH <naoresponda@simposio-piteaetdah.com.br>";
+    // Temporary: using Resend test domain until simposio-piteaetdah.com.br is verified
+    const fromEmail = "II Simpósio TEA & TDAH <onboarding@resend.dev>";
 
     const { data, error } = await resend.emails.send({
       from: fromEmail,
