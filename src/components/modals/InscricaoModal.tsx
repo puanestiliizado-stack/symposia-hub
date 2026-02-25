@@ -20,7 +20,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { TICKET_TYPES, PERFIL_LABELS } from "@/lib/constants";
-import { Loader2, Upload, X } from "lucide-react";
+import { Loader2, Upload, X, User, Mail, Phone, CreditCard, BadgeCheck, Ticket } from "lucide-react";
 
 interface InscricaoModalProps {
   open: boolean;
@@ -89,7 +89,6 @@ export function InscricaoModal({
 
     setUploading(true);
     try {
-      // Convert file to base64 to send via edge function (no direct storage access)
       const reader = new FileReader();
       const base64 = await new Promise<string>((resolve, reject) => {
         reader.onload = () => resolve((reader.result as string).split(",")[1]);
@@ -137,7 +136,6 @@ export function InscricaoModal({
     setLoading(true);
 
     try {
-      // Parse carteirinha data if present (base64 encoded file)
       let carteirinhaData = null;
       if (carteirinhaUrl) {
         try {
@@ -182,17 +180,26 @@ export function InscricaoModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="font-display text-2xl">Inscrição</DialogTitle>
-          <DialogDescription>
-            Preencha seus dados para se inscrever. Após a inscrição você será redirecionado ao pagamento via Mercado Pago.
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto p-0 gap-0 rounded-xl">
+        {/* Header with gradient */}
+        <div className="bg-gradient-to-br from-primary to-primary/80 px-6 pt-6 pb-5 rounded-t-xl">
+          <DialogHeader className="space-y-1.5">
+            <DialogTitle className="font-display text-2xl text-primary-foreground">
+              Inscrição
+            </DialogTitle>
+            <DialogDescription className="text-primary-foreground/70 text-sm leading-relaxed">
+              Preencha seus dados para se inscrever. Após a inscrição você será redirecionado ao pagamento.
+            </DialogDescription>
+          </DialogHeader>
+        </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3 pt-4">
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="insc-nome" className="block text-sm font-medium">Nome completo *</Label>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4 p-6">
+          {/* Nome completo */}
+          <div className="space-y-1.5">
+            <Label htmlFor="insc-nome" className="text-sm font-medium flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-muted-foreground" />
+              Nome completo <span className="text-destructive">*</span>
+            </Label>
             <Input
               id="insc-nome"
               placeholder="Seu nome completo"
@@ -200,11 +207,16 @@ export function InscricaoModal({
               onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
               maxLength={100}
               required
+              className="h-11"
             />
           </div>
 
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="insc-email" className="block text-sm font-medium">E-mail *</Label>
+          {/* E-mail */}
+          <div className="space-y-1.5">
+            <Label htmlFor="insc-email" className="text-sm font-medium flex items-center gap-1.5">
+              <Mail className="w-3.5 h-3.5 text-muted-foreground" />
+              E-mail <span className="text-destructive">*</span>
+            </Label>
             <Input
               id="insc-email"
               type="email"
@@ -213,12 +225,17 @@ export function InscricaoModal({
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               maxLength={255}
               required
+              className="h-11"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="insc-whatsapp" className="block text-sm font-medium">WhatsApp *</Label>
+          {/* WhatsApp + CPF side by side */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="insc-whatsapp" className="text-sm font-medium flex items-center gap-1.5">
+                <Phone className="w-3.5 h-3.5 text-muted-foreground" />
+                WhatsApp <span className="text-destructive">*</span>
+              </Label>
               <Input
                 id="insc-whatsapp"
                 placeholder="(00) 00000-0000"
@@ -226,10 +243,14 @@ export function InscricaoModal({
                 onChange={(e) => setFormData({ ...formData, whatsapp: formatWhatsApp(e.target.value) })}
                 maxLength={16}
                 required
+                className="h-11"
               />
             </div>
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="insc-cpf" className="block text-sm font-medium">CPF *</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="insc-cpf" className="text-sm font-medium flex items-center gap-1.5">
+                <CreditCard className="w-3.5 h-3.5 text-muted-foreground" />
+                CPF <span className="text-destructive">*</span>
+              </Label>
               <Input
                 id="insc-cpf"
                 placeholder="000.000.000-00"
@@ -237,85 +258,105 @@ export function InscricaoModal({
                 onChange={(e) => setFormData({ ...formData, cpf: formatCPF(e.target.value) })}
                 maxLength={14}
                 required
+                className="h-11"
               />
             </div>
           </div>
 
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="insc-cracha" className="block text-sm font-medium">Nome no crachá (máx. 20 caracteres)</Label>
+          {/* Nome no crachá */}
+          <div className="space-y-1.5">
+            <Label htmlFor="insc-cracha" className="text-sm font-medium flex items-center gap-1.5">
+              <BadgeCheck className="w-3.5 h-3.5 text-muted-foreground" />
+              Nome no crachá
+              <span className="text-muted-foreground font-normal text-xs">(máx. 20 caracteres)</span>
+            </Label>
             <Input
               id="insc-cracha"
               placeholder="Como deseja ser chamado"
               value={formData.nome_cracha}
               onChange={(e) => setFormData({ ...formData, nome_cracha: e.target.value })}
               maxLength={20}
+              className="h-11"
             />
           </div>
 
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="insc-perfil" className="block text-sm font-medium">Perfil *</Label>
-            <Select
-              value={formData.perfil}
-              onValueChange={(value) => setFormData({ ...formData, perfil: value })}
-            >
-              <SelectTrigger id="insc-perfil">
-                <SelectValue placeholder="Selecione seu perfil" />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(PERFIL_LABELS).map(([key, label]) => (
-                  <SelectItem key={key} value={key}>{label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <Label htmlFor="insc-ingresso" className="block text-sm font-medium">Tipo de ingresso *</Label>
-            <Select
-              value={formData.tipo_ingresso}
-              onValueChange={(value) => {
-                setFormData({ ...formData, tipo_ingresso: value });
-                if (value !== "estudante") {
-                  setCarteirinhaUrl(null);
-                  setCarteirinhaName(null);
-                }
-              }}
-            >
-              <SelectTrigger id="insc-ingresso">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(TICKET_TYPES).map(([key, ticket]) => (
-                  <SelectItem key={key} value={key}>{ticket.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          {/* Perfil + Tipo ingresso side by side */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="insc-perfil" className="text-sm font-medium">
+                Perfil <span className="text-destructive">*</span>
+              </Label>
+              <Select
+                value={formData.perfil}
+                onValueChange={(value) => setFormData({ ...formData, perfil: value })}
+              >
+                <SelectTrigger id="insc-perfil" className="h-11">
+                  <SelectValue placeholder="Selecione" />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(PERFIL_LABELS).map(([key, label]) => (
+                    <SelectItem key={key} value={key}>{label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="insc-ingresso" className="text-sm font-medium flex items-center gap-1.5">
+                <Ticket className="w-3.5 h-3.5 text-muted-foreground" />
+                Ingresso <span className="text-destructive">*</span>
+              </Label>
+              <Select
+                value={formData.tipo_ingresso}
+                onValueChange={(value) => {
+                  setFormData({ ...formData, tipo_ingresso: value });
+                  if (value !== "estudante") {
+                    setCarteirinhaUrl(null);
+                    setCarteirinhaName(null);
+                  }
+                }}
+              >
+                <SelectTrigger id="insc-ingresso" className="h-11">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(TICKET_TYPES).map(([key, ticket]) => (
+                    <SelectItem key={key} value={key}>{ticket.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           {/* Upload carteirinha for estudante */}
           {isEstudante && (
-            <div className="flex flex-col gap-1">
-              <Label className="block text-sm font-medium">Carteirinha de estudante ou declaração escolar/universitária *</Label>
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium">
+                Comprovante de estudante <span className="text-destructive">*</span>
+              </Label>
               {carteirinhaUrl ? (
-                <div className="flex items-center gap-2 p-3 bg-muted rounded-lg text-sm">
+                <div className="flex items-center gap-2 p-3 bg-accent/50 rounded-lg text-sm border border-border">
                   <Upload className="w-4 h-4 text-primary flex-shrink-0" />
-                  <span className="truncate flex-1">{carteirinhaName}</span>
+                  <span className="truncate flex-1 text-foreground">{carteirinhaName}</span>
                   <button
                     type="button"
                     onClick={() => { setCarteirinhaUrl(null); setCarteirinhaName(null); }}
-                    className="text-muted-foreground hover:text-foreground"
+                    className="text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
               ) : (
-                <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 transition-colors">
+                <label className="flex flex-col items-center justify-center p-5 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/30 transition-all">
                   {uploading ? (
                     <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
                   ) : (
                     <>
-                      <Upload className="w-6 h-6 text-muted-foreground mb-2" />
-                      <span className="text-sm text-muted-foreground text-center">Envie carteirinha ou declaração escolar (máx. 5MB)</span>
+                      <Upload className="w-5 h-5 text-muted-foreground mb-1.5" />
+                      <span className="text-xs text-muted-foreground text-center leading-relaxed">
+                        Carteirinha ou declaração escolar
+                        <br />
+                        <span className="text-[10px]">(JPG, PNG, PDF — máx. 5MB)</span>
+                      </span>
                     </>
                   )}
                   <input
@@ -330,22 +371,33 @@ export function InscricaoModal({
             </div>
           )}
 
+          {/* Separator */}
+          <div className="border-t border-border" />
+
           {/* Lot and price info */}
-          <div className="p-3 bg-muted rounded-lg text-sm">
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Lote {lotInfo.lot} — {formData.tipo_ingresso === "vip" ? "Geral" : "Estudante"}</span>
-              <span className="font-bold text-primary text-base">
-                R$ {currentPrice.toFixed(2).replace(".", ",")}
+          <div className="flex items-center justify-between p-4 bg-accent/40 rounded-xl border border-border">
+            <div className="flex flex-col">
+              <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+                Lote {lotInfo.lot}
               </span>
+              <span className="text-sm font-medium text-foreground">
+                {formData.tipo_ingresso === "vip" ? "Geral (Inteira)" : "Estudante (Meia)"}
+              </span>
+              {lotInfo.remainingInLot <= 20 && !lotInfo.soldOut && (
+                <span className="text-xs text-amber-600 mt-0.5">
+                  ⚠️ Restam {lotInfo.remainingInLot} vagas
+                </span>
+              )}
             </div>
-            {lotInfo.remainingInLot <= 20 && !lotInfo.soldOut && (
-              <p className="text-xs text-amber-600 mt-1">⚠️ Restam apenas {lotInfo.remainingInLot} ingressos neste lote!</p>
-            )}
+            <span className="font-bold text-primary text-xl">
+              R$ {currentPrice.toFixed(2).replace(".", ",")}
+            </span>
           </div>
 
           <Button
             type="submit"
-            className="w-full"
+            size="lg"
+            className="w-full text-base font-semibold h-12"
             disabled={loading || (isEstudante && !carteirinhaUrl)}
           >
             {loading ? (
