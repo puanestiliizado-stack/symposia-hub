@@ -166,6 +166,40 @@ serve(async (req) => {
 
     console.log("Payment approved (simulation):", pagamento.id);
 
+    // Send payment approved email
+    try {
+      const { data: inscritoData } = await supabase
+        .from("inscritos")
+        .select("nome, email, tipo_ingresso, valor")
+        .eq("id", inscrito.id)
+        .single();
+
+      if (inscritoData) {
+        const emailResp = await fetch(`${supabaseUrl}/functions/v1/send-confirmation-email`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${supabaseServiceKey}`,
+          },
+          body: JSON.stringify({
+            to: inscritoData.email,
+            nome: inscritoData.nome,
+            tipo: "pagamento_aprovado",
+            tipo_ingresso: inscritoData.tipo_ingresso,
+            valor: inscritoData.valor,
+          }),
+        });
+        if (emailResp.ok) {
+          await supabase.from("inscritos").update({ email_enviado: true }).eq("id", inscrito.id);
+          console.log("Payment approved email sent to:", inscritoData.email);
+        } else {
+          console.error("Failed to send payment email:", await emailResp.text());
+        }
+      }
+    } catch (emailError) {
+      console.error("Failed to send payment email:", emailError);
+    }
+
     return new Response(JSON.stringify({ 
       success: true,
       message: "Pagamento processado com sucesso" 
