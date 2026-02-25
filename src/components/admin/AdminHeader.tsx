@@ -69,11 +69,11 @@ export function AdminHeader({ userEmail, onMenuClick }: AdminHeaderProps) {
           <div className="flex flex-col gap-3 text-sm font-medium mb-1 pt-2">
             <div className="space-y-2">
               <Label>Nova senha</Label>
-              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 6 caracteres" />
+              <Input type="password" className="w-full px-3 py-2 border rounded" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 6 caracteres" />
             </div>
             <div className="space-y-2">
               <Label>Confirmar senha</Label>
-              <Input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repita a senha" />
+              <Input type="password" className="w-full px-3 py-2 border rounded" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Repita a senha" />
             </div>
             <Button className="w-full" onClick={handleChangePassword} disabled={loading}>
               {loading ? "Salvando..." : "Salvar nova senha"}
