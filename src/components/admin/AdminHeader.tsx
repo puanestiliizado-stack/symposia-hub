@@ -66,7 +66,7 @@ export function AdminHeader({ userEmail, onMenuClick }: AdminHeaderProps) {
           <DialogHeader>
             <DialogTitle>Alterar Senha</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 pt-2">
+          <div className="flex flex-col gap-3 text-sm font-medium mb-1 pt-2">
             <div className="space-y-2">
               <Label>Nova senha</Label>
               <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo 6 caracteres" />
