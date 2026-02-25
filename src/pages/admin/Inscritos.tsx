@@ -17,7 +17,7 @@ export default function Inscritos() {
   const [carteirinhaModal, setCarteirinhaModal] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
 
-  const handleResendEmails = async () => {
+  const sendEmails = async (options?: { only_approved?: boolean; force_resend?: boolean }) => {
     setResending(true);
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -30,10 +30,11 @@ export default function Inscritos() {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
         },
+        body: options || {},
       });
 
       if (response.error) {
-        toast.error("Erro ao reenviar e-mails");
+        toast.error("Erro ao enviar e-mails");
         return;
       }
 
@@ -45,7 +46,7 @@ export default function Inscritos() {
       }
     } catch (error) {
       console.error("Resend error:", error);
-      toast.error("Erro ao reenviar e-mails");
+      toast.error("Erro ao enviar e-mails");
     } finally {
       setResending(false);
     }
@@ -220,10 +221,14 @@ export default function Inscritos() {
             {inscritos.length} inscrito{inscritos.length !== 1 ? "s" : ""} no total
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={handleResendEmails} disabled={resending}>
+        <div className="flex gap-2 flex-wrap">
+          <Button variant="outline" size="sm" onClick={() => sendEmails({ only_approved: true, force_resend: true })} disabled={resending}>
             <Mail className="w-4 h-4 mr-2" />
-            {resending ? "Enviando..." : "Reenviar E-mails"}
+            {resending ? "Enviando..." : "E-mail Aprovados"}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => sendEmails()} disabled={resending}>
+            <Mail className="w-4 h-4 mr-2" />
+            {resending ? "Enviando..." : "Reenviar Pendentes"}
           </Button>
           <Button variant="outline" size="sm" onClick={fetchInscritos}>
             <RefreshCw className="w-4 h-4 mr-2" />
