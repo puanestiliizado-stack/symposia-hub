@@ -47,11 +47,29 @@ serve(async (req) => {
       });
     }
 
-    // Fetch inscritos where email was not sent
-    const { data: pendingInscritos, error: fetchError } = await supabase
+    // Parse optional body
+    let onlyApproved = false;
+    let forceResend = false;
+    try {
+      const body = await req.json();
+      onlyApproved = body?.only_approved === true;
+      forceResend = body?.force_resend === true;
+    } catch { /* no body */ }
+
+    // Fetch inscritos based on filters
+    let query = supabase
       .from("inscritos")
-      .select("id, nome, email, tipo_ingresso, valor, status_pagamento")
-      .eq("email_enviado", false);
+      .select("id, nome, email, tipo_ingresso, valor, status_pagamento, email_enviado");
+
+    if (onlyApproved) {
+      query = query.eq("status_pagamento", "aprovado");
+    }
+
+    if (!forceResend) {
+      query = query.eq("email_enviado", false);
+    }
+
+    const { data: pendingInscritos, error: fetchError } = await query;
 
     if (fetchError) {
       console.error("Fetch error:", fetchError);
