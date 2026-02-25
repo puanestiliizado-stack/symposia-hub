@@ -41,12 +41,12 @@ export function HeroSection() {
   const timeLeft = useCountdown("2026-04-19T08:00:00");
 
   return (
-    <section className="w-full">
+    <section className="w-full pt-20">
       <div className="relative w-full">
         <img 
           src={heroBackground} 
           alt="II Simpósio Piauiense de TEA & TDAH" 
-          className="w-full h-auto object-contain"
+          className="w-full h-auto object-contain block"
         />
         
         {/* Desktop overlay */}

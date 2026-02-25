@@ -212,7 +212,7 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
                       })()}
                     </span>
                   </div>
-                  <p className="text-muted-foreground/60 text-xs sm:text-sm mt-2">pagamento único</p>
+                  <p className="text-muted-foreground/60 text-xs sm:text-sm mt-2 pb-1">pagamento único</p>
                 </div>
               </CardHeader>
 
