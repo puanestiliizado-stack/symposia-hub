@@ -73,6 +73,16 @@ export default function Inscritos() {
 
   useEffect(() => {
     fetchInscritos();
+
+    const channel = supabase
+      .channel("inscritos-realtime")
+      .on("postgres_changes", { event: "*", schema: "public", table: "inscritos" }, () => fetchInscritos())
+      .on("postgres_changes", { event: "*", schema: "public", table: "pagamentos" }, () => fetchInscritos())
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const exportCSV = () => {

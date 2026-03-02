@@ -43,6 +43,16 @@ export default function Pagamentos() {
 
   useEffect(() => {
     fetchPagamentos();
+
+    const channel = supabase
+      .channel("pagamentos-realtime")
+      .on("postgres_changes", { event: "*", schema: "public", table: "pagamentos" }, () => fetchPagamentos())
+      .on("postgres_changes", { event: "*", schema: "public", table: "inscritos" }, () => fetchPagamentos())
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const getStatusBadge = (status: string) => {
