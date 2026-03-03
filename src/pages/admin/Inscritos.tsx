@@ -1,21 +1,57 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { DataTable } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Download, RefreshCw, ImageIcon, Mail } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Download, RefreshCw, ImageIcon, Mail, Users, DollarSign, Filter, CalendarDays, BarChart3 } from "lucide-react";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Inscrito = Tables<"inscritos">;
 
+const STATUS_OPTIONS = [
+  { value: "todos", label: "Todos os status" },
+  { value: "aprovado", label: "Aprovado" },
+  { value: "pendente", label: "Pendente" },
+  { value: "cancelado", label: "Cancelado" },
+];
+
+const PERFIL_OPTIONS = [
+  { value: "todos", label: "Todos os perfis" },
+  { value: "pai_cuidador", label: "Pai/Cuidador" },
+  { value: "profissional_saude", label: "Prof. Saúde" },
+  { value: "educador", label: "Educador" },
+  { value: "estudante", label: "Estudante" },
+];
+
+const INGRESSO_OPTIONS = [
+  { value: "todos", label: "Todos os ingressos" },
+  { value: "estudante", label: "Estudante" },
+  { value: "vip", label: "Geral" },
+];
+
+const PERIOD_OPTIONS = [
+  { value: "todos", label: "Todo período" },
+  { value: "hoje", label: "Hoje" },
+  { value: "7dias", label: "Últimos 7 dias" },
+  { value: "30dias", label: "Últimos 30 dias" },
+];
+
 export default function Inscritos() {
-  const [inscritos, setInscritos] = useState<Inscrito[]>([]);
+  const [allInscritos, setAllInscritos] = useState<Inscrito[]>([]);
   const [loading, setLoading] = useState(true);
   const [carteirinhaModal, setCarteirinhaModal] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
+
+  // Filters
+  const [statusFilter, setStatusFilter] = useState("aprovado");
+  const [perfilFilter, setPerfilFilter] = useState("todos");
+  const [ingressoFilter, setIngressoFilter] = useState("todos");
+  const [periodFilter, setPeriodFilter] = useState("todos");
 
   const sendEmails = async (options?: { only_approved?: boolean; force_resend?: boolean }) => {
     setResending(true);
@@ -27,9 +63,7 @@ export default function Inscritos() {
       }
 
       const response = await supabase.functions.invoke("resend-emails-batch", {
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
+        headers: { Authorization: `Bearer ${session.access_token}` },
         body: options || {},
       });
 
@@ -58,11 +92,10 @@ export default function Inscritos() {
       const { data, error } = await supabase
         .from("inscritos")
         .select("*")
-        .eq("status_pagamento", "aprovado")
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      setInscritos(data || []);
+      setAllInscritos(data || []);
     } catch (error) {
       console.error("Error fetching inscritos:", error);
       toast.error("Erro ao carregar inscritos");
@@ -80,10 +113,74 @@ export default function Inscritos() {
       .on("postgres_changes", { event: "*", schema: "public", table: "pagamentos" }, () => fetchInscritos())
       .subscribe();
 
-    return () => {
-      supabase.removeChannel(channel);
-    };
+    return () => { supabase.removeChannel(channel); };
   }, []);
+
+  // Filtered data
+  const inscritos = useMemo(() => {
+    let filtered = allInscritos;
+
+    if (statusFilter !== "todos") {
+      filtered = filtered.filter((i) => i.status_pagamento === statusFilter);
+    }
+    if (perfilFilter !== "todos") {
+      filtered = filtered.filter((i) => i.perfil === perfilFilter);
+    }
+    if (ingressoFilter !== "todos") {
+      filtered = filtered.filter((i) => i.tipo_ingresso === ingressoFilter);
+    }
+    if (periodFilter !== "todos") {
+      const now = new Date();
+      let cutoff: Date;
+      if (periodFilter === "hoje") {
+        cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      } else if (periodFilter === "7dias") {
+        cutoff = new Date(now.getTime() - 7 * 86400000);
+      } else {
+        cutoff = new Date(now.getTime() - 30 * 86400000);
+      }
+      filtered = filtered.filter((i) => new Date(i.created_at) >= cutoff);
+    }
+
+    return filtered;
+  }, [allInscritos, statusFilter, perfilFilter, ingressoFilter, periodFilter]);
+
+  // Report stats
+  const stats = useMemo(() => {
+    const total = inscritos.length;
+    const aprovados = inscritos.filter((i) => i.status_pagamento === "aprovado").length;
+    const pendentes = inscritos.filter((i) => i.status_pagamento === "pendente").length;
+    const cancelados = inscritos.filter((i) => i.status_pagamento === "cancelado").length;
+    const receita = inscritos
+      .filter((i) => i.status_pagamento === "aprovado")
+      .reduce((sum, i) => sum + Number(i.valor), 0);
+    const emailsEnviados = inscritos.filter((i) => i.email_enviado).length;
+
+    // Per perfil breakdown
+    const perPerfil = Object.entries(PERFIL_LABELS).map(([key, label]) => ({
+      key,
+      label,
+      count: inscritos.filter((i) => i.perfil === key).length,
+    }));
+
+    // Per ingresso breakdown
+    const perIngresso = Object.entries(TICKET_TYPES).map(([key, val]) => ({
+      key,
+      label: val.name,
+      count: inscritos.filter((i) => i.tipo_ingresso === key).length,
+    }));
+
+    return { total, aprovados, pendentes, cancelados, receita, emailsEnviados, perPerfil, perIngresso };
+  }, [inscritos]);
+
+  const activeFilters = [statusFilter !== "aprovado", perfilFilter !== "todos", ingressoFilter !== "todos", periodFilter !== "todos"].filter(Boolean).length;
+
+  const clearFilters = () => {
+    setStatusFilter("aprovado");
+    setPerfilFilter("todos");
+    setIngressoFilter("todos");
+    setPeriodFilter("todos");
+  };
 
   const exportCSV = () => {
     if (inscritos.length === 0) {
@@ -91,15 +188,17 @@ export default function Inscritos() {
       return;
     }
 
-    const headers = ["Nome", "Email", "WhatsApp", "Perfil", "Ingresso", "Valor", "Status", "Data"];
+    const headers = ["Nome", "Email", "WhatsApp", "CPF", "Perfil", "Ingresso", "Valor", "Status", "E-mail Enviado", "Data"];
     const rows = inscritos.map((i) => [
       `"${i.nome}"`,
       i.email,
       i.whatsapp,
+      i.cpf ? `"${i.cpf}"` : "",
       PERFIL_LABELS[i.perfil as keyof typeof PERFIL_LABELS],
       TICKET_TYPES[i.tipo_ingresso as keyof typeof TICKET_TYPES]?.name,
       i.valor,
       i.status_pagamento,
+      i.email_enviado ? "Sim" : "Não",
       new Date(i.created_at).toLocaleDateString("pt-BR"),
     ]);
 
@@ -111,7 +210,6 @@ export default function Inscritos() {
     a.download = `inscritos_${new Date().toISOString().split("T")[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-
     toast.success("CSV exportado com sucesso!");
   };
 
@@ -120,21 +218,17 @@ export default function Inscritos() {
       key: "nome",
       header: "Nome",
       searchable: true,
-      render: (item: Inscrito) => (
-        <span className="font-medium">{item.nome}</span>
-      ),
+      render: (item: Inscrito) => <span className="font-medium">{item.nome}</span>,
     },
     {
       key: "cpf",
       header: "CPF",
       searchable: true,
       render: (item: Inscrito) => {
-        const cpf = (item as any).cpf;
+        const cpf = item.cpf;
         if (!cpf) return "—";
         const digits = cpf.replace(/\D/g, "");
-        if (digits.length === 11) {
-          return `***.***.*${digits.slice(7, 9)}-${digits.slice(9)}`;
-        }
+        if (digits.length === 11) return `***.***.*${digits.slice(7, 9)}-${digits.slice(9)}`;
         return "***";
       },
     },
@@ -148,22 +242,35 @@ export default function Inscritos() {
       key: "whatsapp",
       header: "WhatsApp",
       searchable: true,
-      render: (item: Inscrito) => item.whatsapp,
+      render: (item: Inscrito) => (
+        <a href={`https://wa.me/55${item.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+          {item.whatsapp}
+        </a>
+      ),
     },
     {
       key: "perfil",
       header: "Perfil",
-      render: (item: Inscrito) =>
-        PERFIL_LABELS[item.perfil as keyof typeof PERFIL_LABELS] || item.perfil,
+      render: (item: Inscrito) => (
+        <Badge variant="outline" className="text-xs">
+          {PERFIL_LABELS[item.perfil as keyof typeof PERFIL_LABELS] || item.perfil}
+        </Badge>
+      ),
     },
     {
       key: "tipo_ingresso",
       header: "Ingresso",
       render: (item: Inscrito) => (
         <Badge variant="outline">
-          {TICKET_TYPES[item.tipo_ingresso as keyof typeof TICKET_TYPES]?.name ||
-            item.tipo_ingresso}
+          {TICKET_TYPES[item.tipo_ingresso as keyof typeof TICKET_TYPES]?.name || item.tipo_ingresso}
         </Badge>
+      ),
+    },
+    {
+      key: "valor",
+      header: "Valor",
+      render: (item: Inscrito) => (
+        <span className="font-medium">R$ {Number(item.valor).toFixed(2).replace(".", ",")}</span>
       ),
     },
     {
@@ -177,7 +284,7 @@ export default function Inscritos() {
               ? "bg-green-500/10 text-green-600 border-green-500/20"
               : item.status_pagamento === "pendente"
               ? "bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
-              : ""
+              : "bg-red-500/10 text-red-600 border-red-500/20"
           }
         >
           {item.status_pagamento}
@@ -190,21 +297,15 @@ export default function Inscritos() {
       render: (item: Inscrito) => {
         const url = item.carteirinha_url;
         if (!url) return <span className="text-muted-foreground text-xs">—</span>;
-        // carteirinha_url is now just the filename (e.g. "uuid.jpg")
-        const path = url.includes('/') ? url.split('/carteirinhas/').pop() || url : url;
+        const path = url.includes("/") ? url.split("/carteirinhas/").pop() || url : url;
         return (
           <Button
             variant="ghost"
             size="sm"
             onClick={async () => {
-              const { data } = await supabase.storage
-                .from('carteirinhas')
-                .createSignedUrl(path, 3600);
-              if (data?.signedUrl) {
-                setCarteirinhaModal(data.signedUrl);
-              } else {
-                toast.error("Erro ao carregar carteirinha");
-              }
+              const { data } = await supabase.storage.from("carteirinhas").createSignedUrl(path, 3600);
+              if (data?.signedUrl) setCarteirinhaModal(data.signedUrl);
+              else toast.error("Erro ao carregar carteirinha");
             }}
             className="text-primary"
           >
@@ -217,18 +318,19 @@ export default function Inscritos() {
     {
       key: "created_at",
       header: "Data",
-      render: (item: Inscrito) =>
-        new Date(item.created_at).toLocaleDateString("pt-BR"),
+      render: (item: Inscrito) => new Date(item.created_at).toLocaleDateString("pt-BR"),
     },
   ];
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold">Inscritos</h2>
           <p className="text-muted-foreground text-sm">
-            {inscritos.length} inscrito{inscritos.length !== 1 ? "s" : ""} no total
+            {inscritos.length} de {allInscritos.length} inscrito{allInscritos.length !== 1 ? "s" : ""}
+            {activeFilters > 0 && ` (${activeFilters} filtro${activeFilters > 1 ? "s" : ""} ativo${activeFilters > 1 ? "s" : ""})`}
           </p>
         </div>
         <div className="flex gap-2 flex-wrap">
@@ -251,26 +353,188 @@ export default function Inscritos() {
         </div>
       </div>
 
+      {/* Report Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <Card>
+          <CardContent className="p-4 flex flex-col items-center text-center">
+            <Users className="w-5 h-5 text-primary mb-1" />
+            <p className="text-2xl font-bold">{stats.total}</p>
+            <p className="text-xs text-muted-foreground">Total</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex flex-col items-center text-center">
+            <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center mb-1">
+              <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
+            </div>
+            <p className="text-2xl font-bold text-green-600">{stats.aprovados}</p>
+            <p className="text-xs text-muted-foreground">Aprovados</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex flex-col items-center text-center">
+            <div className="w-5 h-5 rounded-full bg-yellow-500/20 flex items-center justify-center mb-1">
+              <div className="w-2.5 h-2.5 rounded-full bg-yellow-500" />
+            </div>
+            <p className="text-2xl font-bold text-yellow-600">{stats.pendentes}</p>
+            <p className="text-xs text-muted-foreground">Pendentes</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex flex-col items-center text-center">
+            <div className="w-5 h-5 rounded-full bg-red-500/20 flex items-center justify-center mb-1">
+              <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
+            </div>
+            <p className="text-2xl font-bold text-red-600">{stats.cancelados}</p>
+            <p className="text-xs text-muted-foreground">Cancelados</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex flex-col items-center text-center">
+            <DollarSign className="w-5 h-5 text-primary mb-1" />
+            <p className="text-xl font-bold">R$ {stats.receita.toFixed(2).replace(".", ",")}</p>
+            <p className="text-xs text-muted-foreground">Receita</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex flex-col items-center text-center">
+            <Mail className="w-5 h-5 text-primary mb-1" />
+            <p className="text-2xl font-bold">{stats.emailsEnviados}</p>
+            <p className="text-xs text-muted-foreground">E-mails enviados</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Breakdown Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <BarChart3 className="w-4 h-4 text-muted-foreground" />
+              <h3 className="font-semibold text-sm">Por Perfil</h3>
+            </div>
+            <div className="space-y-2">
+              {stats.perPerfil.map(({ key, label, count }) => (
+                <div key={key} className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">{label}</span>
+                  <div className="flex items-center gap-2">
+                    <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all"
+                        style={{ width: stats.total > 0 ? `${(count / stats.total) * 100}%` : "0%" }}
+                      />
+                    </div>
+                    <span className="text-sm font-medium w-8 text-right">{count}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <BarChart3 className="w-4 h-4 text-muted-foreground" />
+              <h3 className="font-semibold text-sm">Por Ingresso</h3>
+            </div>
+            <div className="space-y-2">
+              {stats.perIngresso.map(({ key, label, count }) => (
+                <div key={key} className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">{label}</span>
+                  <div className="flex items-center gap-2">
+                    <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all"
+                        style={{ width: stats.total > 0 ? `${(count / stats.total) * 100}%` : "0%" }}
+                      />
+                    </div>
+                    <span className="text-sm font-medium w-8 text-right">{count}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filters */}
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground shrink-0">
+              <Filter className="w-4 h-4" />
+              Filtros
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {STATUS_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={perfilFilter} onValueChange={setPerfilFilter}>
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PERFIL_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={ingressoFilter} onValueChange={setIngressoFilter}>
+                <SelectTrigger className="h-9 text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {INGRESSO_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={periodFilter} onValueChange={setPeriodFilter}>
+                <SelectTrigger className="h-9 text-sm">
+                  <CalendarDays className="w-3.5 h-3.5 mr-1" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PERIOD_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {activeFilters > 0 && (
+              <Button variant="ghost" size="sm" onClick={clearFilters} className="shrink-0 text-xs">
+                Limpar filtros
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Table */}
       <DataTable
         data={inscritos}
         columns={columns}
         loading={loading}
         searchPlaceholder="Buscar por nome, email ou WhatsApp..."
         emptyMessage="Nenhum inscrito encontrado"
-        emptyDescription="Os inscritos aparecerão aqui quando realizarem o cadastro."
+        emptyDescription="Ajuste os filtros ou aguarde novas inscrições."
       />
 
+      {/* Carteirinha Modal */}
       <Dialog open={!!carteirinhaModal} onOpenChange={() => setCarteirinhaModal(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Carteirinha de Estudante</DialogTitle>
           </DialogHeader>
           {carteirinhaModal && (
-            <img
-              src={carteirinhaModal}
-              alt="Carteirinha de estudante"
-              className="w-full rounded-lg"
-            />
+            <img src={carteirinhaModal} alt="Carteirinha de estudante" className="w-full rounded-lg" />
           )}
         </DialogContent>
       </Dialog>
