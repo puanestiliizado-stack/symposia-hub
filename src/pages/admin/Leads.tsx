@@ -3,25 +3,33 @@ import { supabase } from "@/integrations/supabase/client";
 import { DataTable } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, RefreshCw } from "lucide-react";
+import { Download, RefreshCw, Filter } from "lucide-react";
 import { PERFIL_LABELS } from "@/lib/constants";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
 
-type Lead = Tables<"leads">;
+type Lead = Tables<"leads"> & { email?: string | null; inscrito_id?: string | null };
+
+type StatusFilter = "todos" | "lead" | "convertido";
 
 export default function Leads() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("todos");
 
   const fetchLeads = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      let query = supabase
         .from("leads")
         .select("*")
         .order("created_at", { ascending: false });
 
+      if (statusFilter !== "todos") {
+        query = query.eq("status", statusFilter);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       setLeads(data || []);
     } catch (error) {
@@ -34,7 +42,16 @@ export default function Leads() {
 
   useEffect(() => {
     fetchLeads();
-  }, []);
+
+    const channel = supabase
+      .channel("leads-realtime")
+      .on("postgres_changes", { event: "*", schema: "public", table: "leads" }, () => fetchLeads())
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [statusFilter]);
 
   const exportCSV = () => {
     if (leads.length === 0) {
@@ -42,12 +59,14 @@ export default function Leads() {
       return;
     }
 
-    const headers = ["Nome", "WhatsApp", "Perfil", "Status", "Data"];
+    const headers = ["Nome", "Email", "WhatsApp", "Perfil", "Status", "Origem", "Data"];
     const rows = leads.map((l) => [
       `"${l.nome}"`,
+      l.email || "",
       l.whatsapp,
       PERFIL_LABELS[l.perfil as keyof typeof PERFIL_LABELS],
       l.status,
+      l.inscrito_id ? "Inscrição" : "Interesse",
       new Date(l.created_at).toLocaleDateString("pt-BR"),
     ]);
 
@@ -71,16 +90,48 @@ export default function Leads() {
       render: (item: Lead) => <span className="font-medium">{item.nome}</span>,
     },
     {
+      key: "email",
+      header: "Email",
+      searchable: true,
+      render: (item: Lead) => (
+        <span className="text-sm">
+          {item.email ? (
+            <a href={`mailto:${item.email}`} className="text-primary hover:underline">{item.email}</a>
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          )}
+        </span>
+      ),
+    },
+    {
       key: "whatsapp",
       header: "WhatsApp",
       searchable: true,
-      render: (item: Lead) => item.whatsapp,
+      render: (item: Lead) => (
+        <a
+          href={`https://wa.me/55${item.whatsapp}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary hover:underline"
+        >
+          {item.whatsapp}
+        </a>
+      ),
     },
     {
       key: "perfil",
       header: "Perfil",
       render: (item: Lead) =>
         PERFIL_LABELS[item.perfil as keyof typeof PERFIL_LABELS] || item.perfil,
+    },
+    {
+      key: "origem",
+      header: "Origem",
+      render: (item: Lead) => (
+        <Badge variant="outline" className={item.inscrito_id ? "border-primary/30 text-primary" : ""}>
+          {item.inscrito_id ? "Inscrição" : "Interesse"}
+        </Badge>
+      ),
     },
     {
       key: "status",
@@ -91,10 +142,10 @@ export default function Leads() {
           className={
             item.status === "convertido"
               ? "bg-green-500/10 text-green-600 border-green-500/20"
-              : ""
+              : "bg-yellow-500/10 text-yellow-700 border-yellow-500/20"
           }
         >
-          {item.status}
+          {item.status === "convertido" ? "Pago" : "Pendente"}
         </Badge>
       ),
     },
@@ -106,13 +157,19 @@ export default function Leads() {
     },
   ];
 
+  const filterButtons: { label: string; value: StatusFilter }[] = [
+    { label: "Todos", value: "todos" },
+    { label: "Pendentes", value: "lead" },
+    { label: "Pagos", value: "convertido" },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold">Leads</h2>
+          <h2 className="text-2xl font-bold">Leads & Inscritos</h2>
           <p className="text-muted-foreground text-sm">
-            {leads.length} lead{leads.length !== 1 ? "s" : ""} no total
+            {leads.length} registro{leads.length !== 1 ? "s" : ""} — controle total de contatos
           </p>
         </div>
         <div className="flex gap-2">
@@ -127,11 +184,25 @@ export default function Leads() {
         </div>
       </div>
 
+      {/* Status Filter */}
+      <div className="flex gap-2">
+        {filterButtons.map((f) => (
+          <Button
+            key={f.value}
+            variant={statusFilter === f.value ? "default" : "outline"}
+            size="sm"
+            onClick={() => setStatusFilter(f.value)}
+          >
+            {f.label}
+          </Button>
+        ))}
+      </div>
+
       <DataTable
         data={leads}
         columns={columns}
         loading={loading}
-        searchPlaceholder="Buscar por nome ou WhatsApp..."
+        searchPlaceholder="Buscar por nome, email ou WhatsApp..."
         emptyMessage="Nenhum lead encontrado"
         emptyDescription="Os leads aparecerão aqui quando se cadastrarem."
       />
