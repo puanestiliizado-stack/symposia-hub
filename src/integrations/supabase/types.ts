@@ -68,7 +68,9 @@ export type Database = {
       leads: {
         Row: {
           created_at: string
+          email: string | null
           id: string
+          inscrito_id: string | null
           nome: string
           perfil: Database["public"]["Enums"]["perfil_type"]
           status: Database["public"]["Enums"]["lead_status"]
@@ -76,7 +78,9 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          email?: string | null
           id?: string
+          inscrito_id?: string | null
           nome: string
           perfil: Database["public"]["Enums"]["perfil_type"]
           status?: Database["public"]["Enums"]["lead_status"]
@@ -84,13 +88,23 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          email?: string | null
           id?: string
+          inscrito_id?: string | null
           nome?: string
           perfil?: Database["public"]["Enums"]["perfil_type"]
           status?: Database["public"]["Enums"]["lead_status"]
           whatsapp?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "leads_inscrito_id_fkey"
+            columns: ["inscrito_id"]
+            isOneToOne: false
+            referencedRelation: "inscritos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pagamentos: {
         Row: {

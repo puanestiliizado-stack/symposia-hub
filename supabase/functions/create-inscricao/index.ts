@@ -176,6 +176,21 @@ serve(async (req) => {
 
     console.log("Inscricao created successfully:", data.id);
 
+    // Also create a lead for follow-up (fire and forget)
+    try {
+      await supabase.from("leads").insert({
+        nome,
+        whatsapp,
+        perfil,
+        email,
+        inscrito_id: data.id,
+        status: "lead",
+      });
+      console.log("Lead created for inscrito:", data.id);
+    } catch (leadError) {
+      console.error("Failed to create lead:", leadError);
+    }
+
     // Send confirmation email (fire and forget)
     try {
       const emailPayload = {

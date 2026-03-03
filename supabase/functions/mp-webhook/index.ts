@@ -259,6 +259,19 @@ serve(async (req) => {
 
     console.log(`Inscrito ${inscritoId} updated to ${statusPagamento}`);
 
+    // Update linked lead status
+    if (statusPagamento === "aprovado") {
+      try {
+        await supabase
+          .from("leads")
+          .update({ status: "convertido" })
+          .eq("inscrito_id", inscritoId);
+        console.log("Lead marked as convertido for inscrito:", inscritoId);
+      } catch (leadErr) {
+        console.error("Failed to update lead status:", leadErr);
+      }
+    }
+
     // Send payment approved email
     if (statusPagamento === "aprovado") {
       try {
