@@ -44,7 +44,6 @@ export function InscricaoModal({
   lotInfo,
 }: InscricaoModalProps) {
   const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [hasCarteirinha, setHasCarteirinha] = useState(false);
   const [carteirinhaName, setCarteirinhaName] = useState<string | null>(null);
   const carteirinhaFileRef = useRef<File | null>(null);
@@ -60,9 +59,23 @@ export function InscricaoModal({
   const { toast } = useToast();
   const navigate = useNavigate();
 
+  // Reset form when modal opens
   useEffect(() => {
-    setFormData((prev) => ({ ...prev, tipo_ingresso: preSelectedTicket }));
-  }, [preSelectedTicket]);
+    if (open) {
+      setFormData({
+        nome: "",
+        email: "",
+        whatsapp: "",
+        cpf: "",
+        nome_cracha: "",
+        perfil: "",
+        tipo_ingresso: preSelectedTicket as string,
+      });
+      setHasCarteirinha(false);
+      setCarteirinhaName(null);
+      carteirinhaFileRef.current = null;
+    }
+  }, [open, preSelectedTicket]);
 
   const currentPrice =
     formData.tipo_ingresso === "vip"
@@ -164,7 +177,8 @@ export function InscricaoModal({
       if (data?.access_token) {
         navigate(`/checkout/${data.access_token}`);
       }
-    } catch {
+    } catch (error) {
+      console.error("Inscription error:", error);
       toast({ title: "Erro", description: "Não foi possível completar sua inscrição. Tente novamente.", variant: "destructive" });
     } finally {
       setLoading(false);
@@ -303,7 +317,8 @@ export function InscricaoModal({
                 onValueChange={(value) => {
                   setFormData({ ...formData, tipo_ingresso: value });
                   if (value !== "estudante") {
-                    carteirinhaFileRef.current = null; setHasCarteirinha(false);
+                    carteirinhaFileRef.current = null;
+                    setHasCarteirinha(false);
                     setCarteirinhaName(null);
                   }
                 }}
@@ -340,24 +355,17 @@ export function InscricaoModal({
                 </div>
               ) : (
                 <label className="flex flex-col items-center justify-center p-5 border-2 border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 hover:bg-accent/30 transition-all">
-                  {uploading ? (
-                    <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-                  ) : (
-                    <>
-                      <Upload className="w-5 h-5 text-muted-foreground mb-1.5" />
-                      <span className="text-xs text-muted-foreground text-center leading-relaxed">
-                        Carteirinha ou declaração escolar
-                        <br />
-                        <span className="text-[10px]">(JPG, PNG, PDF — máx. 5MB)</span>
-                      </span>
-                    </>
-                  )}
+                  <Upload className="w-5 h-5 text-muted-foreground mb-1.5" />
+                  <span className="text-xs text-muted-foreground text-center leading-relaxed">
+                    Carteirinha ou declaração escolar
+                    <br />
+                    <span className="text-[10px]">(JPG, PNG, PDF — máx. 5MB)</span>
+                  </span>
                   <input
                     type="file"
                     accept="image/*,.pdf"
                     className="hidden"
                     onChange={handleCarteirinhaUpload}
-                    disabled={uploading}
                   />
                 </label>
               )}
