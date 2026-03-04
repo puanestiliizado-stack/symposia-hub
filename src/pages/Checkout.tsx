@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { supabase } from "@/integrations/supabase/client";
 import { TICKET_TYPES, EVENT_DATA } from "@/lib/constants";
 import { Loader2, ArrowLeft } from "lucide-react";
 import { useLotInfo } from "@/hooks/useLotInfo";
@@ -19,31 +18,37 @@ export default function Checkout() {
     const fetchInscrito = async () => {
       if (!accessToken) return;
       
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-inscrito`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "x-access-token": accessToken,
-          },
+      try {
+        const response = await fetch(
+          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-inscrito`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+              "x-access-token": accessToken,
+            },
+          }
+        );
+        
+        if (!response.ok) {
+          navigate("/");
+          return;
         }
-      );
-      
-      if (!response.ok) {
+        
+        const inscritoData = await response.json();
+        
+        if (inscritoData?.error) {
+          navigate("/");
+          return;
+        }
+        
+        setInscrito(inscritoData);
+      } catch (error) {
+        console.error("Error fetching inscrito:", error);
         navigate("/");
-        return;
+      } finally {
+        setLoading(false);
       }
-      
-      const inscritoData = await response.json();
-      
-      if (inscritoData?.error) {
-        navigate("/");
-        return;
-      }
-      
-      setInscrito(inscritoData);
-      setLoading(false);
     };
     
     fetchInscrito();
