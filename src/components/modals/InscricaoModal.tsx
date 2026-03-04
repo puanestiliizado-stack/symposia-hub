@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Dialog,
@@ -45,8 +45,9 @@ export function InscricaoModal({
 }: InscricaoModalProps) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [carteirinhaUrl, setCarteirinhaUrl] = useState<string | null>(null);
+  const [hasCarteirinha, setHasCarteirinha] = useState(false);
   const [carteirinhaName, setCarteirinhaName] = useState<string | null>(null);
+  const carteirinhaFileRef = useRef<File | null>(null);
   const [formData, setFormData] = useState({
     nome: "",
     email: "",
@@ -70,7 +71,7 @@ export function InscricaoModal({
 
   const isEstudante = formData.tipo_ingresso === "estudante";
 
-  const handleCarteirinhaUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCarteirinhaUpload = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -79,30 +80,19 @@ export function InscricaoModal({
 
     if (file.size > MAX_SIZE) {
       toast({ title: "Arquivo muito grande", description: "O tamanho máximo é 5MB.", variant: "destructive" });
+      e.target.value = "";
       return;
     }
 
     if (!ALLOWED_TYPES.includes(file.type)) {
       toast({ title: "Formato inválido", description: "Envie uma imagem JPG, PNG, WebP ou PDF.", variant: "destructive" });
+      e.target.value = "";
       return;
     }
 
-    setUploading(true);
-    try {
-      const reader = new FileReader();
-      const base64 = await new Promise<string>((resolve, reject) => {
-        reader.onload = () => resolve((reader.result as string).split(",")[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
-      setCarteirinhaUrl(JSON.stringify({ base64, contentType: file.type, fileName: file.name }));
-      setCarteirinhaName(file.name);
-    } catch {
-      toast({ title: "Erro no upload", description: "Não foi possível processar a carteirinha.", variant: "destructive" });
-    } finally {
-      setUploading(false);
-    }
+    carteirinhaFileRef.current = file;
+    setCarteirinhaName(file.name);
+    setHasCarteirinha(true);
   }, [toast]);
 
   const formatWhatsApp = (value: string) => {
@@ -128,7 +118,7 @@ export function InscricaoModal({
       return;
     }
 
-    if (isEstudante && !carteirinhaUrl) {
+    if (isEstudante && !hasCarteirinha) {
       toast({ title: "Comprovante obrigatório", description: "Envie a carteirinha de estudante ou declaração escolar.", variant: "destructive" });
       return;
     }
@@ -137,12 +127,15 @@ export function InscricaoModal({
 
     try {
       let carteirinhaData = null;
-      if (carteirinhaUrl) {
-        try {
-          carteirinhaData = JSON.parse(carteirinhaUrl);
-        } catch {
-          carteirinhaData = null;
-        }
+      if (hasCarteirinha && carteirinhaFileRef.current) {
+        const file = carteirinhaFileRef.current;
+        const base64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve((reader.result as string).split(",")[1]);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+        carteirinhaData = { base64, contentType: file.type, fileName: file.name };
       }
 
       const { data, error } = await supabase.functions.invoke("create-inscricao", {
@@ -310,7 +303,7 @@ export function InscricaoModal({
                 onValueChange={(value) => {
                   setFormData({ ...formData, tipo_ingresso: value });
                   if (value !== "estudante") {
-                    setCarteirinhaUrl(null);
+                    carteirinhaFileRef.current = null; setHasCarteirinha(false);
                     setCarteirinhaName(null);
                   }
                 }}
@@ -333,13 +326,13 @@ export function InscricaoModal({
               <Label className="text-sm font-medium">
                 Comprovante de estudante <span className="text-destructive">*</span>
               </Label>
-              {carteirinhaUrl ? (
+              {hasCarteirinha ? (
                 <div className="flex items-center gap-2 p-3 bg-accent/50 rounded-lg text-sm border border-border">
                   <Upload className="w-4 h-4 text-primary flex-shrink-0" />
                   <span className="truncate flex-1 text-foreground">{carteirinhaName}</span>
                   <button
                     type="button"
-                    onClick={() => { setCarteirinhaUrl(null); setCarteirinhaName(null); }}
+                    onClick={() => { carteirinhaFileRef.current = null; setHasCarteirinha(false); setCarteirinhaName(null); }}
                     className="text-muted-foreground hover:text-foreground transition-colors"
                   >
                     <X className="w-4 h-4" />
@@ -398,7 +391,7 @@ export function InscricaoModal({
             type="submit"
             size="lg"
             className="w-full text-base font-semibold h-12"
-            disabled={loading || (isEstudante && !carteirinhaUrl)}
+            disabled={loading || (isEstudante && !hasCarteirinha)}
           >
             {loading ? (
               <>
