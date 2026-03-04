@@ -8,6 +8,7 @@ import { StatsCard } from "@/components/admin/StatsCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Users, UserPlus, Ticket, DollarSign, CalendarPlus, TrendingUp } from "lucide-react";
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 
 function DashboardContent() {
   const { stats, loading } = useAdminStats();
@@ -56,6 +57,75 @@ function DashboardContent() {
           loading={loading}
         />
       </div>
+
+      {/* Daily Evolution Chart */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Evolução Diária (últimos 30 dias)</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="h-64 bg-muted animate-pulse rounded" />
+          ) : (
+            <ResponsiveContainer width="100%" height={300}>
+              <AreaChart data={stats.dailyEvolution}>
+                <defs>
+                  <linearGradient id="colorInscritos" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="colorLeads" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(142 76% 36%)" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="hsl(142 76% 36%)" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                <XAxis
+                  dataKey="date"
+                  tickFormatter={(v) => {
+                    const d = new Date(v + "T12:00:00");
+                    return `${d.getDate()}/${d.getMonth() + 1}`;
+                  }}
+                  className="text-xs"
+                  tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                />
+                <YAxis allowDecimals={false} tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }} />
+                <Tooltip
+                  labelFormatter={(v) => {
+                    const d = new Date(v + "T12:00:00");
+                    return d.toLocaleDateString("pt-BR");
+                  }}
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--card))",
+                    border: "1px solid hsl(var(--border))",
+                    borderRadius: "8px",
+                    color: "hsl(var(--foreground))",
+                  }}
+                />
+                <Legend />
+                <Area
+                  type="monotone"
+                  dataKey="inscritos"
+                  name="Inscritos"
+                  stroke="hsl(var(--primary))"
+                  fillOpacity={1}
+                  fill="url(#colorInscritos)"
+                  strokeWidth={2}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="leads"
+                  name="Leads"
+                  stroke="hsl(142 76% 36%)"
+                  fillOpacity={1}
+                  fill="url(#colorLeads)"
+                  strokeWidth={2}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Quick Actions */}
       <div className="grid md:grid-cols-2 gap-6">
