@@ -1,10 +1,65 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const MP_TIMEOUT_MS = 20000;
+const MP_MAX_RETRIES = 3;
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-access-token",
 };
+
+async function createMercadoPagoPreference(preference: unknown, mpAccessToken: string) {
+  let lastError: Error | null = null;
+
+  for (let attempt = 1; attempt <= MP_MAX_RETRIES; attempt++) {
+    try {
+      const mpResponse = await fetch("https://api.mercadopago.com/checkout/preferences", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${mpAccessToken}`,
+        },
+        body: JSON.stringify(preference),
+        signal: AbortSignal.timeout(MP_TIMEOUT_MS),
+      });
+
+      const contentType = mpResponse.headers.get("content-type") || "";
+      const mpData = contentType.includes("application/json")
+        ? await mpResponse.json()
+        : { raw: await mpResponse.text() };
+
+      if (mpResponse.status >= 400 && mpResponse.status < 500) {
+        const message = (mpData as any)?.message || "Erro de validação no pagamento.";
+        throw new Error(`MP_CLIENT_ERROR_${mpResponse.status}:${message}`);
+      }
+
+      if (!mpResponse.ok) {
+        throw new Error(`MP_SERVER_ERROR_${mpResponse.status}`);
+      }
+
+      if (!(mpData as any)?.id || !(mpData as any)?.init_point) {
+        throw new Error("MP_INVALID_RESPONSE");
+      }
+
+      return mpData;
+    } catch (error) {
+      const err = error instanceof Error ? error : new Error(String(error));
+      lastError = err;
+
+      const nonRetryable = err.message.startsWith("MP_CLIENT_ERROR_") || err.message === "MP_INVALID_RESPONSE";
+      if (nonRetryable || attempt === MP_MAX_RETRIES) {
+        break;
+      }
+
+      await sleep(1000 * 2 ** (attempt - 1));
+    }
+  }
+
+  throw lastError ?? new Error("MP_UNKNOWN_ERROR");
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -88,21 +143,23 @@ serve(async (req) => {
       statement_descriptor: "SIMPOSIO TEA TDAH",
     };
 
-    const mpResponse = await fetch("https://api.mercadopago.com/checkout/preferences", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${mpAccessToken}`,
-      },
-      body: JSON.stringify(preference),
-    });
+    let mpData: any;
 
-    const mpData = await mpResponse.json();
+    try {
+      mpData = await createMercadoPagoPreference(preference, mpAccessToken);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error("Mercado Pago create preference error:", message);
 
-    if (!mpResponse.ok) {
-      console.error("Mercado Pago error:", JSON.stringify(mpData));
-      return new Response(JSON.stringify({ error: "Erro ao criar pagamento no Mercado Pago." }), {
-        status: 500,
+      const isClientError = message.startsWith("MP_CLIENT_ERROR_");
+      const status = isClientError ? 400 : 502;
+
+      return new Response(JSON.stringify({
+        error: isClientError
+          ? "Não foi possível iniciar o pagamento. Verifique os dados e tente novamente."
+          : "O provedor de pagamento está instável no momento. Tente novamente em alguns instantes."
+      }), {
+        status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
