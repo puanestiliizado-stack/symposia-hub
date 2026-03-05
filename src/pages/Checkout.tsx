@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TICKET_TYPES, EVENT_DATA } from "@/lib/constants";
 import { Loader2, ArrowLeft } from "lucide-react";
 import { useLotInfo } from "@/hooks/useLotInfo";
+import { toast } from "sonner";
 
 export default function Checkout() {
   const { inscritoId: accessToken } = useParams();
@@ -57,6 +58,9 @@ export default function Checkout() {
   const handleProcessPayment = async () => {
     if (!inscrito || !accessToken) return;
     setProcessing(true);
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
     
     try {
       const response = await fetch(
@@ -71,19 +75,31 @@ export default function Checkout() {
             success_url: `${window.location.origin}/pagamento/aprovado`,
             failure_url: `${window.location.origin}/pagamento/recusado`,
           }),
+          signal: controller.signal,
         }
       );
 
-      const data = await response.json();
+      const contentType = response.headers.get("content-type") || "";
+      const data = contentType.includes("application/json")
+        ? await response.json()
+        : { error: await response.text() };
 
       if (response.ok && data.checkout_url) {
         window.location.href = data.checkout_url;
-      } else {
-        throw new Error(data.error || "Erro ao criar pagamento");
+        return;
       }
+
+      throw new Error(data.error || "Erro ao criar pagamento");
     } catch (error) {
+      const message = error instanceof Error && error.name === "AbortError"
+        ? "O pagamento demorou para responder. Tente novamente em instantes."
+        : "Não foi possível iniciar o pagamento. Verifique os dados do cartão e tente novamente.";
+
       console.error("Payment processing error:", error);
+      toast.error(message);
       setProcessing(false);
+    } finally {
+      clearTimeout(timeoutId);
     }
   };
 
