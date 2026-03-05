@@ -123,6 +123,8 @@ export function InscricaoModal({
     return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
   };
 
+  const FUNCTION_TIMEOUT_MS = 25000;
+
   const fileToBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -139,8 +141,40 @@ export function InscricaoModal({
     });
   };
 
+  const invokeCreateInscricao = async (payload: Record<string, unknown>) => {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), FUNCTION_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-inscricao`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+
+      const contentType = response.headers.get("content-type") || "";
+      const responseData = contentType.includes("application/json")
+        ? await response.json()
+        : { error: await response.text() };
+
+      if (!response.ok) {
+        throw new Error(responseData?.error || "Não foi possível processar sua inscrição.");
+      }
+
+      return responseData;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
 
     if (!formData.nome || !formData.email || !formData.whatsapp || !formData.cpf || !formData.perfil) {
       toast({ title: "Campos obrigatórios", description: "Preencha todos os campos obrigatórios.", variant: "destructive" });
@@ -165,20 +199,16 @@ export function InscricaoModal({
         carteirinhaData = { base64, contentType: file.type, fileName: file.name };
       }
 
-      const { data, error } = await supabase.functions.invoke("create-inscricao", {
-        body: {
-          nome: formData.nome,
-          email: formData.email,
-          whatsapp: formData.whatsapp,
-          cpf: formData.cpf,
-          nome_cracha: formData.nome_cracha || formData.nome.split(" ")[0],
-          perfil: formData.perfil,
-          tipo_ingresso: formData.tipo_ingresso,
-          carteirinha: carteirinhaData,
-        },
+      const data = await invokeCreateInscricao({
+        nome: formData.nome,
+        email: formData.email,
+        whatsapp: formData.whatsapp,
+        cpf: formData.cpf,
+        nome_cracha: formData.nome_cracha || formData.nome.split(" ")[0],
+        perfil: formData.perfil,
+        tipo_ingresso: formData.tipo_ingresso,
+        carteirinha: carteirinhaData,
       });
-
-      if (error) throw error;
 
       if (data?.error) {
         toast({ title: "Erro", description: data.error, variant: "destructive" });
@@ -192,8 +222,14 @@ export function InscricaoModal({
         navigate(`/checkout/${data.access_token}`);
       }
     } catch (error) {
+      const message = error instanceof Error && error.name === "AbortError"
+        ? "A inscrição demorou para responder. Tente novamente em instantes."
+        : error instanceof Error && error.message
+          ? error.message
+          : "Não foi possível completar sua inscrição. Tente novamente.";
+
       console.error("Inscription error:", error);
-      toast({ title: "Erro", description: "Não foi possível completar sua inscrição. Tente novamente.", variant: "destructive" });
+      toast({ title: "Erro", description: message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
