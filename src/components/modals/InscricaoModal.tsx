@@ -123,6 +123,22 @@ export function InscricaoModal({
     return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6, 9)}-${digits.slice(9)}`;
   };
 
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result as string | null;
+        if (!result || !result.includes(",")) {
+          reject(new Error("Falha ao processar arquivo"));
+          return;
+        }
+        resolve(result.split(",")[1]);
+      };
+      reader.onerror = () => reject(new Error("Erro na leitura do arquivo"));
+      reader.readAsDataURL(file);
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -138,16 +154,14 @@ export function InscricaoModal({
 
     setLoading(true);
 
+    // Garante o repaint do botão/loading antes de processar arquivo maior no mobile
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
     try {
       let carteirinhaData = null;
       if (hasCarteirinha && carteirinhaFileRef.current) {
         const file = carteirinhaFileRef.current;
-        const base64 = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve((reader.result as string).split(",")[1]);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
+        const base64 = await fileToBase64(file);
         carteirinhaData = { base64, contentType: file.type, fileName: file.name };
       }
 
