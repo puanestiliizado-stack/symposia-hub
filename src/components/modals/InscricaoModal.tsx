@@ -363,7 +363,7 @@ export function InscricaoModal({
                   </span>
                   <input
                     type="file"
-                    accept="image/*,.pdf"
+                    accept=".jpg,.jpeg,.png,.webp,.pdf"
                     className="hidden"
                     onChange={handleCarteirinhaUpload}
                   />
