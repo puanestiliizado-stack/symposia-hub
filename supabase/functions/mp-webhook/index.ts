@@ -176,7 +176,11 @@ serve(async (req) => {
     }
 
     const payment = await mpResponse.json();
-    console.log("Payment verified from MP API - id:", payment.id, "status:", payment.status, "external_ref:", payment.external_reference);
+    const statusDetail = payment.status_detail || null;
+    const motivoRecusa = statusDetail
+      ? `${payment.status}|${statusDetail}|${payment.payment_type_id || "unknown"}`
+      : null;
+    console.log("Payment verified from MP API - id:", payment.id, "status:", payment.status, "status_detail:", statusDetail, "external_ref:", payment.external_reference);
 
     if (!payment.external_reference) {
       console.error("No external_reference in payment");
@@ -251,6 +255,8 @@ serve(async (req) => {
         metodo,
         status: statusPagamento,
         referencia_externa: String(paymentId),
+        status_detail: statusDetail,
+        motivo_recusa: motivoRecusa,
       }, { onConflict: "referencia_externa" });
 
     if (pagamentoError) {

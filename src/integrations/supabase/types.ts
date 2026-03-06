@@ -112,8 +112,10 @@ export type Database = {
           id: string
           inscrito_id: string
           metodo: Database["public"]["Enums"]["payment_method"]
+          motivo_recusa: string | null
           referencia_externa: string | null
           status: Database["public"]["Enums"]["payment_status"]
+          status_detail: string | null
           valor: number
         }
         Insert: {
@@ -121,8 +123,10 @@ export type Database = {
           id?: string
           inscrito_id: string
           metodo: Database["public"]["Enums"]["payment_method"]
+          motivo_recusa?: string | null
           referencia_externa?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
+          status_detail?: string | null
           valor: number
         }
         Update: {
@@ -130,8 +134,10 @@ export type Database = {
           id?: string
           inscrito_id?: string
           metodo?: Database["public"]["Enums"]["payment_method"]
+          motivo_recusa?: string | null
           referencia_externa?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
+          status_detail?: string | null
           valor?: number
         }
         Relationships: [
