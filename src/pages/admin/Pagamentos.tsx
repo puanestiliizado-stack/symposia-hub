@@ -11,6 +11,8 @@ interface Pagamento {
   valor: number;
   metodo: string;
   status: string;
+  status_detail: string | null;
+  motivo_recusa: string | null;
   referencia_externa: string | null;
   created_at: string;
   inscritos: {
@@ -103,6 +105,23 @@ export default function Pagamentos() {
       key: "status",
       header: "Status",
       render: (item: Pagamento) => getStatusBadge(item.status),
+    },
+    {
+      key: "motivo_recusa",
+      header: "Motivo Recusa",
+      render: (item: Pagamento) => {
+        if (!item.motivo_recusa && !item.status_detail) return <span className="text-muted-foreground">—</span>;
+        return (
+          <div className="max-w-[200px]">
+            {item.status_detail && (
+              <p className="text-xs font-medium text-destructive">{item.status_detail}</p>
+            )}
+            {item.motivo_recusa && (
+              <p className="text-xs text-muted-foreground font-mono break-all">{item.motivo_recusa}</p>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "referencia_externa",
