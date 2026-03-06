@@ -73,7 +73,7 @@ export default function Checkout() {
           },
           body: JSON.stringify({
             success_url: `${window.location.origin}/pagamento/aprovado`,
-            failure_url: `${window.location.origin}/pagamento/recusado`,
+            failure_url: `${window.location.origin}/pagamento/recusado?token=${accessToken}`,
           }),
           signal: controller.signal,
         }
