@@ -49,7 +49,7 @@ export default function Inscritos() {
   const [approvingId, setApprovingId] = useState<string | null>(null);
 
   // Filters
-  const [statusFilter, setStatusFilter] = useState("aprovado");
+  const [statusFilter, setStatusFilter] = useState("todos");
   const [perfilFilter, setPerfilFilter] = useState("todos");
   const [ingressoFilter, setIngressoFilter] = useState("todos");
   const [periodFilter, setPeriodFilter] = useState("todos");
