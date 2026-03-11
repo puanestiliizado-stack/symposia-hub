@@ -139,6 +139,12 @@ export default function Checkout() {
         ? await response.json()
         : { error: await response.text() };
 
+      if (response.ok && data.free && data.redirect_url) {
+        toast.success("Ingresso gratuito confirmado! Redirecionando...");
+        window.location.href = data.redirect_url;
+        return;
+      }
+
       if (response.ok && data.checkout_url) {
         window.location.href = data.checkout_url;
         return;
