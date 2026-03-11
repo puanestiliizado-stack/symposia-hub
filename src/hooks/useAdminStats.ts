@@ -104,6 +104,7 @@ export function useAdminStats(): UseAdminStatsReturn {
       setStats({
         totalInscritos,
         totalLeads: leadsRes.count || 0,
+        pendentes: pendentesRes.count || 0,
         vagasRestantes: TOTAL_VAGAS - totalInscritos,
         valorArrecadado: valorTotal,
         inscricoesHoje: inscritosHojeRes.count || 0,
