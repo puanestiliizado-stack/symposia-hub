@@ -7,7 +7,7 @@ import { AdminHeader } from "@/components/admin/AdminHeader";
 import { StatsCard } from "@/components/admin/StatsCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Users, UserPlus, Ticket, DollarSign, CalendarPlus, TrendingUp, Tag } from "lucide-react";
+import { Users, UserPlus, Ticket, DollarSign, CalendarPlus, TrendingUp, Tag, Clock } from "lucide-react";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 
 function DashboardContent() {
