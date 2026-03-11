@@ -49,7 +49,7 @@ export function useAdminStats(): UseAdminStatsReturn {
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
       const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split("T")[0];
 
-      const [inscritosRes, leadsRes, pagamentosRes, inscritosHojeRes, leadsHojeRes, inscritosDailyRes, leadsDailyRes] =
+      const [inscritosRes, leadsRes, pagamentosRes, inscritosHojeRes, leadsHojeRes, inscritosDailyRes, leadsDailyRes, pendentesRes] =
         await Promise.all([
           supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("status_pagamento", "aprovado"),
           supabase.from("leads").select("*", { count: "exact", head: true }),
@@ -72,6 +72,7 @@ export function useAdminStats(): UseAdminStatsReturn {
             .from("leads")
             .select("created_at")
             .gte("created_at", thirtyDaysAgoStr),
+          supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("status_pagamento", "pendente"),
         ]);
 
       // Build daily evolution map
