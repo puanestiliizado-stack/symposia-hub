@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const MP_TIMEOUT_MS = 20000;
 const MP_MAX_RETRIES = 3;
+const PIX_DISCOUNT_PERCENT = 15;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -75,7 +76,8 @@ serve(async (req) => {
       });
     }
 
-    const { success_url, failure_url, cupom_codigo } = await req.json();
+    const { success_url, failure_url, cupom_codigo, payment_method } = await req.json();
+    const isPix = payment_method === "pix";
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -103,8 +105,15 @@ serve(async (req) => {
       });
     }
 
-    // === COUPON VALIDATION ===
+    // === PIX DISCOUNT ===
     let finalPrice = Number(inscrito.valor);
+    if (isPix) {
+      const pixDiscount = finalPrice * (PIX_DISCOUNT_PERCENT / 100);
+      finalPrice = Math.round((finalPrice - pixDiscount) * 100) / 100;
+      console.log(`PIX discount applied: ${PIX_DISCOUNT_PERCENT}%. Original: ${inscrito.valor}, After PIX: ${finalPrice}`);
+    }
+
+    // === COUPON VALIDATION ===
     let appliedCupom: string | null = null;
 
     if (cupom_codigo && typeof cupom_codigo === "string") {
@@ -138,7 +147,7 @@ serve(async (req) => {
         });
       }
 
-      // Apply discount
+      // Apply coupon discount on top of PIX discount
       const discount = finalPrice * (Number(cupom.desconto_percentual) / 100);
       finalPrice = Math.round((finalPrice - discount) * 100) / 100;
       appliedCupom = cupom.codigo;
@@ -152,26 +161,23 @@ serve(async (req) => {
         .update({ cupom_codigo: appliedCupom } as any)
         .eq("id", inscrito.id);
 
-      console.log(`Coupon ${appliedCupom} applied. Original: ${inscrito.valor}, Final: ${finalPrice}`);
+      console.log(`Coupon ${appliedCupom} applied. After coupon: ${finalPrice}`);
     }
 
     // === 100% DISCOUNT — auto-approve without payment ===
     if (finalPrice <= 0) {
       console.log(`Free ticket via coupon ${appliedCupom} for inscrito ${inscrito.id}`);
 
-      // Update inscrito status to approved
       await supabase
         .from("inscritos")
         .update({ status_pagamento: "aprovado", valor: 0 } as any)
         .eq("id", inscrito.id);
 
-      // Update lead status to converted
       await supabase
         .from("leads")
         .update({ status: "convertido" } as any)
         .eq("inscrito_id", inscrito.id);
 
-      // Insert payment record
       await supabase.from("pagamentos").insert({
         inscrito_id: inscrito.id,
         valor: 0,
@@ -181,7 +187,6 @@ serve(async (req) => {
         status_detail: "free_coupon",
       } as any);
 
-      // Send confirmation email
       try {
         await fetch(`${supabaseUrl}/functions/v1/send-confirmation-email`, {
           method: "POST",
@@ -214,12 +219,32 @@ serve(async (req) => {
       });
     }
 
-    // Create Mercado Pago preference
-    const titleSuffix = appliedCupom ? ` (Cupom: ${appliedCupom})` : "";
+    // Build payment method restrictions based on selection
+    const paymentMethods = isPix
+      ? {
+          excluded_payment_types: [
+            { id: "credit_card" },
+            { id: "debit_card" },
+            { id: "ticket" },
+          ],
+        }
+      : {
+          excluded_payment_types: [
+            { id: "ticket" },
+            { id: "bank_transfer" },
+          ],
+          installments: 6,
+        };
+
+    const titleSuffix = [
+      isPix ? "(PIX -15%)" : "",
+      appliedCupom ? `(Cupom: ${appliedCupom})` : "",
+    ].filter(Boolean).join(" ");
+
     const preference = {
       items: [
         {
-          title: `Ingresso ${inscrito.tipo_ingresso === "vip" ? "Geral" : "Estudante"} - II Simpósio TEA & TDAH${titleSuffix}`,
+          title: `Ingresso ${inscrito.tipo_ingresso === "vip" ? "Geral" : "Estudante"} - II Simpósio TEA & TDAH ${titleSuffix}`.trim(),
           quantity: 1,
           unit_price: finalPrice,
           currency_id: "BRL",
@@ -229,12 +254,7 @@ serve(async (req) => {
         name: inscrito.nome,
         email: inscrito.email,
       },
-      payment_methods: {
-        excluded_payment_types: [
-          { id: "ticket" },
-        ],
-        installments: 6,
-      },
+      payment_methods: paymentMethods,
       back_urls: {
         success: success_url,
         failure: failure_url,
@@ -267,7 +287,7 @@ serve(async (req) => {
       });
     }
 
-    console.log("Preference created:", mpData.id, "for inscrito:", inscrito.id, "price:", finalPrice);
+    console.log("Preference created:", mpData.id, "for inscrito:", inscrito.id, "method:", payment_method, "price:", finalPrice);
 
     return new Response(JSON.stringify({
       checkout_url: mpData.init_point,

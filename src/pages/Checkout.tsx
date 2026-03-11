@@ -3,8 +3,10 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import { TICKET_TYPES, EVENT_DATA } from "@/lib/constants";
-import { Loader2, ArrowLeft, Tag, Check, X } from "lucide-react";
+import { Loader2, ArrowLeft, Tag, Check, X, QrCode, CreditCard, Percent } from "lucide-react";
 import { useLotInfo } from "@/hooks/useLotInfo";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,6 +18,7 @@ export default function Checkout() {
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const { lotInfo } = useLotInfo();
+  const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao">("pix");
 
   const [cupomCode, setCupomCode] = useState("");
   const [cupomApplied, setCupomApplied] = useState<{ codigo: string; desconto_percentual: number } | null>(null);
@@ -129,6 +132,7 @@ export default function Checkout() {
             success_url: `${window.location.origin}/pagamento/aprovado`,
             failure_url: `${window.location.origin}/pagamento/recusado?token=${accessToken}`,
             cupom_codigo: cupomApplied?.codigo || null,
+            payment_method: paymentMethod,
           }),
           signal: controller.signal,
         }
@@ -154,7 +158,7 @@ export default function Checkout() {
     } catch (error) {
       const message = error instanceof Error && error.name === "AbortError"
         ? "O pagamento demorou para responder. Tente novamente em instantes."
-        : "Não foi possível iniciar o pagamento. Verifique os dados do cartão e tente novamente.";
+        : "Não foi possível iniciar o pagamento. Verifique os dados e tente novamente.";
 
       console.error("Payment processing error:", error);
       toast.error(message);
@@ -174,8 +178,13 @@ export default function Checkout() {
 
   const ticket = TICKET_TYPES[inscrito.tipo_ingresso as keyof typeof TICKET_TYPES];
   const basePrice = inscrito.tipo_ingresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice;
-  const discount = cupomApplied ? basePrice * (cupomApplied.desconto_percentual / 100) : 0;
-  const finalPrice = basePrice - discount;
+  
+  const PIX_DISCOUNT_PERCENT = 15;
+  const pixDiscount = paymentMethod === "pix" ? basePrice * (PIX_DISCOUNT_PERCENT / 100) : 0;
+  const priceAfterPix = basePrice - pixDiscount;
+  
+  const cupomDiscount = cupomApplied ? priceAfterPix * (cupomApplied.desconto_percentual / 100) : 0;
+  const finalPrice = Math.round((priceAfterPix - cupomDiscount) * 100) / 100;
 
   return (
     <div className="min-h-screen bg-muted/30 py-12 px-4">
@@ -199,6 +208,72 @@ export default function Checkout() {
               <p className="text-sm text-muted-foreground">{EVENT_DATA.date}</p>
               <p className="text-sm text-muted-foreground">{EVENT_DATA.location}</p>
             </div>
+
+            {/* Payment method selection */}
+            <div className="border rounded-lg p-4 space-y-3">
+              <label className="text-sm font-semibold">Forma de pagamento</label>
+              <RadioGroup
+                value={paymentMethod}
+                onValueChange={(v) => setPaymentMethod(v as "pix" | "cartao")}
+                className="grid gap-3"
+              >
+                <Label
+                  htmlFor="pix"
+                  className={`flex items-center gap-3 border-2 rounded-lg p-4 cursor-pointer transition-all ${
+                    paymentMethod === "pix"
+                      ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                      : "border-muted hover:border-muted-foreground/30"
+                  }`}
+                >
+                  <RadioGroupItem value="pix" id="pix" />
+                  <QrCode className="w-6 h-6 text-primary shrink-0" />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold">PIX</span>
+                      <span className="inline-flex items-center gap-1 bg-green-100 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full">
+                        <Percent className="w-3 h-3" />
+                        {PIX_DISCOUNT_PERCENT}% OFF
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Pagamento instantâneo • Aprovação imediata
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="text-xs text-muted-foreground line-through">
+                      R$ {basePrice.toFixed(2).replace('.', ',')}
+                    </span>
+                    <br />
+                    <span className="font-bold text-primary">
+                      R$ {(basePrice * (1 - PIX_DISCOUNT_PERCENT / 100)).toFixed(2).replace('.', ',')}
+                    </span>
+                  </div>
+                </Label>
+
+                <Label
+                  htmlFor="cartao"
+                  className={`flex items-center gap-3 border-2 rounded-lg p-4 cursor-pointer transition-all ${
+                    paymentMethod === "cartao"
+                      ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                      : "border-muted hover:border-muted-foreground/30"
+                  }`}
+                >
+                  <RadioGroupItem value="cartao" id="cartao" />
+                  <CreditCard className="w-6 h-6 text-muted-foreground shrink-0" />
+                  <div className="flex-1">
+                    <span className="font-semibold">Cartão de Crédito</span>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Em até 6x • Crédito ou débito
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="font-bold">
+                      R$ {basePrice.toFixed(2).replace('.', ',')}
+                    </span>
+                  </div>
+                </Label>
+              </RadioGroup>
+            </div>
             
             <div className="border-t pt-4">
               <div className="flex justify-between mb-1">
@@ -210,13 +285,23 @@ export default function Checkout() {
                 <span>R$ {basePrice.toFixed(2).replace('.', ',')}</span>
               </div>
 
+              {paymentMethod === "pix" && (
+                <div className="flex justify-between text-sm text-green-600 mt-1">
+                  <span className="flex items-center gap-1">
+                    <QrCode className="w-3 h-3" />
+                    Desconto PIX (-{PIX_DISCOUNT_PERCENT}%)
+                  </span>
+                  <span>- R$ {pixDiscount.toFixed(2).replace('.', ',')}</span>
+                </div>
+              )}
+
               {cupomApplied && (
                 <div className="flex justify-between text-sm text-green-600 mt-1">
                   <span className="flex items-center gap-1">
                     <Tag className="w-3 h-3" />
                     Cupom {cupomApplied.codigo} (-{cupomApplied.desconto_percentual}%)
                   </span>
-                  <span>- R$ {discount.toFixed(2).replace('.', ',')}</span>
+                  <span>- R$ {cupomDiscount.toFixed(2).replace('.', ',')}</span>
                 </div>
               )}
 
@@ -282,10 +367,17 @@ export default function Checkout() {
               {processing ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Redirecionando ao Mercado Pago...
+                  Redirecionando ao pagamento...
                 </>
               ) : (
-                `Pagar com Mercado Pago — R$ ${finalPrice.toFixed(2).replace('.', ',')}`
+                <>
+                  {paymentMethod === "pix" ? (
+                    <QrCode className="w-4 h-4 mr-2" />
+                  ) : (
+                    <CreditCard className="w-4 h-4 mr-2" />
+                  )}
+                  Pagar {paymentMethod === "pix" ? "com PIX" : "com Cartão"} — R$ {finalPrice.toFixed(2).replace('.', ',')}
+                </>
               )}
             </Button>
           </CardContent>
