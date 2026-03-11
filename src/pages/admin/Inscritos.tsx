@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, RefreshCw, ImageIcon, Mail, Users, DollarSign, Filter, CalendarDays, BarChart3 } from "lucide-react";
+import { Download, RefreshCw, ImageIcon, Mail, Users, DollarSign, Filter, CalendarDays, BarChart3, CheckCircle } from "lucide-react";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
@@ -46,6 +46,7 @@ export default function Inscritos() {
   const [loading, setLoading] = useState(true);
   const [carteirinhaModal, setCarteirinhaModal] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
 
   // Filters
   const [statusFilter, setStatusFilter] = useState("aprovado");
@@ -319,6 +320,57 @@ export default function Inscritos() {
       key: "created_at",
       header: "Data",
       render: (item: Inscrito) => new Date(item.created_at).toLocaleDateString("pt-BR"),
+    },
+    {
+      key: "acoes",
+      header: "Ações",
+      render: (item: Inscrito) => {
+        if (item.status_pagamento !== "pendente") return <span className="text-muted-foreground text-xs">—</span>;
+        return (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={approvingId === item.id}
+            onClick={async () => {
+              setApprovingId(item.id);
+              try {
+                const { error: insError } = await supabase
+                  .from("inscritos")
+                  .update({ status_pagamento: "aprovado" } as any)
+                  .eq("id", item.id);
+                if (insError) throw insError;
+
+                // Update lead to convertido
+                await supabase
+                  .from("leads")
+                  .update({ status: "convertido" } as any)
+                  .eq("inscrito_id", item.id);
+
+                // Trigger confirmation email
+                const { data: { session } } = await supabase.auth.getSession();
+                if (session) {
+                  await supabase.functions.invoke("send-confirmation-email", {
+                    headers: { Authorization: `Bearer ${session.access_token}` },
+                    body: { inscrito_id: item.id },
+                  });
+                }
+
+                toast.success(`Inscrição de ${item.nome} aprovada!`);
+                fetchInscritos();
+              } catch (err) {
+                console.error("Erro ao aprovar:", err);
+                toast.error("Erro ao aprovar inscrição");
+              } finally {
+                setApprovingId(null);
+              }
+            }}
+            className="text-green-600 border-green-500/30 hover:bg-green-500/10"
+          >
+            <CheckCircle className="w-4 h-4 mr-1" />
+            {approvingId === item.id ? "Aprovando..." : "Aprovar"}
+          </Button>
+        );
+      },
     },
   ];
 
