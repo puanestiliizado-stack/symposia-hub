@@ -180,7 +180,8 @@ export default function Checkout() {
   const basePrice = inscrito.tipo_ingresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice;
   
   const PIX_DISCOUNT_PERCENT = 15;
-  const pixDiscount = paymentMethod === "pix" ? basePrice * (PIX_DISCOUNT_PERCENT / 100) : 0;
+  const isVip = inscrito.tipo_ingresso === "vip";
+  const pixDiscount = (paymentMethod === "pix" && isVip) ? basePrice * (PIX_DISCOUNT_PERCENT / 100) : 0;
   const priceAfterPix = basePrice - pixDiscount;
   
   const cupomDiscount = cupomApplied ? priceAfterPix * (cupomApplied.desconto_percentual / 100) : 0;
