@@ -152,6 +152,12 @@ function DashboardContent() {
                 Ver Pagamentos
               </Link>
             </Button>
+            <Button variant="outline" className="w-full justify-start" asChild>
+              <Link to="/admin/cupons">
+                <Tag className="w-4 h-4 mr-2" />
+                Ver Cupons
+              </Link>
+            </Button>
           </CardContent>
         </Card>
 
