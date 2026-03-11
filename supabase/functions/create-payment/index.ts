@@ -75,7 +75,7 @@ serve(async (req) => {
       });
     }
 
-    const { success_url, failure_url } = await req.json();
+    const { success_url, failure_url, cupom_codigo } = await req.json();
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -103,6 +103,58 @@ serve(async (req) => {
       });
     }
 
+    // === COUPON VALIDATION ===
+    let finalPrice = Number(inscrito.valor);
+    let appliedCupom: string | null = null;
+
+    if (cupom_codigo && typeof cupom_codigo === "string") {
+      const code = cupom_codigo.trim().toUpperCase();
+
+      const { data: cupom, error: cupomError } = await supabase
+        .from("cupons")
+        .select("id, codigo, desconto_percentual, tipo_ingresso, limite_usos, usos_atuais, ativo")
+        .eq("codigo", code)
+        .eq("ativo", true)
+        .single();
+
+      if (cupomError || !cupom) {
+        return new Response(JSON.stringify({ error: "Cupom inválido ou expirado." }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      if (cupom.tipo_ingresso !== inscrito.tipo_ingresso) {
+        return new Response(JSON.stringify({ error: "Cupom não válido para este tipo de ingresso." }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      if (cupom.usos_atuais >= cupom.limite_usos) {
+        return new Response(JSON.stringify({ error: "Cupom esgotado." }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Apply discount
+      const discount = finalPrice * (Number(cupom.desconto_percentual) / 100);
+      finalPrice = Math.round((finalPrice - discount) * 100) / 100;
+      appliedCupom = cupom.codigo;
+
+      // Increment usage atomically
+      await supabase.rpc("increment_cupom_uso" as any, { cupom_id: cupom.id });
+
+      // Save coupon on inscrito
+      await supabase
+        .from("inscritos")
+        .update({ cupom_codigo: appliedCupom } as any)
+        .eq("id", inscrito.id);
+
+      console.log(`Coupon ${appliedCupom} applied. Original: ${inscrito.valor}, Final: ${finalPrice}`);
+    }
+
     const mpAccessToken = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN");
     if (!mpAccessToken) {
       console.error("MERCADO_PAGO_ACCESS_TOKEN not configured");
@@ -113,12 +165,13 @@ serve(async (req) => {
     }
 
     // Create Mercado Pago preference
+    const titleSuffix = appliedCupom ? ` (Cupom: ${appliedCupom})` : "";
     const preference = {
       items: [
         {
-          title: `Ingresso ${inscrito.tipo_ingresso === "vip" ? "Geral" : "Estudante"} - II Simpósio TEA & TDAH`,
+          title: `Ingresso ${inscrito.tipo_ingresso === "vip" ? "Geral" : "Estudante"} - II Simpósio TEA & TDAH${titleSuffix}`,
           quantity: 1,
-          unit_price: Number(inscrito.valor),
+          unit_price: finalPrice,
           currency_id: "BRL",
         },
       ],
@@ -164,7 +217,7 @@ serve(async (req) => {
       });
     }
 
-    console.log("Preference created:", mpData.id, "for inscrito:", inscrito.id);
+    console.log("Preference created:", mpData.id, "for inscrito:", inscrito.id, "price:", finalPrice);
 
     return new Response(JSON.stringify({
       checkout_url: mpData.init_point,
