@@ -290,7 +290,7 @@ export default function Checkout() {
                 <span>R$ {basePrice.toFixed(2).replace('.', ',')}</span>
               </div>
 
-              {paymentMethod === "pix" && (
+              {paymentMethod === "pix" && isVip && (
                 <div className="flex justify-between text-sm text-green-600 mt-1">
                   <span className="flex items-center gap-1">
                     <QrCode className="w-3 h-3" />
