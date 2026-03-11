@@ -10,6 +10,7 @@ export interface DailyData {
 export interface AdminStats {
   totalInscritos: number;
   totalLeads: number;
+  pendentes: number;
   vagasRestantes: number;
   valorArrecadado: number;
   inscricoesHoje: number;
@@ -30,6 +31,7 @@ export function useAdminStats(): UseAdminStatsReturn {
   const [stats, setStats] = useState<AdminStats>({
     totalInscritos: 0,
     totalLeads: 0,
+    pendentes: 0,
     vagasRestantes: TOTAL_VAGAS,
     valorArrecadado: 0,
     inscricoesHoje: 0,
@@ -47,7 +49,7 @@ export function useAdminStats(): UseAdminStatsReturn {
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
       const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split("T")[0];
 
-      const [inscritosRes, leadsRes, pagamentosRes, inscritosHojeRes, leadsHojeRes, inscritosDailyRes, leadsDailyRes] =
+      const [inscritosRes, leadsRes, pagamentosRes, inscritosHojeRes, leadsHojeRes, inscritosDailyRes, leadsDailyRes, pendentesRes] =
         await Promise.all([
           supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("status_pagamento", "aprovado"),
           supabase.from("leads").select("*", { count: "exact", head: true }),
@@ -70,6 +72,7 @@ export function useAdminStats(): UseAdminStatsReturn {
             .from("leads")
             .select("created_at")
             .gte("created_at", thirtyDaysAgoStr),
+          supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("status_pagamento", "pendente"),
         ]);
 
       // Build daily evolution map
@@ -101,6 +104,7 @@ export function useAdminStats(): UseAdminStatsReturn {
       setStats({
         totalInscritos,
         totalLeads: leadsRes.count || 0,
+        pendentes: pendentesRes.count || 0,
         vagasRestantes: TOTAL_VAGAS - totalInscritos,
         valorArrecadado: valorTotal,
         inscricoesHoje: inscritosHojeRes.count || 0,
