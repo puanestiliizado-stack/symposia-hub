@@ -16,12 +16,19 @@ function DashboardContent() {
   return (
     <div className="space-y-6">
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-4">
         <StatsCard
           title="Total Inscritos"
           value={stats.totalInscritos}
           icon={Users}
           variant="primary"
+          loading={loading}
+        />
+        <StatsCard
+          title="Pendentes"
+          value={stats.pendentes}
+          icon={Clock}
+          variant={stats.pendentes > 0 ? "warning" : "default"}
           loading={loading}
         />
         <StatsCard
