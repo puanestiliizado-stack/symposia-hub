@@ -231,24 +231,28 @@ export default function Checkout() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold">PIX</span>
-                      <span className="inline-flex items-center gap-1 bg-green-100 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full">
-                        <Percent className="w-3 h-3" />
-                        {PIX_DISCOUNT_PERCENT}% OFF
-                      </span>
+                      {isVip && (
+                        <span className="inline-flex items-center gap-1 bg-green-100 text-green-700 text-xs font-bold px-2 py-0.5 rounded-full">
+                          <Percent className="w-3 h-3" />
+                          {PIX_DISCOUNT_PERCENT}% OFF
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       Pagamento instantâneo • Aprovação imediata
                     </p>
                   </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-xs text-muted-foreground line-through">
-                      R$ {basePrice.toFixed(2).replace('.', ',')}
-                    </span>
-                    <br />
-                    <span className="font-bold text-primary">
-                      R$ {(basePrice * (1 - PIX_DISCOUNT_PERCENT / 100)).toFixed(2).replace('.', ',')}
-                    </span>
-                  </div>
+                  {isVip && (
+                    <div className="text-right shrink-0">
+                      <span className="text-xs text-muted-foreground line-through">
+                        R$ {basePrice.toFixed(2).replace('.', ',')}
+                      </span>
+                      <br />
+                      <span className="font-bold text-primary">
+                        R$ {(basePrice * (1 - PIX_DISCOUNT_PERCENT / 100)).toFixed(2).replace('.', ',')}
+                      </span>
+                    </div>
+                  )}
                 </Label>
 
                 <Label

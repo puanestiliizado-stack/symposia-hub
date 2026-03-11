@@ -105,9 +105,10 @@ serve(async (req) => {
       });
     }
 
-    // === PIX DISCOUNT ===
+    // === PIX DISCOUNT (only for "vip" / Público Geral) ===
     let finalPrice = Number(inscrito.valor);
-    if (isPix) {
+    const isVip = inscrito.tipo_ingresso === "vip";
+    if (isPix && isVip) {
       const pixDiscount = finalPrice * (PIX_DISCOUNT_PERCENT / 100);
       finalPrice = Math.round((finalPrice - pixDiscount) * 100) / 100;
       console.log(`PIX discount applied: ${PIX_DISCOUNT_PERCENT}%. Original: ${inscrito.valor}, After PIX: ${finalPrice}`);
