@@ -212,6 +212,9 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
                       })()}
                     </span>
                   </div>
+                  <div className="mt-3 inline-flex items-center gap-1.5 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-3 py-1.5 rounded-full text-xs font-bold animate-pulse">
+                    <span>💰</span> 15% OFF no PIX
+                  </div>
                   <p className="text-muted-foreground/60 text-xs sm:text-sm mt-2 pb-1">pagamento único</p>
                 </div>
               </CardHeader>
