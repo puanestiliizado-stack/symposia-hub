@@ -155,6 +155,56 @@ serve(async (req) => {
       console.log(`Coupon ${appliedCupom} applied. Original: ${inscrito.valor}, Final: ${finalPrice}`);
     }
 
+    // === 100% DISCOUNT — auto-approve without payment ===
+    if (finalPrice <= 0) {
+      console.log(`Free ticket via coupon ${appliedCupom} for inscrito ${inscrito.id}`);
+
+      // Update inscrito status to approved
+      await supabase
+        .from("inscritos")
+        .update({ status_pagamento: "aprovado", valor: 0 } as any)
+        .eq("id", inscrito.id);
+
+      // Update lead status to converted
+      await supabase
+        .from("leads")
+        .update({ status: "convertido" } as any)
+        .eq("inscrito_id", inscrito.id);
+
+      // Insert payment record
+      await supabase.from("pagamentos").insert({
+        inscrito_id: inscrito.id,
+        valor: 0,
+        metodo: "pix",
+        status: "aprovado",
+        referencia_externa: `cupom-${appliedCupom}`,
+        status_detail: "free_coupon",
+      } as any);
+
+      // Send confirmation email
+      try {
+        await fetch(`${supabaseUrl}/functions/v1/send-confirmation-email`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+          },
+          body: JSON.stringify({ inscrito_id: inscrito.id }),
+        });
+        console.log(`Confirmation email triggered for inscrito ${inscrito.id}`);
+      } catch (emailErr) {
+        console.error("Failed to send confirmation email:", emailErr);
+      }
+
+      return new Response(JSON.stringify({
+        free: true,
+        redirect_url: success_url,
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const mpAccessToken = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN");
     if (!mpAccessToken) {
       console.error("MERCADO_PAGO_ACCESS_TOKEN not configured");
