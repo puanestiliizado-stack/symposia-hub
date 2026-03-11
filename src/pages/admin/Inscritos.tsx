@@ -174,10 +174,10 @@ export default function Inscritos() {
     return { total, aprovados, pendentes, cancelados, receita, emailsEnviados, perPerfil, perIngresso };
   }, [inscritos]);
 
-  const activeFilters = [statusFilter !== "aprovado", perfilFilter !== "todos", ingressoFilter !== "todos", periodFilter !== "todos"].filter(Boolean).length;
+  const activeFilters = [statusFilter !== "todos", perfilFilter !== "todos", ingressoFilter !== "todos", periodFilter !== "todos"].filter(Boolean).length;
 
   const clearFilters = () => {
-    setStatusFilter("aprovado");
+    setStatusFilter("todos");
     setPerfilFilter("todos");
     setIngressoFilter("todos");
     setPeriodFilter("todos");
