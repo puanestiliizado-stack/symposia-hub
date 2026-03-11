@@ -31,6 +31,7 @@ export function useAdminStats(): UseAdminStatsReturn {
   const [stats, setStats] = useState<AdminStats>({
     totalInscritos: 0,
     totalLeads: 0,
+    pendentes: 0,
     vagasRestantes: TOTAL_VAGAS,
     valorArrecadado: 0,
     inscricoesHoje: 0,
