@@ -321,6 +321,57 @@ export default function Inscritos() {
       header: "Data",
       render: (item: Inscrito) => new Date(item.created_at).toLocaleDateString("pt-BR"),
     },
+    {
+      key: "acoes",
+      header: "Ações",
+      render: (item: Inscrito) => {
+        if (item.status_pagamento !== "pendente") return <span className="text-muted-foreground text-xs">—</span>;
+        return (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={approvingId === item.id}
+            onClick={async () => {
+              setApprovingId(item.id);
+              try {
+                const { error: insError } = await supabase
+                  .from("inscritos")
+                  .update({ status_pagamento: "aprovado" } as any)
+                  .eq("id", item.id);
+                if (insError) throw insError;
+
+                // Update lead to convertido
+                await supabase
+                  .from("leads")
+                  .update({ status: "convertido" } as any)
+                  .eq("inscrito_id", item.id);
+
+                // Trigger confirmation email
+                const { data: { session } } = await supabase.auth.getSession();
+                if (session) {
+                  await supabase.functions.invoke("send-confirmation-email", {
+                    headers: { Authorization: `Bearer ${session.access_token}` },
+                    body: { inscrito_id: item.id },
+                  });
+                }
+
+                toast.success(`Inscrição de ${item.nome} aprovada!`);
+                fetchInscritos();
+              } catch (err) {
+                console.error("Erro ao aprovar:", err);
+                toast.error("Erro ao aprovar inscrição");
+              } finally {
+                setApprovingId(null);
+              }
+            }}
+            className="text-green-600 border-green-500/30 hover:bg-green-500/10"
+          >
+            <CheckCircle className="w-4 h-4 mr-1" />
+            {approvingId === item.id ? "Aprovando..." : "Aprovar"}
+          </Button>
+        );
+      },
+    },
   ];
 
   return (
