@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, RefreshCw, ImageIcon, Mail, Users, DollarSign, Filter, CalendarDays, BarChart3 } from "lucide-react";
+import { Download, RefreshCw, ImageIcon, Mail, Users, DollarSign, Filter, CalendarDays, BarChart3, CheckCircle } from "lucide-react";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
