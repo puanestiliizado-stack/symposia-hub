@@ -46,6 +46,7 @@ export default function Inscritos() {
   const [loading, setLoading] = useState(true);
   const [carteirinhaModal, setCarteirinhaModal] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
 
   // Filters
   const [statusFilter, setStatusFilter] = useState("aprovado");
