@@ -49,7 +49,7 @@ export default function Inscritos() {
   const [approvingId, setApprovingId] = useState<string | null>(null);
 
   // Filters
-  const [statusFilter, setStatusFilter] = useState("aprovado");
+  const [statusFilter, setStatusFilter] = useState("todos");
   const [perfilFilter, setPerfilFilter] = useState("todos");
   const [ingressoFilter, setIngressoFilter] = useState("todos");
   const [periodFilter, setPeriodFilter] = useState("todos");
@@ -174,10 +174,10 @@ export default function Inscritos() {
     return { total, aprovados, pendentes, cancelados, receita, emailsEnviados, perPerfil, perIngresso };
   }, [inscritos]);
 
-  const activeFilters = [statusFilter !== "aprovado", perfilFilter !== "todos", ingressoFilter !== "todos", periodFilter !== "todos"].filter(Boolean).length;
+  const activeFilters = [statusFilter !== "todos", perfilFilter !== "todos", ingressoFilter !== "todos", periodFilter !== "todos"].filter(Boolean).length;
 
   const clearFilters = () => {
-    setStatusFilter("aprovado");
+    setStatusFilter("todos");
     setPerfilFilter("todos");
     setIngressoFilter("todos");
     setPeriodFilter("todos");
