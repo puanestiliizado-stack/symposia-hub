@@ -7,7 +7,7 @@ import { AdminHeader } from "@/components/admin/AdminHeader";
 import { StatsCard } from "@/components/admin/StatsCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Users, UserPlus, Ticket, DollarSign, CalendarPlus, TrendingUp } from "lucide-react";
+import { Users, UserPlus, Ticket, DollarSign, CalendarPlus, TrendingUp, Tag } from "lucide-react";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 
 function DashboardContent() {
@@ -150,6 +150,12 @@ function DashboardContent() {
               <Link to="/admin/pagamentos">
                 <DollarSign className="w-4 h-4 mr-2" />
                 Ver Pagamentos
+              </Link>
+            </Button>
+            <Button variant="outline" className="w-full justify-start" asChild>
+              <Link to="/admin/cupons">
+                <Tag className="w-4 h-4 mr-2" />
+                Ver Cupons
               </Link>
             </Button>
           </CardContent>

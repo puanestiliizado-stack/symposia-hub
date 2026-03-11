@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, UserPlus, CreditCard, LogOut, X } from "lucide-react";
+import { LayoutDashboard, Users, UserPlus, CreditCard, Tag, LogOut, X } from "lucide-react";
 
 interface AdminSidebarProps {
   onLogout: () => void;
@@ -13,6 +13,7 @@ const menuItems = [
   { path: "/admin/inscritos", icon: Users, label: "Inscritos" },
   { path: "/admin/leads", icon: UserPlus, label: "Leads" },
   { path: "/admin/pagamentos", icon: CreditCard, label: "Pagamentos" },
+  { path: "/admin/cupons", icon: Tag, label: "Cupons" },
 ];
 
 export function AdminSidebar({ onLogout, onClose, isOpen }: AdminSidebarProps) {

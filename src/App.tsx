@@ -15,6 +15,7 @@ import AdminDashboard from "./pages/admin/Dashboard";
 import Inscritos from "./pages/admin/Inscritos";
 import Leads from "./pages/admin/Leads";
 import Pagamentos from "./pages/admin/Pagamentos";
+import Cupons from "./pages/admin/Cupons";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="inscritos" element={<Inscritos />} />
             <Route path="leads" element={<Leads />} />
             <Route path="pagamentos" element={<Pagamentos />} />
+            <Route path="cupons" element={<Cupons />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
