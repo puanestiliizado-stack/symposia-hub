@@ -10,6 +10,7 @@ export interface DailyData {
 export interface AdminStats {
   totalInscritos: number;
   totalLeads: number;
+  pendentes: number;
   vagasRestantes: number;
   valorArrecadado: number;
   inscricoesHoje: number;
