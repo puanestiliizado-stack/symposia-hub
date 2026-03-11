@@ -14,12 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      cupons: {
+        Row: {
+          ativo: boolean
+          codigo: string
+          created_at: string
+          desconto_percentual: number
+          id: string
+          limite_usos: number
+          tipo_ingresso: string
+          usos_atuais: number
+        }
+        Insert: {
+          ativo?: boolean
+          codigo: string
+          created_at?: string
+          desconto_percentual?: number
+          id?: string
+          limite_usos?: number
+          tipo_ingresso?: string
+          usos_atuais?: number
+        }
+        Update: {
+          ativo?: boolean
+          codigo?: string
+          created_at?: string
+          desconto_percentual?: number
+          id?: string
+          limite_usos?: number
+          tipo_ingresso?: string
+          usos_atuais?: number
+        }
+        Relationships: []
+      }
       inscritos: {
         Row: {
           access_token: string | null
           carteirinha_url: string | null
           cpf: string | null
           created_at: string
+          cupom_codigo: string | null
           email: string
           email_enviado: boolean
           id: string
@@ -36,6 +70,7 @@ export type Database = {
           carteirinha_url?: string | null
           cpf?: string | null
           created_at?: string
+          cupom_codigo?: string | null
           email: string
           email_enviado?: boolean
           id?: string
@@ -52,6 +87,7 @@ export type Database = {
           carteirinha_url?: string | null
           cpf?: string | null
           created_at?: string
+          cupom_codigo?: string | null
           email?: string
           email_enviado?: boolean
           id?: string
@@ -207,6 +243,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_cupom_uso: { Args: { cupom_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"
