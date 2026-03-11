@@ -13,6 +13,7 @@ const menuItems = [
   { path: "/admin/inscritos", icon: Users, label: "Inscritos" },
   { path: "/admin/leads", icon: UserPlus, label: "Leads" },
   { path: "/admin/pagamentos", icon: CreditCard, label: "Pagamentos" },
+  { path: "/admin/cupons", icon: Tag, label: "Cupons" },
 ];
 
 export function AdminSidebar({ onLogout, onClose, isOpen }: AdminSidebarProps) {
