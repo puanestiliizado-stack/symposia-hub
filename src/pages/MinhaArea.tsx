@@ -131,6 +131,22 @@ export default function MinhaArea() {
     navigate(`/checkout/${accessToken}`);
   };
 
+  const handleCancelInscricao = async (id: string) => {
+    try {
+      const { error } = await supabase
+        .from("inscritos")
+        .update({ status_pagamento: "cancelado" as any })
+        .eq("id", id);
+
+      if (error) throw error;
+
+      toast({ title: "Inscrição cancelada com sucesso." });
+      await fetchData();
+    } catch (error: any) {
+      toast({ title: "Erro ao cancelar", description: error.message, variant: "destructive" });
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
