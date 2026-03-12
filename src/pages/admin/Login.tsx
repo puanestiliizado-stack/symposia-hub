@@ -57,10 +57,11 @@ export default function AdminLogin() {
     }
   };
 
-  const handleGoogleLogin = async () => {
-    setGoogleLoading(true);
+  const handleOAuthLogin = async (provider: "google" | "apple") => {
+    const setLoaderFn = provider === "google" ? setGoogleLoading : setAppleLoading;
+    setLoaderFn(true);
     try {
-      const result = await lovable.auth.signInWithOAuth("google", {
+      const result = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: window.location.origin,
       });
 
@@ -69,12 +70,12 @@ export default function AdminLogin() {
       }
     } catch (error: any) {
       toast({
-        title: "Erro no login com Google",
+        title: `Erro no login com ${provider === "google" ? "Google" : "Apple"}`,
         description: error.message || "Tente novamente",
         variant: "destructive",
       });
     } finally {
-      setGoogleLoading(false);
+      setLoaderFn(false);
     }
   };
 
