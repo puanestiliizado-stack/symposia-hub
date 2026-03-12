@@ -103,7 +103,10 @@ serve(async (req) => {
 
     const { nome, nome_cracha, cpf, email, whatsapp, perfil, tipo_ingresso, carteirinha } = parseResult.data;
 
-    console.log("Creating inscricao for:", email);
+    // Extract user_id from custom header (set by frontend when user is logged in)
+    const userId = req.headers.get("x-user-id") || null;
+
+    console.log("Creating inscricao for:", email, userId ? `(user: ${userId.substring(0, 8)}...)` : "(anonymous)");
 
     // Upload carteirinha if provided (server-side only, using service role key)
     let carteirinhaUrl: string | null = null;
