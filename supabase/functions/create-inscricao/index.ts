@@ -153,6 +153,24 @@ serve(async (req) => {
 
     const valor = getServerPrice(totalSold || 0, tipo_ingresso);
 
+    // Check for duplicate: same email with non-cancelled status and same user
+    if (userId) {
+      const { data: existingInscrito } = await supabase
+        .from("inscritos")
+        .select("id")
+        .eq("email", email)
+        .eq("user_id", userId)
+        .neq("status_pagamento", "cancelado")
+        .maybeSingle();
+
+      if (existingInscrito) {
+        return new Response(JSON.stringify({ error: "Você já possui uma inscrição ativa com este e-mail." }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     const { data, error } = await supabase
       .from("inscritos")
       .insert({
@@ -165,6 +183,7 @@ serve(async (req) => {
         tipo_ingresso,
         valor,
         carteirinha_url: carteirinhaUrl,
+        user_id: userId,
       })
       .select("id, access_token")
       .single();
