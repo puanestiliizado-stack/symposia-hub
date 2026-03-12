@@ -39,6 +39,11 @@ const App = () => (
           <Route path="/pagamento/obrigado" element={<ObrigadoPagamento />} />
           <Route path="/pagamento/aprovado" element={<PagamentoAprovado />} />
           <Route path="/pagamento/recusado" element={<PagamentoRecusado />} />
+          <Route path="/login" element={<AuthLogin />} />
+          <Route path="/cadastro" element={<AuthCadastro />} />
+          <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+          <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+          <Route path="/minha-area" element={<MinhaArea />} />
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminDashboard />}>
             <Route path="inscritos" element={<Inscritos />} />
