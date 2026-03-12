@@ -146,13 +146,20 @@ export function InscricaoModal({
     const timeoutId = window.setTimeout(() => controller.abort(), FUNCTION_TIMEOUT_MS);
 
     try {
+      // Check if user is logged in to link inscription
+      const { data: { session } } = await supabase.auth.getSession();
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      };
+      if (session?.user?.id) {
+        headers["x-user-id"] = session.user.id;
+      }
+
       const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-inscricao`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-        },
+        headers,
         body: JSON.stringify(payload),
         signal: controller.signal,
       });
