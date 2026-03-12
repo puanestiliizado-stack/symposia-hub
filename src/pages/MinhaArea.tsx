@@ -274,7 +274,7 @@ export default function MinhaArea() {
                   )}
 
                   {/* Action buttons */}
-                  <div className="flex gap-2 pt-2 border-t border-border">
+                  <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
                     {!isEditing && inscrito.status_pagamento !== "cancelado" && (
                       <Button size="sm" variant="ghost" onClick={() => startEdit(inscrito)}>
                         <Edit2 className="w-3 h-3 mr-1" />
@@ -286,6 +286,30 @@ export default function MinhaArea() {
                         <CreditCard className="w-3 h-3 mr-1" />
                         Pagar agora
                       </Button>
+                    )}
+                    {inscrito.status_pagamento === "pendente" && (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button size="sm" variant="destructive">
+                            <Ban className="w-3 h-3 mr-1" />
+                            Cancelar inscrição
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Cancelar inscrição?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Tem certeza que deseja cancelar esta inscrição? Esta ação não poderá ser desfeita.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Voltar</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleCancelInscricao(inscrito.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                              Sim, cancelar
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     )}
                   </div>
 
