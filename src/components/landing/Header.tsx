@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, User, LogIn } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 
 interface HeaderProps {
   onLeadClick: () => void;
@@ -11,6 +12,7 @@ interface HeaderProps {
 export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const location = useLocation();
   const isHomePage = location.pathname === "/";
 
@@ -21,6 +23,23 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      setIsLoggedIn(!!session);
+    };
+    checkSession();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsLoggedIn(!!session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const navLinkClass = "text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300";
+  const mobileLinkClass = "text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium";
 
   return (
     <header 
@@ -48,45 +67,27 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
         <nav className="hidden md:flex items-center gap-8">
           {isHomePage ? (
             <>
-              <a 
-                href="#sobre" 
-                className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
-              >
-                Sobre
-              </a>
-              <a 
-                href="#palestrantes" 
-                className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
-              >
-                Palestrantes
-              </a>
-              <a 
-                href="#ingressos" 
-                className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
-              >
-                Ingressos
-              </a>
+              <a href="#sobre" className={navLinkClass}>Sobre</a>
+              <a href="#palestrantes" className={navLinkClass}>Palestrantes</a>
+              <a href="#ingressos" className={navLinkClass}>Ingressos</a>
             </>
           ) : (
-            <Link 
-              to="/" 
-              className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
-            >
-              Início
+            <Link to="/" className={navLinkClass}>Início</Link>
+          )}
+          <Link to="/noticias" className={navLinkClass}>Notícias</Link>
+
+          {isLoggedIn ? (
+            <Link to="/minha-area" className={`${navLinkClass} flex items-center gap-1.5`}>
+              <User className="w-4 h-4" />
+              Minha Área
+            </Link>
+          ) : (
+            <Link to="/login" className={`${navLinkClass} flex items-center gap-1.5`}>
+              <LogIn className="w-4 h-4" />
+              Fazer Login
             </Link>
           )}
-          <Link 
-            to="/noticias" 
-            className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
-          >
-            Notícias
-          </Link>
-          <Link 
-            to="/minha-area" 
-            className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
-          >
-            Minha Área
-          </Link>
+
           <Button 
             variant="outline" 
             size="sm" 
@@ -122,51 +123,27 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
           <nav className="container-custom flex flex-col gap-2 p-6">
             {isHomePage ? (
               <>
-                <a 
-                  href="#sobre" 
-                  className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  Sobre
-                </a>
-                <a 
-                  href="#palestrantes" 
-                  className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  Palestrantes
-                </a>
-                <a 
-                  href="#ingressos" 
-                  className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  Ingressos
-                </a>
+                <a href="#sobre" className={mobileLinkClass} onClick={() => setIsMenuOpen(false)}>Sobre</a>
+                <a href="#palestrantes" className={mobileLinkClass} onClick={() => setIsMenuOpen(false)}>Palestrantes</a>
+                <a href="#ingressos" className={mobileLinkClass} onClick={() => setIsMenuOpen(false)}>Ingressos</a>
               </>
             ) : (
-              <Link 
-                to="/" 
-                className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Início
+              <Link to="/" className={mobileLinkClass} onClick={() => setIsMenuOpen(false)}>Início</Link>
+            )}
+            <Link to="/noticias" className={mobileLinkClass} onClick={() => setIsMenuOpen(false)}>Notícias</Link>
+
+            {isLoggedIn ? (
+              <Link to="/minha-area" className={`${mobileLinkClass} flex items-center gap-2`} onClick={() => setIsMenuOpen(false)}>
+                <User className="w-4 h-4" />
+                Minha Área
+              </Link>
+            ) : (
+              <Link to="/login" className={`${mobileLinkClass} flex items-center gap-2`} onClick={() => setIsMenuOpen(false)}>
+                <LogIn className="w-4 h-4" />
+                Fazer Login
               </Link>
             )}
-            <Link 
-              to="/noticias" 
-              className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Notícias
-            </Link>
-            <Link 
-              to="/minha-area" 
-              className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Minha Área
-            </Link>
+
             <div className="flex flex-col gap-3 pt-4 mt-2 border-t border-border">
               <Button
                 variant="outline" 
