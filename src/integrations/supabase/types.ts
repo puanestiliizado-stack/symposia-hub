@@ -62,6 +62,7 @@ export type Database = {
           perfil: Database["public"]["Enums"]["perfil_type"]
           status_pagamento: Database["public"]["Enums"]["payment_status"]
           tipo_ingresso: Database["public"]["Enums"]["ticket_type"]
+          user_id: string | null
           valor: number
           whatsapp: string
         }
@@ -79,6 +80,7 @@ export type Database = {
           perfil: Database["public"]["Enums"]["perfil_type"]
           status_pagamento?: Database["public"]["Enums"]["payment_status"]
           tipo_ingresso: Database["public"]["Enums"]["ticket_type"]
+          user_id?: string | null
           valor: number
           whatsapp: string
         }
@@ -96,6 +98,7 @@ export type Database = {
           perfil?: Database["public"]["Enums"]["perfil_type"]
           status_pagamento?: Database["public"]["Enums"]["payment_status"]
           tipo_ingresso?: Database["public"]["Enums"]["ticket_type"]
+          user_id?: string | null
           valor?: number
           whatsapp?: string
         }
