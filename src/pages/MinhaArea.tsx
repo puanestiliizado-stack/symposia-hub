@@ -8,7 +8,18 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { TICKET_TYPES, PERFIL_LABELS } from "@/lib/constants";
-import { Loader2, LogOut, ArrowLeft, Edit2, Save, X, CreditCard, CheckCircle2, Clock, XCircle, QrCode } from "lucide-react";
+import { Loader2, LogOut, ArrowLeft, Edit2, Save, X, CreditCard, CheckCircle2, Clock, XCircle, QrCode, Ban } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const STATUS_MAP = {
   pendente: { label: "Pendente", icon: Clock, variant: "secondary" as const, color: "text-amber-600" },
@@ -118,6 +129,22 @@ export default function MinhaArea() {
 
   const handleRetryPayment = (accessToken: string) => {
     navigate(`/checkout/${accessToken}`);
+  };
+
+  const handleCancelInscricao = async (id: string) => {
+    try {
+      const { error } = await supabase
+        .from("inscritos")
+        .update({ status_pagamento: "cancelado" as any })
+        .eq("id", id);
+
+      if (error) throw error;
+
+      toast({ title: "Inscrição cancelada com sucesso." });
+      await fetchData();
+    } catch (error: any) {
+      toast({ title: "Erro ao cancelar", description: error.message, variant: "destructive" });
+    }
   };
 
   if (loading) {
@@ -247,7 +274,7 @@ export default function MinhaArea() {
                   )}
 
                   {/* Action buttons */}
-                  <div className="flex gap-2 pt-2 border-t border-border">
+                  <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
                     {!isEditing && inscrito.status_pagamento !== "cancelado" && (
                       <Button size="sm" variant="ghost" onClick={() => startEdit(inscrito)}>
                         <Edit2 className="w-3 h-3 mr-1" />
@@ -259,6 +286,30 @@ export default function MinhaArea() {
                         <CreditCard className="w-3 h-3 mr-1" />
                         Pagar agora
                       </Button>
+                    )}
+                    {inscrito.status_pagamento === "pendente" && (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button size="sm" variant="destructive">
+                            <Ban className="w-3 h-3 mr-1" />
+                            Cancelar inscrição
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Cancelar inscrição?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              Tem certeza que deseja cancelar esta inscrição? Esta ação não poderá ser desfeita.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Voltar</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleCancelInscricao(inscrito.id)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+                              Sim, cancelar
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     )}
                   </div>
 
