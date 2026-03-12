@@ -81,6 +81,12 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
           >
             Notícias
           </Link>
+          <Link 
+            to="/minha-area" 
+            className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
+          >
+            Minha Área
+          </Link>
           <Button 
             variant="outline" 
             size="sm" 
@@ -153,6 +159,13 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
               onClick={() => setIsMenuOpen(false)}
             >
               Notícias
+            </Link>
+            <Link 
+              to="/minha-area" 
+              className="text-muted-foreground hover:text-foreground transition-colors py-3 px-4 rounded-xl hover:bg-muted font-medium"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Minha Área
             </Link>
             <div className="flex flex-col gap-3 pt-4 mt-2 border-t border-border">
               <Button

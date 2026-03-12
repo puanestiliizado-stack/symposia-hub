@@ -4,7 +4,7 @@ import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-user-id",
 };
 
 // Rate limiting: max 5 requests per IP per 60 seconds
@@ -103,7 +103,10 @@ serve(async (req) => {
 
     const { nome, nome_cracha, cpf, email, whatsapp, perfil, tipo_ingresso, carteirinha } = parseResult.data;
 
-    console.log("Creating inscricao for:", email);
+    // Extract user_id from custom header (set by frontend when user is logged in)
+    const userId = req.headers.get("x-user-id") || null;
+
+    console.log("Creating inscricao for:", email, userId ? `(user: ${userId.substring(0, 8)}...)` : "(anonymous)");
 
     // Upload carteirinha if provided (server-side only, using service role key)
     let carteirinhaUrl: string | null = null;
@@ -150,6 +153,24 @@ serve(async (req) => {
 
     const valor = getServerPrice(totalSold || 0, tipo_ingresso);
 
+    // Check for duplicate: same email with non-cancelled status and same user
+    if (userId) {
+      const { data: existingInscrito } = await supabase
+        .from("inscritos")
+        .select("id")
+        .eq("email", email)
+        .eq("user_id", userId)
+        .neq("status_pagamento", "cancelado")
+        .maybeSingle();
+
+      if (existingInscrito) {
+        return new Response(JSON.stringify({ error: "Você já possui uma inscrição ativa com este e-mail." }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+
     const { data, error } = await supabase
       .from("inscritos")
       .insert({
@@ -162,6 +183,7 @@ serve(async (req) => {
         tipo_ingresso,
         valor,
         carteirinha_url: carteirinhaUrl,
+        user_id: userId,
       })
       .select("id, access_token")
       .single();
