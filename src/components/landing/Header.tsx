@@ -81,6 +81,12 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
           >
             Notícias
           </Link>
+          <Link 
+            to="/minha-area" 
+            className="text-primary-foreground/80 hover:text-primary-foreground font-medium transition-all duration-300"
+          >
+            Minha Área
+          </Link>
           <Button 
             variant="outline" 
             size="sm" 
