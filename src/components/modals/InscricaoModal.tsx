@@ -435,9 +435,6 @@ export function InscricaoModal({
           {/* Lot and price info */}
           <div className="flex items-center justify-between p-4 bg-accent/40 rounded-xl border border-border">
             <div className="flex flex-col">
-              <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-                Lote {lotInfo.lot}
-              </span>
               <span className="text-sm font-medium text-foreground">
                 {formData.tipo_ingresso === "vip" ? "Geral (Inteira)" : "Estudante (Meia)"}
               </span>
