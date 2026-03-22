@@ -188,15 +188,8 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
                   {ticket.name}
                 </h3>
                 <p className="text-xs sm:text-sm text-muted-foreground mt-2 leading-relaxed px-2">{ticket.description}</p>
-                
-                {/* Lot indicator */}
-                <div className={`mt-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mx-auto ${
-                  key === "vip"
-                    ? "bg-amber-400/15 text-amber-600"
-                    : "bg-primary/10 text-primary"
-                }`}>
-                  Lote {lotInfo.lot}
-                </div>
+
+
 
                 <div className="pt-6 sm:pt-8 pb-2">
                   <div className="flex items-baseline justify-center gap-1">

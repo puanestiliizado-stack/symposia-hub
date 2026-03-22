@@ -283,7 +283,6 @@ export default function Checkout() {
             <div className="border-t pt-4">
               <div className="flex justify-between mb-1">
                 <span>Ingresso {ticket.name}</span>
-                <span className="text-xs text-muted-foreground">Lote {lotInfo.lot}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span>Subtotal</span>
