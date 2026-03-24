@@ -126,8 +126,7 @@ export default function Leads() {
             {item.whatsapp}
           </a>
         );
-      }
-      ),
+      },
     },
     {
       key: "perfil",
