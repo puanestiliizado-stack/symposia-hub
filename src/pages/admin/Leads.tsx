@@ -107,16 +107,26 @@ export default function Leads() {
       key: "whatsapp",
       header: "WhatsApp",
       searchable: true,
-      render: (item: Lead) => (
-        <a
-          href={`https://wa.me/55${item.whatsapp}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary hover:underline"
-        >
-          {item.whatsapp}
-        </a>
-      ),
+      render: (item: Lead) => {
+        const numero = item.whatsapp.replace(/\D/g, "");
+        const isPendente = item.status === "lead";
+        const mensagem = isPendente
+          ? encodeURIComponent("Olá! Aproveite agora o desconto de 15% OFF no PIX para o II Simpósio TEA & TDAH! Inscreva-se: " + (typeof window !== "undefined" ? window.location.origin : ""))
+          : "";
+        const href = isPendente
+          ? `https://wa.me/55${numero}?text=${mensagem}`
+          : `https://wa.me/55${numero}`;
+        return (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            {item.whatsapp}
+          </a>
+        );
+      },
     },
     {
       key: "perfil",
