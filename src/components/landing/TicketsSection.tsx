@@ -282,7 +282,7 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
               Aproveite o desconto exclusivo pagando via PIX. Promoção por tempo limitado!
             </p>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(
+              href={`https://wa.me/5586981937107?text=${encodeURIComponent(
                 "🧠 II Simpósio TEA & TDAH — 15% OFF no PIX! Aproveite até 25/03. Inscreva-se: " + window.location.origin
               )}`}
               target="_blank"
