@@ -1,5 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Heart, Stethoscope, GraduationCap, BookOpen } from "lucide-react";
+import { Heart, Stethoscope, GraduationCap, BookOpen, Zap } from "lucide-react";
 import { AUDIENCE_PROFILES } from "@/lib/constants";
 
 const iconMap = {
