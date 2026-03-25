@@ -73,32 +73,25 @@ export default function Checkout() {
     setCupomError("");
 
     try {
-      const { data, error } = await supabase
-        .from("cupons" as any)
-        .select("codigo, desconto_percentual, tipo_ingresso, limite_usos, usos_atuais, ativo")
-        .eq("codigo", code)
-        .eq("ativo", true)
-        .single();
+      const { data, error } = await supabase.rpc("validate_cupom" as any, {
+        p_codigo: code,
+        p_tipo_ingresso: inscrito?.tipo_ingresso || "",
+      });
 
       if (error || !data) {
-        setCupomError("Cupom inválido ou expirado.");
+        setCupomError("Erro ao validar cupom.");
         return;
       }
 
-      const cupom = data as any;
+      const result = data as any;
 
-      if (cupom.tipo_ingresso !== inscrito?.tipo_ingresso) {
-        setCupomError("Este cupom não é válido para o seu tipo de ingresso.");
+      if (!result.valid) {
+        setCupomError("Cupom inválido, expirado ou não aplicável ao seu ingresso.");
         return;
       }
 
-      if (cupom.usos_atuais >= cupom.limite_usos) {
-        setCupomError("Este cupom já atingiu o limite de usos.");
-        return;
-      }
-
-      setCupomApplied({ codigo: cupom.codigo, desconto_percentual: Number(cupom.desconto_percentual) });
-      toast.success(`Cupom ${code} aplicado! ${cupom.desconto_percentual}% de desconto.`);
+      setCupomApplied({ codigo: code, desconto_percentual: Number(result.desconto_percentual) });
+      toast.success(`Cupom ${code} aplicado! ${result.desconto_percentual}% de desconto.`);
     } catch {
       setCupomError("Erro ao validar cupom.");
     } finally {
