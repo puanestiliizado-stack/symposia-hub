@@ -247,6 +247,10 @@ export type Database = {
         Returns: boolean
       }
       increment_cupom_uso: { Args: { cupom_id: string }; Returns: undefined }
+      validate_cupom: {
+        Args: { p_codigo: string; p_tipo_ingresso: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "user"
