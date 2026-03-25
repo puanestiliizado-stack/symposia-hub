@@ -16,6 +16,18 @@ export function AudienceSection() {
       <div className="absolute inset-0 bg-gradient-to-b from-muted/50 via-muted/30 to-background" />
       
       <div className="container-custom relative">
+        {/* CTA Banner */}
+        <div className="mb-10 animate-fade-up">
+          <a
+            href="#ingressos"
+            className="group mx-auto flex items-center justify-center gap-3 max-w-xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-600 hover:via-yellow-500 hover:to-amber-600 text-amber-950 font-bold text-base sm:text-lg px-8 py-4 rounded-2xl shadow-[0_8px_30px_-6px_hsl(45deg_90%_50%/0.4)] hover:shadow-[0_12px_40px_-6px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1 transition-all duration-500 animate-pulse"
+          >
+            <Zap className="w-5 h-5 flex-shrink-0" />
+            <span>Aproveite 15% OFF ainda hoje!</span>
+            <Zap className="w-5 h-5 flex-shrink-0" />
+          </a>
+        </div>
+
         <div className="text-center mb-16 max-w-3xl mx-auto">
           <span 
             className="text-primary font-medium text-sm uppercase tracking-widest animate-fade-up"
