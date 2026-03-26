@@ -397,20 +397,18 @@ export function InscricaoModal({
               required
               className="h-12 rounded-xl text-base"
             />
-            {/* Collapsible nome no crachá */}
+          </div>
+
+          {/* Collapsible nome no crachá */}
+          {!showCracha ? (
             <button
               type="button"
-              onClick={() => setFormData(prev => ({ ...prev, nome_cracha: prev.nome_cracha === null as any ? "" : prev.nome_cracha }))}
-              className="text-xs text-primary hover:underline mt-0.5 text-left"
-              style={{ display: formData.nome_cracha ? 'none' : undefined }}
+              onClick={() => setShowCracha(true)}
+              className="text-xs text-primary hover:underline text-left -mt-1"
             >
               + Personalizar nome no crachá
             </button>
-            {formData.nome_cracha !== "" && formData.nome_cracha !== undefined ? null : null}
-          </div>
-
-          {/* Nome no crachá - optional collapsible */}
-          {showCracha && (
+          ) : (
             <div className="space-y-1 animate-fade-in">
               <Label htmlFor="insc-cracha" className="text-sm font-medium text-muted-foreground">
                 Nome no crachá <span className="text-muted-foreground/60 text-xs font-normal">(máx. 20 caracteres)</span>
