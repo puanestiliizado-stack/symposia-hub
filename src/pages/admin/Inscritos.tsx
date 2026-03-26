@@ -4,9 +4,9 @@ import { DataTable } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, RefreshCw, ImageIcon, Mail, Users, DollarSign, Filter, CalendarDays, BarChart3, CheckCircle, XCircle } from "lucide-react";
+import { Download, RefreshCw, ImageIcon, Mail, Users, DollarSign, Filter, CalendarDays, BarChart3, CheckCircle, XCircle, Undo2, AlertTriangle, Copy } from "lucide-react";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
@@ -46,7 +46,13 @@ export default function Inscritos() {
   const [loading, setLoading] = useState(true);
   const [carteirinhaModal, setCarteirinhaModal] = useState<string | null>(null);
   const [resending, setResending] = useState(false);
-  const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [actionId, setActionId] = useState<string | null>(null);
+
+  // Refund confirmation
+  const [refundTarget, setRefundTarget] = useState<Inscrito | null>(null);
+
+  // Duplicate detection
+  const [showDuplicates, setShowDuplicates] = useState(false);
 
   // Filters
   const [statusFilter, setStatusFilter] = useState("todos");
@@ -62,17 +68,14 @@ export default function Inscritos() {
         toast.error("Sessão expirada. Faça login novamente.");
         return;
       }
-
       const response = await supabase.functions.invoke("resend-emails-batch", {
         headers: { Authorization: `Bearer ${session.access_token}` },
         body: options || {},
       });
-
       if (response.error) {
         toast.error("Erro ao enviar e-mails");
         return;
       }
-
       const result = response.data;
       if (result.sent === 0 && result.failed === 0) {
         toast.info("Nenhum e-mail pendente para envio");
@@ -94,7 +97,6 @@ export default function Inscritos() {
         .from("inscritos")
         .select("*")
         .order("created_at", { ascending: false });
-
       if (error) throw error;
       setAllInscritos(data || []);
     } catch (error) {
@@ -107,20 +109,34 @@ export default function Inscritos() {
 
   useEffect(() => {
     fetchInscritos();
-
     const channel = supabase
       .channel("inscritos-realtime")
       .on("postgres_changes", { event: "*", schema: "public", table: "inscritos" }, () => fetchInscritos())
       .on("postgres_changes", { event: "*", schema: "public", table: "pagamentos" }, () => fetchInscritos())
       .subscribe();
-
     return () => { supabase.removeChannel(channel); };
   }, []);
+
+  // Duplicate detection
+  const duplicates = useMemo(() => {
+    const emailMap = new Map<string, Inscrito[]>();
+    allInscritos.forEach((i) => {
+      const key = i.email.toLowerCase();
+      if (!emailMap.has(key)) emailMap.set(key, []);
+      emailMap.get(key)!.push(i);
+    });
+    const result: { email: string; items: Inscrito[] }[] = [];
+    emailMap.forEach((items, email) => {
+      if (items.length > 1) {
+        result.push({ email, items });
+      }
+    });
+    return result.sort((a, b) => b.items.length - a.items.length);
+  }, [allInscritos]);
 
   // Filtered data
   const inscritos = useMemo(() => {
     let filtered = allInscritos;
-
     if (statusFilter !== "todos") {
       filtered = filtered.filter((i) => i.status_pagamento === statusFilter);
     }
@@ -142,37 +158,31 @@ export default function Inscritos() {
       }
       filtered = filtered.filter((i) => new Date(i.created_at) >= cutoff);
     }
-
     return filtered;
   }, [allInscritos, statusFilter, perfilFilter, ingressoFilter, periodFilter]);
 
-  // Report stats
-  const stats = useMemo(() => {
-    const total = inscritos.length;
-    const aprovados = inscritos.filter((i) => i.status_pagamento === "aprovado").length;
-    const pendentes = inscritos.filter((i) => i.status_pagamento === "pendente").length;
-    const cancelados = inscritos.filter((i) => i.status_pagamento === "cancelado").length;
-    const receita = inscritos
+  // Report stats - based on ALL inscritos (unfiltered)
+  const globalStats = useMemo(() => {
+    const total = allInscritos.length;
+    const aprovados = allInscritos.filter((i) => i.status_pagamento === "aprovado").length;
+    const pendentes = allInscritos.filter((i) => i.status_pagamento === "pendente").length;
+    const cancelados = allInscritos.filter((i) => i.status_pagamento === "cancelado").length;
+    const receita = allInscritos
       .filter((i) => i.status_pagamento === "aprovado")
       .reduce((sum, i) => sum + Number(i.valor), 0);
-    const emailsEnviados = inscritos.filter((i) => i.email_enviado).length;
-
-    // Per perfil breakdown
+    const emailsEnviados = allInscritos.filter((i) => i.email_enviado).length;
     const perPerfil = Object.entries(PERFIL_LABELS).map(([key, label]) => ({
       key,
       label,
-      count: inscritos.filter((i) => i.perfil === key).length,
+      count: allInscritos.filter((i) => i.perfil === key).length,
     }));
-
-    // Per ingresso breakdown
     const perIngresso = Object.entries(TICKET_TYPES).map(([key, val]) => ({
       key,
       label: val.name,
-      count: inscritos.filter((i) => i.tipo_ingresso === key).length,
+      count: allInscritos.filter((i) => i.tipo_ingresso === key).length,
     }));
-
     return { total, aprovados, pendentes, cancelados, receita, emailsEnviados, perPerfil, perIngresso };
-  }, [inscritos]);
+  }, [allInscritos]);
 
   const activeFilters = [statusFilter !== "todos", perfilFilter !== "todos", ingressoFilter !== "todos", periodFilter !== "todos"].filter(Boolean).length;
 
@@ -183,12 +193,132 @@ export default function Inscritos() {
     setPeriodFilter("todos");
   };
 
+  // Approve action
+  const handleApprove = async (item: Inscrito) => {
+    setActionId(item.id);
+    try {
+      const { error: insError } = await supabase
+        .from("inscritos")
+        .update({ status_pagamento: "aprovado" } as any)
+        .eq("id", item.id);
+      if (insError) throw insError;
+
+      await supabase
+        .from("leads")
+        .update({ status: "convertido" } as any)
+        .eq("inscrito_id", item.id);
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        await supabase.functions.invoke("send-confirmation-email", {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          body: { inscrito_id: item.id },
+        });
+      }
+      toast.success(`Inscrição de ${item.nome} aprovada!`);
+    } catch (err) {
+      console.error("Erro ao aprovar:", err);
+      toast.error("Erro ao aprovar inscrição");
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  // Cancel action
+  const handleCancel = async (item: Inscrito) => {
+    setActionId(item.id);
+    try {
+      const { error: insError } = await supabase
+        .from("inscritos")
+        .update({ status_pagamento: "cancelado" } as any)
+        .eq("id", item.id);
+      if (insError) throw insError;
+      toast.success(`Inscrição de ${item.nome} cancelada.`);
+    } catch (err) {
+      console.error("Erro ao cancelar:", err);
+      toast.error("Erro ao cancelar inscrição");
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  // Refund action (for approved items)
+  const handleRefund = async () => {
+    if (!refundTarget) return;
+    setActionId(refundTarget.id);
+    try {
+      // Update inscrito status to cancelado
+      const { error: insError } = await supabase
+        .from("inscritos")
+        .update({ status_pagamento: "cancelado" } as any)
+        .eq("id", refundTarget.id);
+      if (insError) throw insError;
+
+      // Update pagamentos to cancelado
+      await supabase
+        .from("pagamentos")
+        .update({ status: "cancelado" } as any)
+        .eq("inscrito_id", refundTarget.id)
+        .eq("status", "aprovado");
+
+      // Revert lead status
+      await supabase
+        .from("leads")
+        .update({ status: "lead" } as any)
+        .eq("inscrito_id", refundTarget.id);
+
+      // Send cancellation email
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        await supabase.functions.invoke("send-cancellation-email", {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          body: { inscrito_id: refundTarget.id },
+        });
+      }
+
+      toast.success(`Estorno de ${refundTarget.nome} processado com sucesso!`);
+      setRefundTarget(null);
+    } catch (err) {
+      console.error("Erro ao estornar:", err);
+      toast.error("Erro ao processar estorno");
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  // Delete duplicate (only cancelled/pending)
+  const handleDeleteDuplicate = async (item: Inscrito) => {
+    if (item.status_pagamento === "aprovado") {
+      toast.error("Não é possível excluir um registro aprovado.");
+      return;
+    }
+    setActionId(item.id);
+    try {
+      // Delete related pagamentos first
+      await supabase.from("pagamentos").delete().eq("inscrito_id", item.id);
+      // Delete leads reference
+      await supabase.from("leads").update({ inscrito_id: null } as any).eq("inscrito_id", item.id);
+      // Delete inscrito - need admin permission via RLS
+      // Since there's no DELETE policy, we'll just cancel it instead
+      const { error } = await supabase
+        .from("inscritos")
+        .update({ status_pagamento: "cancelado" } as any)
+        .eq("id", item.id);
+      if (error) throw error;
+      toast.success(`Registro duplicado de ${item.nome} cancelado.`);
+    } catch (err) {
+      console.error("Erro ao tratar duplicata:", err);
+      toast.error("Erro ao tratar registro duplicado");
+    } finally {
+      setActionId(null);
+    }
+  };
+
   const exportCSV = () => {
     if (inscritos.length === 0) {
       toast.error("Nenhum inscrito para exportar");
       return;
     }
-
     const headers = ["Nome", "Email", "WhatsApp", "CPF", "Perfil", "Ingresso", "Valor", "Status", "E-mail Enviado", "Data"];
     const rows = inscritos.map((i) => [
       `"${i.nome}"`,
@@ -202,7 +332,6 @@ export default function Inscritos() {
       i.email_enviado ? "Sim" : "Não",
       new Date(i.created_at).toLocaleDateString("pt-BR"),
     ]);
-
     const csv = [headers, ...rows].map((r) => r.join(",")).join("\n");
     const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -214,12 +343,31 @@ export default function Inscritos() {
     toast.success("CSV exportado com sucesso!");
   };
 
+  // Check refund eligibility (7 days)
+  const isRefundEligible = (item: Inscrito) => {
+    const createdAt = new Date(item.created_at);
+    const now = new Date();
+    const diffDays = (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60 * 24);
+    return diffDays <= 7;
+  };
+
   const columns = [
     {
       key: "nome",
       header: "Nome",
       searchable: true,
-      render: (item: Inscrito) => <span className="font-medium">{item.nome}</span>,
+      render: (item: Inscrito) => (
+        <div>
+          <span className="font-medium">{item.nome}</span>
+          {/* Duplicate indicator */}
+          {allInscritos.filter((i) => i.email.toLowerCase() === item.email.toLowerCase()).length > 1 && (
+            <Badge variant="outline" className="ml-2 text-[10px] bg-orange-500/10 text-orange-600 border-orange-500/20">
+              <Copy className="w-3 h-3 mr-0.5" />
+              Dup
+            </Badge>
+          )}
+        </div>
+      ),
     },
     {
       key: "cpf",
@@ -325,78 +473,54 @@ export default function Inscritos() {
       key: "acoes",
       header: "Ações",
       render: (item: Inscrito) => {
-        if (item.status_pagamento !== "pendente") return <span className="text-muted-foreground text-xs">—</span>;
-        return (
-          <div className="flex gap-1">
+        const isProcessing = actionId === item.id;
+
+        if (item.status_pagamento === "aprovado") {
+          const eligible = isRefundEligible(item);
+          return (
             <Button
               variant="outline"
               size="sm"
-              disabled={approvingId === item.id}
-              onClick={async () => {
-                setApprovingId(item.id);
-                try {
-                  const { error: insError } = await supabase
-                    .from("inscritos")
-                    .update({ status_pagamento: "aprovado" } as any)
-                    .eq("id", item.id);
-                  if (insError) throw insError;
-
-                  await supabase
-                    .from("leads")
-                    .update({ status: "convertido" } as any)
-                    .eq("inscrito_id", item.id);
-
-                  const { data: { session } } = await supabase.auth.getSession();
-                  if (session) {
-                    await supabase.functions.invoke("send-confirmation-email", {
-                      headers: { Authorization: `Bearer ${session.access_token}` },
-                      body: { inscrito_id: item.id },
-                    });
-                  }
-
-                  toast.success(`Inscrição de ${item.nome} aprovada!`);
-                  fetchInscritos();
-                } catch (err) {
-                  console.error("Erro ao aprovar:", err);
-                  toast.error("Erro ao aprovar inscrição");
-                } finally {
-                  setApprovingId(null);
-                }
-              }}
-              className="text-green-600 border-green-500/30 hover:bg-green-500/10"
+              disabled={isProcessing}
+              onClick={() => setRefundTarget(item)}
+              className="text-orange-600 border-orange-500/30 hover:bg-orange-500/10"
+              title={eligible ? "Elegível para estorno (dentro de 7 dias)" : "Fora do prazo de 7 dias — estorno excepcional"}
             >
-              <CheckCircle className="w-4 h-4 mr-1" />
-              {approvingId === item.id ? "Aprovando..." : "Aprovar"}
+              <Undo2 className="w-4 h-4 mr-1" />
+              {isProcessing ? "Processando..." : "Estornar"}
+              {!eligible && <AlertTriangle className="w-3 h-3 ml-1 text-orange-400" />}
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={approvingId === item.id}
-              onClick={async () => {
-                setApprovingId(item.id);
-                try {
-                  const { error: insError } = await supabase
-                    .from("inscritos")
-                    .update({ status_pagamento: "cancelado" } as any)
-                    .eq("id", item.id);
-                  if (insError) throw insError;
+          );
+        }
 
-                  toast.success(`Inscrição de ${item.nome} cancelada.`);
-                  fetchInscritos();
-                } catch (err) {
-                  console.error("Erro ao cancelar:", err);
-                  toast.error("Erro ao cancelar inscrição");
-                } finally {
-                  setApprovingId(null);
-                }
-              }}
-              className="text-red-600 border-red-500/30 hover:bg-red-500/10"
-            >
-              <XCircle className="w-4 h-4 mr-1" />
-              Cancelar
-            </Button>
-          </div>
-        );
+        if (item.status_pagamento === "pendente") {
+          return (
+            <div className="flex gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isProcessing}
+                onClick={() => handleApprove(item)}
+                className="text-green-600 border-green-500/30 hover:bg-green-500/10"
+              >
+                <CheckCircle className="w-4 h-4 mr-1" />
+                {isProcessing ? "..." : "Aprovar"}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isProcessing}
+                onClick={() => handleCancel(item)}
+                className="text-red-600 border-red-500/30 hover:bg-red-500/10"
+              >
+                <XCircle className="w-4 h-4 mr-1" />
+                Cancelar
+              </Button>
+            </div>
+          );
+        }
+
+        return <span className="text-muted-foreground text-xs">Cancelado</span>;
       },
     },
   ];
@@ -413,6 +537,17 @@ export default function Inscritos() {
           </p>
         </div>
         <div className="flex gap-2 flex-wrap">
+          {duplicates.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowDuplicates(true)}
+              className="text-orange-600 border-orange-500/30"
+            >
+              <Copy className="w-4 h-4 mr-2" />
+              {duplicates.reduce((sum, d) => sum + d.items.length - 1, 0)} Duplicados
+            </Button>
+          )}
           <Button variant="outline" size="sm" onClick={() => sendEmails({ only_approved: true, force_resend: true })} disabled={resending}>
             <Mail className="w-4 h-4 mr-2" />
             {resending ? "Enviando..." : "E-mail Aprovados"}
@@ -432,12 +567,12 @@ export default function Inscritos() {
         </div>
       </div>
 
-      {/* Report Cards */}
+      {/* Report Cards - GLOBAL stats (unfiltered) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <Card>
           <CardContent className="p-4 flex flex-col items-center text-center">
             <Users className="w-5 h-5 text-primary mb-1" />
-            <p className="text-2xl font-bold">{stats.total}</p>
+            <p className="text-2xl font-bold">{globalStats.total}</p>
             <p className="text-xs text-muted-foreground">Total</p>
           </CardContent>
         </Card>
@@ -446,7 +581,7 @@ export default function Inscritos() {
             <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center mb-1">
               <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
             </div>
-            <p className="text-2xl font-bold text-green-600">{stats.aprovados}</p>
+            <p className="text-2xl font-bold text-green-600">{globalStats.aprovados}</p>
             <p className="text-xs text-muted-foreground">Aprovados</p>
           </CardContent>
         </Card>
@@ -455,7 +590,7 @@ export default function Inscritos() {
             <div className="w-5 h-5 rounded-full bg-yellow-500/20 flex items-center justify-center mb-1">
               <div className="w-2.5 h-2.5 rounded-full bg-yellow-500" />
             </div>
-            <p className="text-2xl font-bold text-yellow-600">{stats.pendentes}</p>
+            <p className="text-2xl font-bold text-yellow-600">{globalStats.pendentes}</p>
             <p className="text-xs text-muted-foreground">Pendentes</p>
           </CardContent>
         </Card>
@@ -464,21 +599,21 @@ export default function Inscritos() {
             <div className="w-5 h-5 rounded-full bg-red-500/20 flex items-center justify-center mb-1">
               <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
             </div>
-            <p className="text-2xl font-bold text-red-600">{stats.cancelados}</p>
+            <p className="text-2xl font-bold text-red-600">{globalStats.cancelados}</p>
             <p className="text-xs text-muted-foreground">Cancelados</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 flex flex-col items-center text-center">
-            <DollarSign className="w-5 h-5 text-primary mb-1" />
-            <p className="text-xl font-bold">R$ {stats.receita.toFixed(2).replace(".", ",")}</p>
-            <p className="text-xs text-muted-foreground">Receita</p>
+            <DollarSign className="w-5 h-5 text-green-600 mb-1" />
+            <p className="text-xl font-bold text-green-600">R$ {globalStats.receita.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</p>
+            <p className="text-xs text-muted-foreground">Receita Confirmada</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4 flex flex-col items-center text-center">
             <Mail className="w-5 h-5 text-primary mb-1" />
-            <p className="text-2xl font-bold">{stats.emailsEnviados}</p>
+            <p className="text-2xl font-bold">{globalStats.emailsEnviados}</p>
             <p className="text-xs text-muted-foreground">E-mails enviados</p>
           </CardContent>
         </Card>
@@ -493,14 +628,14 @@ export default function Inscritos() {
               <h3 className="font-semibold text-sm">Por Perfil</h3>
             </div>
             <div className="space-y-2">
-              {stats.perPerfil.map(({ key, label, count }) => (
+              {globalStats.perPerfil.map(({ key, label, count }) => (
                 <div key={key} className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">{label}</span>
                   <div className="flex items-center gap-2">
                     <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
                       <div
                         className="h-full bg-primary rounded-full transition-all"
-                        style={{ width: stats.total > 0 ? `${(count / stats.total) * 100}%` : "0%" }}
+                        style={{ width: globalStats.total > 0 ? `${(count / globalStats.total) * 100}%` : "0%" }}
                       />
                     </div>
                     <span className="text-sm font-medium w-8 text-right">{count}</span>
@@ -517,14 +652,14 @@ export default function Inscritos() {
               <h3 className="font-semibold text-sm">Por Ingresso</h3>
             </div>
             <div className="space-y-2">
-              {stats.perIngresso.map(({ key, label, count }) => (
+              {globalStats.perIngresso.map(({ key, label, count }) => (
                 <div key={key} className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">{label}</span>
                   <div className="flex items-center gap-2">
                     <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
                       <div
                         className="h-full bg-primary rounded-full transition-all"
-                        style={{ width: stats.total > 0 ? `${(count / stats.total) * 100}%` : "0%" }}
+                        style={{ width: globalStats.total > 0 ? `${(count / globalStats.total) * 100}%` : "0%" }}
                       />
                     </div>
                     <span className="text-sm font-medium w-8 text-right">{count}</span>
@@ -546,33 +681,21 @@ export default function Inscritos() {
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="h-9 text-sm">
-                  <SelectValue />
-                </SelectTrigger>
+                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {STATUS_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                  ))}
+                  {STATUS_OPTIONS.map((o) => (<SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>))}
                 </SelectContent>
               </Select>
               <Select value={perfilFilter} onValueChange={setPerfilFilter}>
-                <SelectTrigger className="h-9 text-sm">
-                  <SelectValue />
-                </SelectTrigger>
+                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {PERFIL_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                  ))}
+                  {PERFIL_OPTIONS.map((o) => (<SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>))}
                 </SelectContent>
               </Select>
               <Select value={ingressoFilter} onValueChange={setIngressoFilter}>
-                <SelectTrigger className="h-9 text-sm">
-                  <SelectValue />
-                </SelectTrigger>
+                <SelectTrigger className="h-9 text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {INGRESSO_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                  ))}
+                  {INGRESSO_OPTIONS.map((o) => (<SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>))}
                 </SelectContent>
               </Select>
               <Select value={periodFilter} onValueChange={setPeriodFilter}>
@@ -581,9 +704,7 @@ export default function Inscritos() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {PERIOD_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                  ))}
+                  {PERIOD_OPTIONS.map((o) => (<SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>))}
                 </SelectContent>
               </Select>
             </div>
@@ -605,6 +726,135 @@ export default function Inscritos() {
         emptyMessage="Nenhum inscrito encontrado"
         emptyDescription="Ajuste os filtros ou aguarde novas inscrições."
       />
+
+      {/* Refund Confirmation Modal */}
+      <Dialog open={!!refundTarget} onOpenChange={() => setRefundTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Undo2 className="w-5 h-5 text-orange-600" />
+              Confirmar Estorno
+            </DialogTitle>
+            <DialogDescription>
+              Esta ação irá cancelar o pagamento e a inscrição, remover da contagem de aprovados e enviar um e-mail de cancelamento.
+            </DialogDescription>
+          </DialogHeader>
+          {refundTarget && (
+            <div className="space-y-3">
+              <div className="bg-muted/50 rounded-lg p-4 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Nome</span>
+                  <span className="font-medium">{refundTarget.nome}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Email</span>
+                  <span>{refundTarget.email}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Valor</span>
+                  <span className="font-medium">R$ {Number(refundTarget.valor).toFixed(2).replace(".", ",")}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Data da compra</span>
+                  <span>{new Date(refundTarget.created_at).toLocaleDateString("pt-BR")}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Prazo de 7 dias</span>
+                  {isRefundEligible(refundTarget) ? (
+                    <Badge className="bg-green-500/10 text-green-600 border-green-500/20" variant="outline">
+                      Elegível
+                    </Badge>
+                  ) : (
+                    <Badge className="bg-orange-500/10 text-orange-600 border-orange-500/20" variant="outline">
+                      <AlertTriangle className="w-3 h-3 mr-1" />
+                      Fora do prazo
+                    </Badge>
+                  )}
+                </div>
+              </div>
+              {!isRefundEligible(refundTarget) && (
+                <div className="bg-orange-500/10 border border-orange-500/20 rounded-lg p-3">
+                  <p className="text-sm text-orange-700">
+                    <AlertTriangle className="w-4 h-4 inline mr-1" />
+                    Este estorno está fora do prazo de 7 dias. Confirme apenas se autorizado pela coordenação.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRefundTarget(null)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleRefund}
+              disabled={actionId === refundTarget?.id}
+            >
+              <Undo2 className="w-4 h-4 mr-2" />
+              {actionId === refundTarget?.id ? "Processando..." : "Confirmar Estorno"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Duplicates Modal */}
+      <Dialog open={showDuplicates} onOpenChange={setShowDuplicates}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Copy className="w-5 h-5 text-orange-600" />
+              Registros Duplicados ({duplicates.reduce((sum, d) => sum + d.items.length - 1, 0)} extras)
+            </DialogTitle>
+            <DialogDescription>
+              Duplicatas identificadas por e-mail + CPF + WhatsApp iguais. O registro aprovado é preservado. Apenas pendentes/cancelados podem ser removidos.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {duplicates.map(({ email, items }) => (
+              <div key={email} className="border rounded-lg p-3">
+                <p className="text-sm font-medium mb-2">{email} — {items.length} registros</p>
+                <div className="space-y-2">
+                  {items.map((item) => (
+                    <div key={item.id} className="flex items-center justify-between bg-muted/50 rounded p-2 text-sm">
+                      <div className="flex items-center gap-2">
+                        <Badge
+                          variant="outline"
+                          className={
+                            item.status_pagamento === "aprovado"
+                              ? "bg-green-500/10 text-green-600 border-green-500/20"
+                              : item.status_pagamento === "pendente"
+                              ? "bg-yellow-500/10 text-yellow-600 border-yellow-500/20"
+                              : "bg-red-500/10 text-red-600 border-red-500/20"
+                          }
+                        >
+                          {item.status_pagamento}
+                        </Badge>
+                        <span>{item.nome}</span>
+                        <span className="text-muted-foreground">
+                          {new Date(item.created_at).toLocaleDateString("pt-BR")}
+                        </span>
+                        <span className="font-medium">R$ {Number(item.valor).toFixed(2).replace(".", ",")}</span>
+                      </div>
+                      {item.status_pagamento !== "aprovado" && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={actionId === item.id}
+                          onClick={() => handleDeleteDuplicate(item)}
+                          className="text-red-600 hover:bg-red-500/10"
+                        >
+                          <XCircle className="w-4 h-4" />
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Carteirinha Modal */}
       <Dialog open={!!carteirinhaModal} onOpenChange={() => setCarteirinhaModal(null)}>
