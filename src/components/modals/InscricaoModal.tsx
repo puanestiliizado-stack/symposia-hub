@@ -53,6 +53,7 @@ export function InscricaoModal({
   lotInfo,
 }: InscricaoModalProps) {
   const [loading, setLoading] = useState(false);
+  const [showCracha, setShowCracha] = useState(false);
   const [hasCarteirinha, setHasCarteirinha] = useState(false);
   const [carteirinhaName, setCarteirinhaName] = useState<string | null>(null);
   const carteirinhaFileRef = useRef<File | null>(null);
@@ -82,6 +83,7 @@ export function InscricaoModal({
       setHasCarteirinha(false);
       setCarteirinhaName(null);
       carteirinhaFileRef.current = null;
+      setShowCracha(false);
     }
   }, [open, preSelectedTicket]);
 
@@ -397,6 +399,34 @@ export function InscricaoModal({
               className="h-12 rounded-xl text-base"
             />
           </div>
+
+          {/* Collapsible nome no crachá */}
+          {!showCracha && (
+            <button
+              type="button"
+              onClick={() => setShowCracha(true)}
+              className="text-xs text-primary hover:underline text-left -mt-1"
+            >
+              + Personalizar nome no crachá
+            </button>
+          )}
+          {showCracha && (
+            <div className="space-y-1 animate-fade-in">
+              <Label htmlFor="insc-cracha" className="text-sm font-medium text-muted-foreground">
+                Nome no crachá <span className="text-muted-foreground/60 text-xs font-normal">(máx. 20 caracteres)</span>
+              </Label>
+              <Input
+                id="insc-cracha"
+                placeholder="Como deseja ser chamado"
+                value={formData.nome_cracha}
+                onChange={(e) =>
+                  setFormData({ ...formData, nome_cracha: e.target.value })
+                }
+                maxLength={20}
+                className="h-12 rounded-xl text-base"
+              />
+            </div>
+          )}
 
           {/* E-mail */}
           <div className="space-y-1">
