@@ -168,18 +168,16 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
                   ))}
                 </ul>
 
-                <a
-                  href={PURCHASE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`w-full py-5 sm:py-7 text-sm sm:text-base font-semibold rounded-2xl transition-all duration-500 flex items-center justify-center gap-2 ${
+                <button
+                  onClick={() => onSelect(key)}
+                  className={`w-full py-5 sm:py-7 text-sm sm:text-base font-semibold rounded-2xl transition-all duration-500 flex items-center justify-center gap-2 cursor-pointer ${
                     key === "vip"
                       ? "bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-amber-950 hover:shadow-[0_8px_30px_-6px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1"
                       : "border-2 border-border hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-lg hover:-translate-y-1"
                   }`}
                 >
                   {key === "vip" ? "🎉 Quero garantir minha vaga" : "Quero participar do simpósio"}
-                </a>
+                </button>
               </CardContent>
 
               {key === "vip" && (
