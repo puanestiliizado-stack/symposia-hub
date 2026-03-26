@@ -53,6 +53,7 @@ export function InscricaoModal({
   lotInfo,
 }: InscricaoModalProps) {
   const [loading, setLoading] = useState(false);
+  const [showCracha, setShowCracha] = useState(false);
   const [hasCarteirinha, setHasCarteirinha] = useState(false);
   const [carteirinhaName, setCarteirinhaName] = useState<string | null>(null);
   const carteirinhaFileRef = useRef<File | null>(null);
