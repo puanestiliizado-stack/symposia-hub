@@ -1,6 +1,6 @@
 import { Instagram, Mail, MessageCircle } from "lucide-react";
 
-const PURCHASE_URL = "https://simpósio-piteaetdah.com.br";
+
 const SUPPORT_WHATSAPP = "https://wa.me/5586999077363?text=Ol%C3%A1,%20preciso%20de%20suporte%20sobre%20o%20simp%C3%B3sio.";
 
 export function Footer() {
@@ -117,9 +117,7 @@ export function Footer() {
 
             <div className="mt-6">
               <a
-                href={PURCHASE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/#ingressos"
                 className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-5 py-2.5 rounded-xl transition-colors text-sm"
               >
                 Quero fazer minha inscrição

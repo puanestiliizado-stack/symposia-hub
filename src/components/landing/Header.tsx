@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
-const PURCHASE_URL = "https://simpósio-piteaetdah.com.br";
+
 const SUPPORT_WHATSAPP = "https://wa.me/5586999077363?text=Ol%C3%A1,%20preciso%20de%20suporte%20sobre%20o%20simp%C3%B3sio.";
 
 interface HeaderProps {
@@ -102,14 +102,12 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
             </Link>
           )}
 
-          <a
-            href={PURCHASE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="h-9 rounded-xl px-5 text-sm font-bold bg-white text-primary hover:bg-white/90 shadow-lg hover:shadow-xl transition-all duration-500 hover:-translate-y-0.5 border-2 border-white inline-flex items-center"
+          <button
+            onClick={onInscricaoClick}
+            className="h-9 rounded-xl px-5 text-sm font-bold bg-white text-primary hover:bg-white/90 shadow-lg hover:shadow-xl transition-all duration-500 hover:-translate-y-0.5 border-2 border-white inline-flex items-center cursor-pointer"
           >
             Quero me inscrever
-          </a>
+          </button>
         </nav>
 
         {/* Mobile Menu Button */}
@@ -165,15 +163,12 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
             )}
 
             <div className="flex flex-col gap-3 pt-4 mt-2 border-t border-border">
-              <a
-                href={PURCHASE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold bg-primary text-primary-foreground shadow-lg"
-                onClick={() => setIsMenuOpen(false)}
+              <button
+                className="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold bg-primary text-primary-foreground shadow-lg cursor-pointer"
+                onClick={() => { setIsMenuOpen(false); onInscricaoClick(); }}
               >
                 Quero garantir minha vaga
-              </a>
+              </button>
             </div>
           </nav>
         </div>

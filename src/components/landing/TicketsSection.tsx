@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Check, Sparkles } from "lucide-react";
 import { TICKET_TYPES } from "@/lib/constants";
 
-const PURCHASE_URL = "https://simpósio-piteaetdah.com.br";
+
 
 interface LotInfo {
   lot: number;
@@ -168,18 +168,16 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
                   ))}
                 </ul>
 
-                <a
-                  href={PURCHASE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`w-full py-5 sm:py-7 text-sm sm:text-base font-semibold rounded-2xl transition-all duration-500 flex items-center justify-center gap-2 ${
+                <button
+                  onClick={() => onSelect(key)}
+                  className={`w-full py-5 sm:py-7 text-sm sm:text-base font-semibold rounded-2xl transition-all duration-500 flex items-center justify-center gap-2 cursor-pointer ${
                     key === "vip"
                       ? "bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-amber-950 hover:shadow-[0_8px_30px_-6px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1"
                       : "border-2 border-border hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-lg hover:-translate-y-1"
                   }`}
                 >
                   {key === "vip" ? "🎉 Quero garantir minha vaga" : "Quero participar do simpósio"}
-                </a>
+                </button>
               </CardContent>
 
               {key === "vip" && (
@@ -201,14 +199,12 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
             <p className="text-sm text-muted-foreground mb-4">
               Aproveite o desconto exclusivo pagando via PIX na categoria Geral.
             </p>
-            <a
-              href={PURCHASE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 py-3 rounded-xl transition-colors text-sm shadow-lg"
+            <button
+              onClick={() => onSelect("vip")}
+              className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 py-3 rounded-xl transition-colors text-sm shadow-lg cursor-pointer"
             >
               Quero aproveitar essa oportunidade
-            </a>
+            </button>
           </div>
         </div>
 

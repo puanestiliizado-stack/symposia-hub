@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { MapPin, Calendar, Users, Zap, ArrowRight } from "lucide-react";
 import heroBackground from "@/assets/hero-background.png";
 
-const PURCHASE_URL = "https://simpósio-piteaetdah.com.br";
+
 
 interface HeroSectionProps {
   onInscricaoClick: () => void;
@@ -116,15 +116,13 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
             className="flex flex-col items-center gap-4 mb-8 sm:mb-12 animate-fade-up"
             style={{ animationDelay: "0.4s" }}
           >
-            <a
-              href={PURCHASE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="h-14 sm:h-16 px-8 sm:px-12 text-base sm:text-lg font-bold rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-amber-950 hover:shadow-[0_8px_30px_-4px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1 transition-all duration-500 group inline-flex items-center"
+            <button
+              onClick={onInscricaoClick}
+              className="h-14 sm:h-16 px-8 sm:px-12 text-base sm:text-lg font-bold rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-amber-950 hover:shadow-[0_8px_30px_-4px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1 transition-all duration-500 group inline-flex items-center cursor-pointer"
             >
               Quero garantir minha vaga
               <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-            </a>
+            </button>
 
             {/* Urgency line */}
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-xs sm:text-sm">
