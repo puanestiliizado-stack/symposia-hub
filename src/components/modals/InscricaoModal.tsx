@@ -83,6 +83,7 @@ export function InscricaoModal({
       setHasCarteirinha(false);
       setCarteirinhaName(null);
       carteirinhaFileRef.current = null;
+      setShowCracha(false);
     }
   }, [open, preSelectedTicket]);
 
