@@ -117,9 +117,7 @@ export function Footer() {
 
             <div className="mt-6">
               <a
-                href={PURCHASE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/#ingressos"
                 className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-5 py-2.5 rounded-xl transition-colors text-sm"
               >
                 Quero fazer minha inscrição

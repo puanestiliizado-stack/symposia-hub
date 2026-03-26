@@ -163,15 +163,12 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
             )}
 
             <div className="flex flex-col gap-3 pt-4 mt-2 border-t border-border">
-              <a
-                href={PURCHASE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold bg-primary text-primary-foreground shadow-lg"
-                onClick={() => setIsMenuOpen(false)}
+              <button
+                className="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold bg-primary text-primary-foreground shadow-lg cursor-pointer"
+                onClick={() => { setIsMenuOpen(false); onInscricaoClick(); }}
               >
                 Quero garantir minha vaga
-              </a>
+              </button>
             </div>
           </nav>
         </div>

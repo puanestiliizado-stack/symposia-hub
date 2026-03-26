@@ -199,14 +199,12 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
             <p className="text-sm text-muted-foreground mb-4">
               Aproveite o desconto exclusivo pagando via PIX na categoria Geral.
             </p>
-            <a
-              href={PURCHASE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 py-3 rounded-xl transition-colors text-sm shadow-lg"
+            <button
+              onClick={() => onSelect("vip")}
+              className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 py-3 rounded-xl transition-colors text-sm shadow-lg cursor-pointer"
             >
               Quero aproveitar essa oportunidade
-            </a>
+            </button>
           </div>
         </div>
 
