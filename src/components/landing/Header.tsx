@@ -102,14 +102,12 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
             </Link>
           )}
 
-          <a
-            href={PURCHASE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="h-9 rounded-xl px-5 text-sm font-bold bg-white text-primary hover:bg-white/90 shadow-lg hover:shadow-xl transition-all duration-500 hover:-translate-y-0.5 border-2 border-white inline-flex items-center"
+          <button
+            onClick={onInscricaoClick}
+            className="h-9 rounded-xl px-5 text-sm font-bold bg-white text-primary hover:bg-white/90 shadow-lg hover:shadow-xl transition-all duration-500 hover:-translate-y-0.5 border-2 border-white inline-flex items-center cursor-pointer"
           >
             Quero me inscrever
-          </a>
+          </button>
         </nav>
 
         {/* Mobile Menu Button */}
