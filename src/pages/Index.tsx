@@ -9,6 +9,7 @@ import { ScheduleSection } from "@/components/landing/ScheduleSection";
 import { TicketsSection } from "@/components/landing/TicketsSection";
 import { EventInfoSection } from "@/components/landing/EventInfoSection";
 import { PartnersSection } from "@/components/landing/PartnersSection";
+import { FAQSection } from "@/components/landing/FAQSection";
 import { Footer } from "@/components/landing/Footer";
 import { LeadModal } from "@/components/modals/LeadModal";
 import { InscricaoModal } from "@/components/modals/InscricaoModal";
@@ -44,6 +45,7 @@ const Index = () => {
         <TicketsSection onSelect={handleTicketSelect} lotInfo={lotInfo} />
         <EventInfoSection />
         <PartnersSection />
+        <FAQSection />
       </main>
 
       <Footer />
