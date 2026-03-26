@@ -400,7 +400,7 @@ export function InscricaoModal({
           </div>
 
           {/* Collapsible nome no crachá */}
-          {!showCracha ? (
+          {!showCracha && (
             <button
               type="button"
               onClick={() => setShowCracha(true)}
@@ -408,7 +408,8 @@ export function InscricaoModal({
             >
               + Personalizar nome no crachá
             </button>
-          ) : (
+          )}
+          {showCracha && (
             <div className="space-y-1 animate-fade-in">
               <Label htmlFor="insc-cracha" className="text-sm font-medium text-muted-foreground">
                 Nome no crachá <span className="text-muted-foreground/60 text-xs font-normal">(máx. 20 caracteres)</span>
@@ -424,7 +425,7 @@ export function InscricaoModal({
                 className="h-12 rounded-xl text-base"
               />
             </div>
-          )
+          )}
 
           {/* E-mail */}
           <div className="space-y-1">
