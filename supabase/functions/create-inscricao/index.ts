@@ -149,7 +149,7 @@ serve(async (req) => {
     const { count: totalSold } = await supabase
       .from("inscritos")
       .select("id", { count: "exact", head: true })
-      .neq("status_pagamento", "cancelado");
+      .eq("status_pagamento", "aprovado");
 
     const valor = getServerPrice(totalSold || 0, tipo_ingresso);
 

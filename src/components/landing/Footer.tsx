@@ -1,19 +1,19 @@
-import { Instagram, Mail } from "lucide-react";
+import { Instagram, Mail, MessageCircle } from "lucide-react";
+
+const PURCHASE_URL = "https://simpósio-piteaetdah.com.br";
+const SUPPORT_WHATSAPP = "https://wa.me/5586999077363?text=Ol%C3%A1,%20preciso%20de%20suporte%20sobre%20o%20simp%C3%B3sio.";
 
 export function Footer() {
   return (
     <footer className="relative bg-foreground text-background py-20 overflow-hidden">
-      {/* Decorative gradient */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-background/20 to-transparent" />
-      
-      {/* Subtle pattern */}
       <div className="absolute inset-0 opacity-5" style={{
         backgroundImage: `radial-gradient(circle at 2px 2px, white 1px, transparent 1px)`,
         backgroundSize: '48px 48px'
       }} />
       
       <div className="container-custom px-4 sm:px-6 relative">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-10 lg:gap-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10 lg:gap-12">
           {/* Brand */}
           <div className="space-y-4 sm:space-y-6 sm:col-span-2 md:col-span-1">
             <div className="flex items-center gap-3">
@@ -52,7 +52,52 @@ export function Footer() {
                   Ingressos
                 </a>
               </li>
+              <li>
+                <a href="#faq" className="hover:text-background transition-colors duration-300 flex items-center gap-2 group">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary group-hover:scale-150 transition-transform duration-300" />
+                  FAQ
+                </a>
+              </li>
             </ul>
+          </div>
+
+          {/* Suporte */}
+          <div>
+            <h4 className="font-semibold mb-4 sm:mb-6 text-base sm:text-lg">Suporte</h4>
+            <ul className="space-y-3 sm:space-y-4 text-background/70 text-sm sm:text-base">
+              <li>
+                <a
+                  href={SUPPORT_WHATSAPP}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-background transition-colors duration-300 flex items-center gap-2 group"
+                >
+                  <MessageCircle className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                  WhatsApp: (86) 99907-7363
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="mailto:atendimento_simposio@hotmail.com" 
+                  className="hover:text-background transition-colors duration-300 flex items-center gap-2 group"
+                >
+                  <Mail className="w-4 h-4 group-hover:scale-110 transition-transform" />
+                  E-mail
+                </a>
+              </li>
+            </ul>
+
+            <div className="mt-6">
+              <a
+                href={SUPPORT_WHATSAPP}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-xl transition-colors text-sm"
+              >
+                <MessageCircle className="w-4 h-4" />
+                Quero falar com o suporte
+              </a>
+            </div>
           </div>
 
           {/* Social */}
@@ -68,12 +113,16 @@ export function Footer() {
               >
                 <Instagram className="w-4 sm:w-5 h-4 sm:h-5 group-hover:scale-110 transition-transform duration-300" />
               </a>
-              <a 
-                href="mailto:atendimento_simposio@hotmail.com" 
-                className="w-10 sm:w-12 h-10 sm:h-12 rounded-xl bg-background/10 flex items-center justify-center hover:bg-primary hover:shadow-lg transition-all duration-500 hover:-translate-y-1 group"
-                aria-label="Email atendimento_simposio@hotmail.com"
+            </div>
+
+            <div className="mt-6">
+              <a
+                href={PURCHASE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-5 py-2.5 rounded-xl transition-colors text-sm"
               >
-                <Mail className="w-4 sm:w-5 h-4 sm:h-5 group-hover:scale-110 transition-transform duration-300" />
+                Quero fazer minha inscrição
               </a>
             </div>
           </div>

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { MapPin, Calendar, Users, Zap, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import heroBackground from "@/assets/hero-background.png";
+
+const PURCHASE_URL = "https://simpósio-piteaetdah.com.br";
 
 interface HeroSectionProps {
   onInscricaoClick: () => void;
@@ -115,20 +116,21 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
             className="flex flex-col items-center gap-4 mb-8 sm:mb-12 animate-fade-up"
             style={{ animationDelay: "0.4s" }}
           >
-            <Button
-              onClick={onInscricaoClick}
-              size="lg"
-              className="h-14 sm:h-16 px-8 sm:px-12 text-base sm:text-lg font-bold rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-amber-950 hover:shadow-[0_8px_30px_-4px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1 transition-all duration-500 group"
+            <a
+              href={PURCHASE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="h-14 sm:h-16 px-8 sm:px-12 text-base sm:text-lg font-bold rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-amber-950 hover:shadow-[0_8px_30px_-4px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1 transition-all duration-500 group inline-flex items-center"
             >
               Quero garantir minha vaga
               <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-            </Button>
+            </a>
 
             {/* Urgency line */}
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-xs sm:text-sm">
               <span className="inline-flex items-center gap-1.5 text-emerald-300 font-semibold">
                 <Zap className="w-3.5 h-3.5" />
-                15% OFF no PIX
+                15% OFF no PIX (Público Geral)
               </span>
               <span className="hidden sm:block w-1 h-1 rounded-full bg-white/30" />
               <span className="text-white/60">
@@ -141,7 +143,7 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
                 <>
                   <span className="hidden sm:block w-1 h-1 rounded-full bg-white/30" />
                   <span className="text-amber-300/90 font-medium">
-                    Restam {lotInfo.remainingInLot} vagas neste valor
+                    Vagas limitadas neste valor
                   </span>
                 </>
               )}

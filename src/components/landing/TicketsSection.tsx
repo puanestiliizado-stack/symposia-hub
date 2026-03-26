@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Check, Crown, Sparkles } from "lucide-react";
+import { Check, Sparkles } from "lucide-react";
 import { TICKET_TYPES } from "@/lib/constants";
-import confetti from "canvas-confetti";
+
+const PURCHASE_URL = "https://simpósio-piteaetdah.com.br";
 
 interface LotInfo {
   lot: number;
@@ -36,77 +37,7 @@ const features = {
   ],
 };
 
-const triggerVIPConfetti = () => {
-  const duration = 3000;
-  const animationEnd = Date.now() + duration;
-  const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
-
-  const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
-
-  const interval = window.setInterval(() => {
-    const timeLeft = animationEnd - Date.now();
-
-    if (timeLeft <= 0) {
-      return clearInterval(interval);
-    }
-
-    const particleCount = 50 * (timeLeft / duration);
-
-    // Confetti from left
-    confetti({
-      ...defaults,
-      particleCount,
-      origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
-      colors: ['#FFD700', '#FFA500', '#FF6347', '#4169E1', '#32CD32'],
-    });
-
-    // Confetti from right
-    confetti({
-      ...defaults,
-      particleCount,
-      origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
-      colors: ['#FFD700', '#FFA500', '#FF6347', '#4169E1', '#32CD32'],
-    });
-  }, 250);
-
-  // Initial burst from center
-  confetti({
-    particleCount: 100,
-    spread: 70,
-    origin: { y: 0.6 },
-    colors: ['#FFD700', '#FFA500', '#FFEC8B', '#FFE4B5'],
-    zIndex: 9999,
-  });
-
-  // Star-shaped confetti
-  setTimeout(() => {
-    confetti({
-      particleCount: 50,
-      angle: 60,
-      spread: 55,
-      origin: { x: 0 },
-      colors: ['#FFD700', '#FFA500'],
-      shapes: ['circle'],
-      zIndex: 9999,
-    });
-    confetti({
-      particleCount: 50,
-      angle: 120,
-      spread: 55,
-      origin: { x: 1 },
-      colors: ['#FFD700', '#FFA500'],
-      shapes: ['circle'],
-      zIndex: 9999,
-    });
-  }, 200);
-};
-
 export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
-  const handleSelect = (key: keyof typeof TICKET_TYPES) => {
-    triggerVIPConfetti();
-    onSelect(key);
-  };
-
   return (
     <section id="ingressos" className="section-padding relative overflow-hidden">
       {/* Background */}
@@ -164,16 +95,12 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
 
               {key === "vip" && (
                 <>
-                  {/* Top gradient line - Golden */}
                   <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 rounded-t-3xl" />
-
-                  {/* Golden glow effect */}
                   <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-40 h-40 bg-amber-400/20 rounded-full blur-3xl" />
                 </>
               )}
 
               <CardHeader className="text-center pb-6 sm:pb-8 pt-10 sm:pt-12 relative">
-                {/* Icon background */}
                 <div className={`w-14 sm:w-16 h-14 sm:h-16 mx-auto mb-4 sm:mb-6 rounded-2xl flex items-center justify-center ${
                   key === "vip"
                     ? "bg-gradient-to-br from-amber-400/20 to-yellow-300/20"
@@ -188,8 +115,6 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
                   {ticket.name}
                 </h3>
                 <p className="text-xs sm:text-sm text-muted-foreground mt-2 leading-relaxed px-2">{ticket.description}</p>
-
-
 
                 <div className="pt-6 sm:pt-8 pb-2">
                   <div className="flex items-baseline justify-center gap-1">
@@ -215,7 +140,6 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
               </CardHeader>
 
               <CardContent className="pt-0 pb-8 sm:pb-10 px-4 sm:px-8">
-                {/* Divider */}
                 <div className={`h-px w-full mb-6 sm:mb-8 ${
                   key === "vip" 
                     ? "bg-gradient-to-r from-transparent via-amber-400/50 to-transparent"
@@ -227,7 +151,6 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
                     <li 
                       key={i} 
                       className="flex items-start gap-3 sm:gap-4 text-xs sm:text-sm group/item"
-                      style={{ animationDelay: `${(index * 0.1) + (i * 0.05)}s` }}
                     >
                       <div className={`w-5 sm:w-6 h-5 sm:h-6 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300 ${
                         key === "vip"
@@ -245,23 +168,20 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
                   ))}
                 </ul>
 
-                <Button 
-                  className={`w-full py-5 sm:py-7 text-sm sm:text-base font-semibold rounded-2xl transition-all duration-500 group/btn ${
+                <a
+                  href={PURCHASE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`w-full py-5 sm:py-7 text-sm sm:text-base font-semibold rounded-2xl transition-all duration-500 flex items-center justify-center gap-2 ${
                     key === "vip"
                       ? "bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-amber-950 hover:shadow-[0_8px_30px_-6px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1"
-                      : "hover:shadow-lg hover:-translate-y-1 hover:bg-primary hover:text-primary-foreground"
+                      : "border-2 border-border hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-lg hover:-translate-y-1"
                   }`}
-                  variant={key === "vip" ? "default" : "outline"}
-                  onClick={() => handleSelect(key)}
                 >
-                  <span className="relative z-10 flex items-center gap-2">
-                    {key === "vip" && <span>🎉</span>}
-                    Selecionar
-                  </span>
-                </Button>
+                  {key === "vip" ? "🎉 Quero garantir minha vaga" : "Quero participar do simpósio"}
+                </a>
               </CardContent>
 
-              {/* Bottom decorative element for VIP */}
               {key === "vip" && (
                 <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 rounded-b-3xl" />
               )}
@@ -269,28 +189,25 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
           ))}
         </div>
 
-        {/* PIX Promo Banner */}
+        {/* PIX Promo Banner - only for Geral */}
         <div 
           className="mt-10 max-w-2xl mx-auto animate-fade-up"
           style={{ animationDelay: "0.5s" }}
         >
           <div className="bg-gradient-to-r from-green-500/10 via-emerald-500/10 to-green-500/10 border border-green-500/20 rounded-2xl p-5 sm:p-6 text-center">
             <p className="text-base sm:text-lg font-bold text-foreground mb-1">
-              💰 15% OFF no PIX — somente até 25/03!
+              💰 15% OFF no PIX — somente para Público Geral
             </p>
             <p className="text-sm text-muted-foreground mb-4">
-              Aproveite o desconto exclusivo pagando via PIX. Promoção por tempo limitado!
+              Aproveite o desconto exclusivo pagando via PIX na categoria Geral.
             </p>
             <a
-              href={`https://wa.me/5586981937107?text=${encodeURIComponent(
-                "🧠 II Simpósio TEA & TDAH — 15% OFF no PIX! Aproveite até 25/03. Inscreva-se: " + window.location.origin
-              )}`}
+              href={PURCHASE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors text-sm"
+              className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 py-3 rounded-xl transition-colors text-sm shadow-lg"
             >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-              Enviar no WhatsApp
+              Quero aproveitar essa oportunidade
             </a>
           </div>
         </div>
