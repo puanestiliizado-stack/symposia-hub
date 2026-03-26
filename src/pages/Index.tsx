@@ -35,7 +35,7 @@ const Index = () => {
       />
       
       <main>
-        <HeroSection />
+        <HeroSection onInscricaoClick={() => setInscricaoModalOpen(true)} lotInfo={lotInfo} />
         <AudienceSection />
         <AboutSection />
         <StatsSection />
