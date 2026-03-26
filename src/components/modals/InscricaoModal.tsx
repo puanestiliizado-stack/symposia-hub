@@ -555,14 +555,16 @@ export function InscricaoModal({
 
           {/* Urgency + PIX badges */}
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2.5 py-1 rounded-full">
-              <Zap className="w-3 h-3" />
-              15% OFF no PIX
-            </span>
+            {formData.tipo_ingresso === "vip" && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2.5 py-1 rounded-full">
+                <Zap className="w-3 h-3" />
+                15% OFF no PIX
+              </span>
+            )}
             {lotInfo.remainingInLot <= 50 && !lotInfo.soldOut && (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-500/10 px-2.5 py-1 rounded-full">
                 <Sparkles className="w-3 h-3" />
-                Restam {lotInfo.remainingInLot} vagas
+                Vagas limitadas
               </span>
             )}
           </div>
