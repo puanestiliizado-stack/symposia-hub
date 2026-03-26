@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { MapPin, Calendar, Users, Zap, ArrowRight } from "lucide-react";
 import heroBackground from "@/assets/hero-background.png";
 
-const PURCHASE_URL = "https://simpósio-piteaetdah.com.br";
+
 
 interface HeroSectionProps {
   onInscricaoClick: () => void;

@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Check, Sparkles } from "lucide-react";
 import { TICKET_TYPES } from "@/lib/constants";
 
-const PURCHASE_URL = "https://simpósio-piteaetdah.com.br";
+
 
 interface LotInfo {
   lot: number;
