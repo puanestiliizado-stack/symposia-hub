@@ -169,7 +169,12 @@ export default function Checkout() {
     );
   }
 
-  const ticket = TICKET_TYPES[inscrito.tipo_ingresso as keyof typeof TICKET_TYPES];
+  if (!inscrito) {
+    navigate("/");
+    return null;
+  }
+
+  const ticket = TICKET_TYPES[inscrito.tipo_ingresso as keyof typeof TICKET_TYPES] || TICKET_TYPES.vip;
   const basePrice = inscrito.tipo_ingresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice;
   
   const PIX_DISCOUNT_PERCENT = 15;

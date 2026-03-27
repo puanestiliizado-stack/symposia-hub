@@ -500,7 +500,13 @@ export function InscricaoModal({
               <SelectTrigger id="insc-perfil" className="h-12 rounded-xl text-base">
                 <SelectValue placeholder="Selecione seu perfil" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent
+                position="popper"
+                side="bottom"
+                align="start"
+                className="z-[9999]"
+                sideOffset={4}
+              >
                 {Object.entries(PERFIL_LABELS).map(([key, label]) => (
                   <SelectItem key={key} value={key}>
                     {label}
