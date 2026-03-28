@@ -113,7 +113,7 @@ export function PartnersSection() {
                     }}
                   >
                     <img
-                      src="/images/ladob-logo.png"
+                      src="/images/ladob-logo.jpg"
                       alt="Logo Lado B"
                       loading="lazy"
                       decoding="async"
