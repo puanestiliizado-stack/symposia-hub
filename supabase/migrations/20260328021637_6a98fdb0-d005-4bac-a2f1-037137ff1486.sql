@@ -1,0 +1,6 @@
+REVOKE INSERT, UPDATE, DELETE ON public.user_roles FROM anon;
+REVOKE INSERT, UPDATE, DELETE ON public.cupons FROM anon;
+REVOKE INSERT, UPDATE, DELETE ON public.leads FROM anon;
+REVOKE INSERT, UPDATE, DELETE ON public.pagamentos FROM anon;
+REVOKE INSERT, UPDATE, DELETE ON public.inscritos FROM anon;
+REVOKE INSERT, UPDATE, DELETE ON public.profiles FROM anon;
