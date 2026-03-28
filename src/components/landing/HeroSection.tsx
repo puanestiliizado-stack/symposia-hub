@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { MapPin, Calendar, Users, Zap, ArrowRight } from "lucide-react";
-import heroBackground from "@/assets/hero-background.png";
+import heroBackground from "@/assets/hero-background.jpg";
 
 
 
