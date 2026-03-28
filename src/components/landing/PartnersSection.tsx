@@ -73,6 +73,8 @@ export function PartnersSection() {
                 <img
                   src="/images/partners/parceiros-banner.jpeg"
                   alt="Realização: Lado B, Co-Produção: Evolue Marketing, ETI Brinquedos, Apoio: Casa Massa, Casa Segura, ServControl, Mayanna Magalhães, Trade Comunicação, X Brasil"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-auto object-contain"
                 />
               </div>
