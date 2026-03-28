@@ -63,6 +63,10 @@ export function SpeakersSection() {
                     <img
                       src={speaker.image}
                       alt={speaker.name}
+                      loading="lazy"
+                      decoding="async"
+                      width={400}
+                      height={400}
                       className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110"
                     />
                     {/* Gradient overlay on hover */}
