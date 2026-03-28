@@ -56,6 +56,8 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
           alt=""
           className="w-full h-full object-cover"
           aria-hidden="true"
+          fetchPriority="high"
+          decoding="async"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-primary/90 via-primary/80 to-primary/95" />
         <div className="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-accent/10" />
