@@ -1,15 +1,24 @@
 import { useState } from "react";
 import { Header } from "@/components/landing/Header";
+import { UrgencyBar } from "@/components/landing/UrgencyBar";
 import { HeroSection } from "@/components/landing/HeroSection";
+import { SocialProofSection } from "@/components/landing/SocialProofSection";
 import { AudienceSection } from "@/components/landing/AudienceSection";
+import { WhyTodaySection } from "@/components/landing/WhyTodaySection";
 import { AboutSection } from "@/components/landing/AboutSection";
+import { DesireSection } from "@/components/landing/DesireSection";
 import { StatsSection } from "@/components/landing/StatsSection";
 import { SpeakersSection } from "@/components/landing/SpeakersSection";
 import { ScheduleSection } from "@/components/landing/ScheduleSection";
+import { BenefitsSection } from "@/components/landing/BenefitsSection";
+import { ScarcitySection } from "@/components/landing/ScarcitySection";
 import { TicketsSection } from "@/components/landing/TicketsSection";
+import { PreCheckoutSection } from "@/components/landing/PreCheckoutSection";
 import { EventInfoSection } from "@/components/landing/EventInfoSection";
 import { PartnersSection } from "@/components/landing/PartnersSection";
 import { FAQSection } from "@/components/landing/FAQSection";
+import { FinalCTASection } from "@/components/landing/FinalCTASection";
+import { ConversionStrip } from "@/components/landing/ConversionStrip";
 import { Footer } from "@/components/landing/Footer";
 import { LeadModal } from "@/components/modals/LeadModal";
 import { InscricaoModal } from "@/components/modals/InscricaoModal";
@@ -28,24 +37,49 @@ const Index = () => {
     setInscricaoModalOpen(true);
   };
 
+  const openInscricao = () => setInscricaoModalOpen(true);
+
   return (
     <div className="min-h-screen bg-background">
+      <UrgencyBar remainingInLot={lotInfo.remainingInLot} soldOut={lotInfo.soldOut} />
       <Header 
         onLeadClick={() => setLeadModalOpen(true)} 
-        onInscricaoClick={() => setInscricaoModalOpen(true)} 
+        onInscricaoClick={openInscricao} 
       />
       
       <main>
-        <HeroSection onInscricaoClick={() => setInscricaoModalOpen(true)} lotInfo={lotInfo} />
+        <HeroSection onInscricaoClick={openInscricao} lotInfo={lotInfo} />
+        <SocialProofSection onInscricaoClick={openInscricao} />
+        
+        <ConversionStrip text="Lote atual por tempo limitado" onClick={openInscricao} />
+        
         <AudienceSection />
+        <WhyTodaySection onInscricaoClick={openInscricao} />
+        
+        <DesireSection />
+        
+        <ConversionStrip text="Garanta sua participação hoje" onClick={openInscricao} />
+        
         <AboutSection />
         <StatsSection />
         <SpeakersSection />
         <ScheduleSection />
+        
+        <ConversionStrip text="Procura alta nesta reta final" onClick={openInscricao} />
+        
+        <BenefitsSection />
+        <ScarcitySection onInscricaoClick={openInscricao} />
+        
         <TicketsSection onSelect={handleTicketSelect} lotInfo={lotInfo} />
+        <PreCheckoutSection onInscricaoClick={openInscricao} />
+        
         <EventInfoSection />
         <PartnersSection />
+        
+        <ConversionStrip text="Sua vaga pode não estar disponível depois" onClick={openInscricao} />
+        
         <FAQSection />
+        <FinalCTASection onInscricaoClick={openInscricao} />
       </main>
 
       <Footer />

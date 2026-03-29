@@ -10,6 +10,18 @@ const SUPPORT_WHATSAPP = "https://wa.me/5586999077363?text=Ol%C3%A1,%20preciso%2
 
 const faqs = [
   {
+    question: "Ainda dá tempo de me inscrever?",
+    answer: "Sim, enquanto houver vagas disponíveis no lote atual.",
+  },
+  {
+    question: "Posso deixar para depois?",
+    answer: "Pode, mas o risco é pagar mais caro ou encontrar menos disponibilidade.",
+  },
+  {
+    question: "Por que garantir agora?",
+    answer: "Porque a decisão antecipada protege sua vaga e evita imprevistos de última hora.",
+  },
+  {
     question: "Para quem é o simpósio?",
     answer:
       "O simpósio é voltado para pais, mães, responsáveis, profissionais, estudantes e pessoas interessadas em ampliar seus conhecimentos sobre TEA e TDAH.",
@@ -30,34 +42,14 @@ const faqs = [
       "Não. O desconto de 15% no Pix é válido somente para o público geral. Para estudante, permanece o valor específico já definido para essa categoria.",
   },
   {
-    question: "Posso falar com o suporte se tiver dúvidas no pagamento?",
-    answer:
-      "Sim. Se tiver qualquer dúvida sobre inscrição, pagamento ou acesso, entre em contato com o suporte pelo WhatsApp: +55 86 99907-7363.",
-  },
-  {
     question: "Posso pedir estorno da minha inscrição?",
     answer:
       "Sim. Solicitações de estorno podem ser feitas em até 7 dias corridos após a compra.",
   },
   {
-    question: "Depois de 7 dias, ainda posso pedir estorno?",
+    question: "Posso falar com o suporte se tiver dúvidas no pagamento?",
     answer:
-      "Após 7 dias corridos da compra, não será possível realizar estorno por arrependimento.",
-  },
-  {
-    question: "Como solicito meu estorno?",
-    answer:
-      "Para solicitar estorno dentro do prazo, entre em contato com o suporte e informe seus dados de inscrição e pagamento para análise.",
-  },
-  {
-    question: "O que acontece se eu tiver problema no pagamento ou cobrança duplicada?",
-    answer:
-      "Em caso de erro no pagamento, cobrança duplicada ou qualquer inconsistência, fale imediatamente com o suporte para verificação e correção.",
-  },
-  {
-    question: "Onde posso tirar outras dúvidas?",
-    answer:
-      "Você pode entrar em contato com nossa equipe de suporte pelo WhatsApp: +55 86 99907-7363.",
+      "Sim. Se tiver qualquer dúvida sobre inscrição, pagamento ou acesso, entre em contato com o suporte pelo WhatsApp: +55 86 99907-7363.",
   },
 ];
 
@@ -75,13 +67,13 @@ export function FAQSection() {
             className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mt-3 mb-4 animate-fade-up"
             style={{ animationDelay: "0.1s" }}
           >
-            Dúvidas frequentes
+            Perguntas rápidas
           </h2>
           <p
             className="text-muted-foreground text-base sm:text-lg leading-relaxed animate-fade-up"
             style={{ animationDelay: "0.2s" }}
           >
-            Reunimos aqui as principais informações sobre inscrição, pagamento, suporte e política de estorno.
+            Tire suas dúvidas e tome sua decisão com confiança.
           </p>
         </div>
 
