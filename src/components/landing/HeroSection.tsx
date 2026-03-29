@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { MapPin, Calendar, Users, Zap, ArrowRight } from "lucide-react";
+import { MapPin, Calendar, ArrowRight, Zap } from "lucide-react";
 import heroBackground from "@/assets/hero-background.jpg";
-
-
+import { EVENT_DATA } from "@/lib/constants";
 
 interface HeroSectionProps {
   onInscricaoClick: () => void;
@@ -45,7 +44,7 @@ function useCountdown(targetDate: string): TimeLeft {
 }
 
 export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
-  const timeLeft = useCountdown("2026-04-19T08:00:00");
+  const timeLeft = useCountdown(EVENT_DATA.dateISO);
 
   return (
     <section className="relative min-h-[100svh] flex items-center overflow-hidden">
@@ -64,7 +63,7 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 w-full pt-24 pb-8 sm:pt-28 sm:pb-16">
+      <div className="relative z-10 w-full pt-32 pb-8 sm:pt-36 sm:pb-16">
         <div className="container-custom px-5 sm:px-6">
           {/* Badge */}
           <div className="flex justify-center mb-6 sm:mb-8 animate-fade-up">
@@ -80,38 +79,40 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
               className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-[1.15] mb-4 sm:mb-6 animate-fade-up"
               style={{ animationDelay: "0.1s" }}
             >
-              Transforme o cuidado de quem{" "}
+              Garanta hoje sua vaga no{" "}
               <span className="bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 bg-clip-text text-transparent">
-                você ama
+                II Simpósio Piauiense de TEA & TDAH
               </span>
             </h1>
             <p
               className="text-white/80 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl mx-auto animate-fade-up"
               style={{ animationDelay: "0.2s" }}
             >
-              O maior encontro sobre TEA e TDAH do Piauí. Um dia inteiro de conhecimento,
-              acolhimento e ferramentas práticas para pais, educadores e profissionais.
+              Um encontro essencial para pais, profissionais e educadores que buscam mais clareza, prática e atualização sobre TEA e TDAH — com vagas limitadas, alta procura e lote atual sujeito a encerramento.
             </p>
           </div>
 
-          {/* Info pills */}
+          {/* Info pills + urgency block */}
           <div
-            className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-8 sm:mb-10 animate-fade-up"
+            className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-4 animate-fade-up"
             style={{ animationDelay: "0.3s" }}
           >
             <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 text-white/90 text-xs sm:text-sm">
               <Calendar className="w-4 h-4 text-amber-300" />
-              19 de Abril de 2026
+              {EVENT_DATA.date}
             </div>
             <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 text-white/90 text-xs sm:text-sm">
               <MapPin className="w-4 h-4 text-amber-300" />
               Teresina, PI
             </div>
-            <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 text-white/90 text-xs sm:text-sm">
-              <Users className="w-4 h-4 text-amber-300" />
-              Pais · Educadores · Profissionais
-            </div>
           </div>
+
+          {/* Urgency line */}
+          <p className="text-center text-white/60 text-xs sm:text-sm mb-6 sm:mb-8 animate-fade-up" style={{ animationDelay: "0.35s" }}>
+            Lote atual com{" "}
+            <span className="text-amber-300 font-semibold">15% OFF no PIX (Público Geral)</span>{" "}
+            disponível por tempo limitado
+          </p>
 
           {/* CTA Block */}
           <div
@@ -122,11 +123,16 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
               onClick={onInscricaoClick}
               className="h-14 sm:h-16 px-8 sm:px-12 text-base sm:text-lg font-bold rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-amber-950 hover:shadow-[0_8px_30px_-4px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1 transition-all duration-500 group inline-flex items-center cursor-pointer"
             >
-              Quero garantir minha vaga
+              Quero garantir minha vaga agora
               <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
             </button>
 
-            {/* Urgency line */}
+            {/* Microcopy */}
+            <p className="text-white/50 text-xs sm:text-sm">
+              Inscrição rápida • Vagas limitadas • Decisão ideal: hoje
+            </p>
+
+            {/* Price + urgency */}
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-xs sm:text-sm">
               <span className="inline-flex items-center gap-1.5 text-emerald-300 font-semibold">
                 <Zap className="w-3.5 h-3.5" />
@@ -139,14 +145,6 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
                   R$ {lotInfo.estudantePrice.toFixed(2).replace(".", ",")}
                 </span>
               </span>
-              {lotInfo.remainingInLot <= 50 && !lotInfo.soldOut && (
-                <>
-                  <span className="hidden sm:block w-1 h-1 rounded-full bg-white/30" />
-                  <span className="text-amber-300/90 font-medium">
-                    Vagas limitadas neste valor
-                  </span>
-                </>
-              )}
             </div>
           </div>
 
