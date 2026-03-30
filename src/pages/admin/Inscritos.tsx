@@ -443,9 +443,42 @@ export default function Inscritos() {
     {
       key: "valor",
       header: "Valor",
-      render: (item: Inscrito) => (
-        <span className="font-medium">R$ {Number(item.valor).toFixed(2).replace(".", ",")}</span>
-      ),
+      render: (item: Inscrito) => {
+        if (editingValorId === item.id) {
+          return (
+            <div className="flex items-center gap-1">
+              <Input
+                value={editValorValue}
+                onChange={(e) => setEditValorValue(e.target.value)}
+                className="w-24 h-7 text-sm"
+                placeholder="0,00"
+              />
+              <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => handleSaveValor(item)} disabled={actionId === item.id}>
+                <Save className="w-3.5 h-3.5 text-green-600" />
+              </Button>
+              <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setEditingValorId(null)}>
+                <X className="w-3.5 h-3.5" />
+              </Button>
+            </div>
+          );
+        }
+        return (
+          <div className="flex items-center gap-1">
+            <span className="font-medium">R$ {Number(item.valor).toFixed(2).replace(".", ",")}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 w-6 p-0 opacity-50 hover:opacity-100"
+              onClick={() => {
+                setEditingValorId(item.id);
+                setEditValorValue(Number(item.valor).toFixed(2).replace(".", ","));
+              }}
+            >
+              <Pencil className="w-3 h-3" />
+            </Button>
+          </div>
+        );
+      },
     },
     {
       key: "status_pagamento",
