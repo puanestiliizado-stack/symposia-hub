@@ -533,21 +533,37 @@ export default function Inscritos() {
       render: (item: Inscrito) => {
         const isProcessing = actionId === item.id;
 
+        const deleteBtn = (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={isProcessing}
+            onClick={() => setDeleteTarget(item)}
+            className="text-red-600 hover:bg-red-500/10"
+            title="Excluir permanentemente"
+          >
+            <Trash2 className="w-4 h-4" />
+          </Button>
+        );
+
         if (item.status_pagamento === "aprovado") {
           const eligible = isRefundEligible(item);
           return (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isProcessing}
-              onClick={() => setRefundTarget(item)}
-              className="text-orange-600 border-orange-500/30 hover:bg-orange-500/10"
-              title={eligible ? "Elegível para estorno (dentro de 7 dias)" : "Fora do prazo de 7 dias — estorno excepcional"}
-            >
-              <Undo2 className="w-4 h-4 mr-1" />
-              {isProcessing ? "Processando..." : "Estornar"}
-              {!eligible && <AlertTriangle className="w-3 h-3 ml-1 text-orange-400" />}
-            </Button>
+            <div className="flex gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isProcessing}
+                onClick={() => setRefundTarget(item)}
+                className="text-orange-600 border-orange-500/30 hover:bg-orange-500/10"
+                title={eligible ? "Elegível para estorno (dentro de 7 dias)" : "Fora do prazo de 7 dias — estorno excepcional"}
+              >
+                <Undo2 className="w-4 h-4 mr-1" />
+                {isProcessing ? "Processando..." : "Estornar"}
+                {!eligible && <AlertTriangle className="w-3 h-3 ml-1 text-orange-400" />}
+              </Button>
+              {deleteBtn}
+            </div>
           );
         }
 
@@ -574,11 +590,17 @@ export default function Inscritos() {
                 <XCircle className="w-4 h-4 mr-1" />
                 Cancelar
               </Button>
+              {deleteBtn}
             </div>
           );
         }
 
-        return <span className="text-muted-foreground text-xs">Cancelado</span>;
+        return (
+          <div className="flex gap-1">
+            <span className="text-muted-foreground text-xs self-center">Cancelado</span>
+            {deleteBtn}
+          </div>
+        );
       },
     },
   ];
