@@ -878,7 +878,52 @@ export default function Inscritos() {
         </DialogContent>
       </Dialog>
 
-      {/* Duplicates Modal */}
+      {/* Delete Confirmation Modal */}
+      <Dialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Trash2 className="w-5 h-5 text-destructive" />
+              Excluir Registro
+            </DialogTitle>
+            <DialogDescription>
+              Esta ação é permanente e não pode ser desfeita. O registro, pagamentos e leads associados serão excluídos.
+            </DialogDescription>
+          </DialogHeader>
+          {deleteTarget && (
+            <div className="bg-muted/50 rounded-lg p-4 space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Nome</span>
+                <span className="font-medium">{deleteTarget.nome}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Email</span>
+                <span>{deleteTarget.email}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Status</span>
+                <Badge variant="outline">{deleteTarget.status_pagamento}</Badge>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Valor</span>
+                <span>R$ {Number(deleteTarget.valor).toFixed(2).replace(".", ",")}</span>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>Cancelar</Button>
+            <Button
+              variant="destructive"
+              onClick={() => deleteTarget && handleDelete(deleteTarget)}
+              disabled={actionId === deleteTarget?.id}
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              {actionId === deleteTarget?.id ? "Excluindo..." : "Excluir Permanentemente"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={showDuplicates} onOpenChange={setShowDuplicates}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
