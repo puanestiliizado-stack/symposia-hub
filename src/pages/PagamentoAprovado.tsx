@@ -1,9 +1,65 @@
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { EVENT_DATA } from "@/lib/constants";
-import { CheckCircle2, Calendar, Clock, MapPin, Gift, Home, Mail } from "lucide-react";
+import { CheckCircle2, Calendar, Clock, MapPin, Gift, Home, Mail, Loader2 } from "lucide-react";
 
 export default function PagamentoAprovado() {
+  const [searchParams] = useSearchParams();
+  const [verifying, setVerifying] = useState(true);
+  const [verified, setVerified] = useState(false);
+
+  useEffect(() => {
+    const verifyPayment = async () => {
+      try {
+        const paymentId = searchParams.get("payment_id") || searchParams.get("collection_id");
+        const externalReference = searchParams.get("external_reference");
+
+        if (!externalReference) {
+          setVerifying(false);
+          setVerified(true); // No params = likely direct navigation, show success
+          return;
+        }
+
+        const response = await fetch(
+          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/verify-payment`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              payment_id: paymentId,
+              external_reference: externalReference,
+              collection_status: searchParams.get("collection_status"),
+            }),
+          }
+        );
+
+        if (response.ok) {
+          const data = await response.json();
+          setVerified(data.status === "aprovado");
+        } else {
+          setVerified(true); // On error, show success (webhook may handle it)
+        }
+      } catch (error) {
+        console.error("Payment verification error:", error);
+        setVerified(true);
+      } finally {
+        setVerifying(false);
+      }
+    };
+
+    verifyPayment();
+  }, [searchParams]);
+
+  if (verifying) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background gap-4">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+        <p className="text-muted-foreground">Confirmando seu pagamento...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen" style={{ background: "var(--gradient-soft)" }}>
       <main className="container-custom max-w-2xl py-16 px-4">
