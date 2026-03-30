@@ -294,29 +294,46 @@ export default function Inscritos() {
     }
   };
 
-  // Delete duplicate (only cancelled/pending)
-  const handleDeleteDuplicate = async (item: Inscrito) => {
-    if (item.status_pagamento === "aprovado") {
-      toast.error("Não é possível excluir um registro aprovado.");
-      return;
-    }
+  // Delete inscrito (admin only)
+  const handleDelete = async (item: Inscrito) => {
     setActionId(item.id);
     try {
       // Delete related pagamentos first
       await supabase.from("pagamentos").delete().eq("inscrito_id", item.id);
-      // Delete leads reference
-      await supabase.from("leads").update({ inscrito_id: null } as any).eq("inscrito_id", item.id);
-      // Delete inscrito - need admin permission via RLS
-      // Since there's no DELETE policy, we'll just cancel it instead
+      // Unlink leads
+      await supabase.from("leads").delete().eq("inscrito_id", item.id);
+      // Delete inscrito
+      const { error } = await supabase.from("inscritos").delete().eq("id", item.id);
+      if (error) throw error;
+      toast.success(`Registro de ${item.nome} excluído permanentemente.`);
+      setDeleteTarget(null);
+    } catch (err) {
+      console.error("Erro ao excluir:", err);
+      toast.error("Erro ao excluir registro");
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  // Update valor (admin only)
+  const handleSaveValor = async (item: Inscrito) => {
+    const newValor = parseFloat(editValorValue.replace(",", "."));
+    if (isNaN(newValor) || newValor < 0) {
+      toast.error("Valor inválido");
+      return;
+    }
+    setActionId(item.id);
+    try {
       const { error } = await supabase
         .from("inscritos")
-        .update({ status_pagamento: "cancelado" } as any)
+        .update({ valor: newValor } as any)
         .eq("id", item.id);
       if (error) throw error;
-      toast.success(`Registro duplicado de ${item.nome} cancelado.`);
+      toast.success(`Valor de ${item.nome} atualizado para R$ ${newValor.toFixed(2).replace(".", ",")}`);
+      setEditingValorId(null);
     } catch (err) {
-      console.error("Erro ao tratar duplicata:", err);
-      toast.error("Erro ao tratar registro duplicado");
+      console.error("Erro ao atualizar valor:", err);
+      toast.error("Erro ao atualizar valor");
     } finally {
       setActionId(null);
     }
