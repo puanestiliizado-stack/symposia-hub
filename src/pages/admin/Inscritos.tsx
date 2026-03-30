@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, RefreshCw, ImageIcon, Mail, Users, DollarSign, Filter, CalendarDays, BarChart3, CheckCircle, XCircle, Undo2, AlertTriangle, Copy } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Download, RefreshCw, ImageIcon, Mail, Users, DollarSign, Filter, CalendarDays, BarChart3, CheckCircle, XCircle, Undo2, AlertTriangle, Copy, Trash2, Pencil, Save, X } from "lucide-react";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
@@ -50,6 +51,13 @@ export default function Inscritos() {
 
   // Refund confirmation
   const [refundTarget, setRefundTarget] = useState<Inscrito | null>(null);
+
+  // Delete confirmation
+  const [deleteTarget, setDeleteTarget] = useState<Inscrito | null>(null);
+
+  // Edit valor
+  const [editingValorId, setEditingValorId] = useState<string | null>(null);
+  const [editValorValue, setEditValorValue] = useState("");
 
   // Duplicate detection
   const [showDuplicates, setShowDuplicates] = useState(false);
@@ -286,29 +294,46 @@ export default function Inscritos() {
     }
   };
 
-  // Delete duplicate (only cancelled/pending)
-  const handleDeleteDuplicate = async (item: Inscrito) => {
-    if (item.status_pagamento === "aprovado") {
-      toast.error("Não é possível excluir um registro aprovado.");
-      return;
-    }
+  // Delete inscrito (admin only)
+  const handleDelete = async (item: Inscrito) => {
     setActionId(item.id);
     try {
       // Delete related pagamentos first
       await supabase.from("pagamentos").delete().eq("inscrito_id", item.id);
-      // Delete leads reference
-      await supabase.from("leads").update({ inscrito_id: null } as any).eq("inscrito_id", item.id);
-      // Delete inscrito - need admin permission via RLS
-      // Since there's no DELETE policy, we'll just cancel it instead
+      // Unlink leads
+      await supabase.from("leads").delete().eq("inscrito_id", item.id);
+      // Delete inscrito
+      const { error } = await supabase.from("inscritos").delete().eq("id", item.id);
+      if (error) throw error;
+      toast.success(`Registro de ${item.nome} excluído permanentemente.`);
+      setDeleteTarget(null);
+    } catch (err) {
+      console.error("Erro ao excluir:", err);
+      toast.error("Erro ao excluir registro");
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  // Update valor (admin only)
+  const handleSaveValor = async (item: Inscrito) => {
+    const newValor = parseFloat(editValorValue.replace(",", "."));
+    if (isNaN(newValor) || newValor < 0) {
+      toast.error("Valor inválido");
+      return;
+    }
+    setActionId(item.id);
+    try {
       const { error } = await supabase
         .from("inscritos")
-        .update({ status_pagamento: "cancelado" } as any)
+        .update({ valor: newValor } as any)
         .eq("id", item.id);
       if (error) throw error;
-      toast.success(`Registro duplicado de ${item.nome} cancelado.`);
+      toast.success(`Valor de ${item.nome} atualizado para R$ ${newValor.toFixed(2).replace(".", ",")}`);
+      setEditingValorId(null);
     } catch (err) {
-      console.error("Erro ao tratar duplicata:", err);
-      toast.error("Erro ao tratar registro duplicado");
+      console.error("Erro ao atualizar valor:", err);
+      toast.error("Erro ao atualizar valor");
     } finally {
       setActionId(null);
     }
@@ -418,9 +443,42 @@ export default function Inscritos() {
     {
       key: "valor",
       header: "Valor",
-      render: (item: Inscrito) => (
-        <span className="font-medium">R$ {Number(item.valor).toFixed(2).replace(".", ",")}</span>
-      ),
+      render: (item: Inscrito) => {
+        if (editingValorId === item.id) {
+          return (
+            <div className="flex items-center gap-1">
+              <Input
+                value={editValorValue}
+                onChange={(e) => setEditValorValue(e.target.value)}
+                className="w-24 h-7 text-sm"
+                placeholder="0,00"
+              />
+              <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => handleSaveValor(item)} disabled={actionId === item.id}>
+                <Save className="w-3.5 h-3.5 text-green-600" />
+              </Button>
+              <Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setEditingValorId(null)}>
+                <X className="w-3.5 h-3.5" />
+              </Button>
+            </div>
+          );
+        }
+        return (
+          <div className="flex items-center gap-1">
+            <span className="font-medium">R$ {Number(item.valor).toFixed(2).replace(".", ",")}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-6 w-6 p-0 opacity-50 hover:opacity-100"
+              onClick={() => {
+                setEditingValorId(item.id);
+                setEditValorValue(Number(item.valor).toFixed(2).replace(".", ","));
+              }}
+            >
+              <Pencil className="w-3 h-3" />
+            </Button>
+          </div>
+        );
+      },
     },
     {
       key: "status_pagamento",
@@ -475,21 +533,37 @@ export default function Inscritos() {
       render: (item: Inscrito) => {
         const isProcessing = actionId === item.id;
 
+        const deleteBtn = (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={isProcessing}
+            onClick={() => setDeleteTarget(item)}
+            className="text-red-600 hover:bg-red-500/10"
+            title="Excluir permanentemente"
+          >
+            <Trash2 className="w-4 h-4" />
+          </Button>
+        );
+
         if (item.status_pagamento === "aprovado") {
           const eligible = isRefundEligible(item);
           return (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isProcessing}
-              onClick={() => setRefundTarget(item)}
-              className="text-orange-600 border-orange-500/30 hover:bg-orange-500/10"
-              title={eligible ? "Elegível para estorno (dentro de 7 dias)" : "Fora do prazo de 7 dias — estorno excepcional"}
-            >
-              <Undo2 className="w-4 h-4 mr-1" />
-              {isProcessing ? "Processando..." : "Estornar"}
-              {!eligible && <AlertTriangle className="w-3 h-3 ml-1 text-orange-400" />}
-            </Button>
+            <div className="flex gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isProcessing}
+                onClick={() => setRefundTarget(item)}
+                className="text-orange-600 border-orange-500/30 hover:bg-orange-500/10"
+                title={eligible ? "Elegível para estorno (dentro de 7 dias)" : "Fora do prazo de 7 dias — estorno excepcional"}
+              >
+                <Undo2 className="w-4 h-4 mr-1" />
+                {isProcessing ? "Processando..." : "Estornar"}
+                {!eligible && <AlertTriangle className="w-3 h-3 ml-1 text-orange-400" />}
+              </Button>
+              {deleteBtn}
+            </div>
           );
         }
 
@@ -516,11 +590,17 @@ export default function Inscritos() {
                 <XCircle className="w-4 h-4 mr-1" />
                 Cancelar
               </Button>
+              {deleteBtn}
             </div>
           );
         }
 
-        return <span className="text-muted-foreground text-xs">Cancelado</span>;
+        return (
+          <div className="flex gap-1">
+            <span className="text-muted-foreground text-xs self-center">Cancelado</span>
+            {deleteBtn}
+          </div>
+        );
       },
     },
   ];
@@ -798,7 +878,52 @@ export default function Inscritos() {
         </DialogContent>
       </Dialog>
 
-      {/* Duplicates Modal */}
+      {/* Delete Confirmation Modal */}
+      <Dialog open={!!deleteTarget} onOpenChange={() => setDeleteTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Trash2 className="w-5 h-5 text-destructive" />
+              Excluir Registro
+            </DialogTitle>
+            <DialogDescription>
+              Esta ação é permanente e não pode ser desfeita. O registro, pagamentos e leads associados serão excluídos.
+            </DialogDescription>
+          </DialogHeader>
+          {deleteTarget && (
+            <div className="bg-muted/50 rounded-lg p-4 space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Nome</span>
+                <span className="font-medium">{deleteTarget.nome}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Email</span>
+                <span>{deleteTarget.email}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Status</span>
+                <Badge variant="outline">{deleteTarget.status_pagamento}</Badge>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Valor</span>
+                <span>R$ {Number(deleteTarget.valor).toFixed(2).replace(".", ",")}</span>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>Cancelar</Button>
+            <Button
+              variant="destructive"
+              onClick={() => deleteTarget && handleDelete(deleteTarget)}
+              disabled={actionId === deleteTarget?.id}
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              {actionId === deleteTarget?.id ? "Excluindo..." : "Excluir Permanentemente"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={showDuplicates} onOpenChange={setShowDuplicates}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
@@ -836,17 +961,16 @@ export default function Inscritos() {
                         </span>
                         <span className="font-medium">R$ {Number(item.valor).toFixed(2).replace(".", ",")}</span>
                       </div>
-                      {item.status_pagamento !== "aprovado" && (
-                        <Button
+                      <Button
                           variant="ghost"
                           size="sm"
                           disabled={actionId === item.id}
-                          onClick={() => handleDeleteDuplicate(item)}
+                          onClick={() => handleDelete(item)}
                           className="text-red-600 hover:bg-red-500/10"
+                          title="Excluir permanentemente"
                         >
-                          <XCircle className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" />
                         </Button>
-                      )}
                     </div>
                   ))}
                 </div>
