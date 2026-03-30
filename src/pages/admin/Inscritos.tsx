@@ -52,6 +52,13 @@ export default function Inscritos() {
   // Refund confirmation
   const [refundTarget, setRefundTarget] = useState<Inscrito | null>(null);
 
+  // Delete confirmation
+  const [deleteTarget, setDeleteTarget] = useState<Inscrito | null>(null);
+
+  // Edit valor
+  const [editingValorId, setEditingValorId] = useState<string | null>(null);
+  const [editValorValue, setEditValorValue] = useState("");
+
   // Duplicate detection
   const [showDuplicates, setShowDuplicates] = useState(false);
 
