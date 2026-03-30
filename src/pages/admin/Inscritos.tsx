@@ -916,17 +916,16 @@ export default function Inscritos() {
                         </span>
                         <span className="font-medium">R$ {Number(item.valor).toFixed(2).replace(".", ",")}</span>
                       </div>
-                      {item.status_pagamento !== "aprovado" && (
-                        <Button
+                      <Button
                           variant="ghost"
                           size="sm"
                           disabled={actionId === item.id}
-                          onClick={() => handleDeleteDuplicate(item)}
+                          onClick={() => handleDelete(item)}
                           className="text-red-600 hover:bg-red-500/10"
+                          title="Excluir permanentemente"
                         >
-                          <XCircle className="w-4 h-4" />
+                          <Trash2 className="w-4 h-4" />
                         </Button>
-                      )}
                     </div>
                   ))}
                 </div>
