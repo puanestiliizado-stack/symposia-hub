@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import secomLogo from "@/assets/secom-logo.png";
 import { Menu, X, User, LogIn, MessageCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -54,16 +55,11 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
     >
       <div className="container-custom flex items-center justify-between h-20 px-6">
         <div className="flex items-center gap-3">
-          <div className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-500 ${
-            isScrolled 
-              ? 'bg-primary-foreground/20' 
-              : 'bg-primary-foreground/20 backdrop-blur-sm'
-          }`}>
-            <span className="font-bold text-xl text-primary-foreground">S</span>
-          </div>
-          <span className="font-display font-semibold text-sm sm:text-lg transition-colors duration-500 text-primary-foreground">
-            Simpósio TEA & TDAH
-          </span>
+          <img
+            src={secomLogo}
+            alt="SECOM - Governo do Piauí"
+            className="h-10 sm:h-12 w-auto object-contain"
+          />
         </div>
 
         {/* Desktop Navigation */}
