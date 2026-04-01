@@ -55,11 +55,13 @@ export function Header({ onLeadClick, onInscricaoClick }: HeaderProps) {
     >
       <div className="container-custom flex items-center justify-between h-20 px-6">
         <div className="flex items-center gap-3">
-          <img
-            src={secomLogo}
-            alt="SECOM - Governo do Piauí"
-            className="h-10 sm:h-12 w-auto object-contain"
-          />
+          <div className="bg-white/15 backdrop-blur-sm rounded-lg px-3 py-2">
+            <img
+              src={secomLogo}
+              alt="SECOM - Governo do Piauí"
+              className="w-[110px] md:w-[160px] h-auto object-contain drop-shadow-md"
+            />
+          </div>
         </div>
 
         {/* Desktop Navigation */}
