@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import secomLogo from "@/assets/secom-logo.png";
 import { Menu, X, User, LogIn, MessageCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
