@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapPin, Calendar, ArrowRight, Zap } from "lucide-react";
 import heroBackground from "@/assets/hero-background.jpg";
+import secomLogo from "@/assets/secom-logo.png";
 import { EVENT_DATA } from "@/lib/constants";
 
 interface HeroSectionProps {
