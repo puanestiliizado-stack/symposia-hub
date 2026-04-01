@@ -66,22 +66,20 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
       {/* Content */}
       <div className="relative z-10 w-full pt-32 pb-8 sm:pt-36 sm:pb-16">
         <div className="container-custom px-5 sm:px-6">
-          {/* Apoio institucional - mobile: centered above badge, desktop: top-left */}
-          <div className="flex flex-col items-center md:items-start mb-6 md:absolute md:top-0 md:left-6 lg:left-8 animate-fade-up">
-            <span className="text-white/50 text-[10px] uppercase tracking-[0.15em] font-medium mb-1.5">
-              Apoio institucional
-            </span>
-            <img
-              src={secomLogo}
-              alt="SECOM - Governo do Piauí"
-              className="h-10 sm:h-12 md:h-14 w-auto object-contain drop-shadow-md"
-              loading="eager"
-            />
-          </div>
+          {/* Badge with SECOM logo */}
           <div className="flex justify-center mb-6 sm:mb-8 animate-fade-up">
-            <span className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/15 text-white/90 text-xs sm:text-sm font-medium px-4 py-2 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Inscrições abertas — Vagas limitadas
+            <span className="inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/15 text-white/90 text-xs sm:text-sm font-medium px-4 py-2 rounded-full">
+              <img
+                src={secomLogo}
+                alt="SECOM - Governo do Piauí"
+                className="h-5 sm:h-6 w-auto object-contain"
+                loading="eager"
+              />
+              <span className="w-px h-4 bg-white/20" />
+              <span className="inline-flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                Inscrições abertas — Vagas limitadas
+              </span>
             </span>
           </div>
           {/* Badge */}
