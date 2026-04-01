@@ -84,7 +84,7 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
               Inscrições abertas — Vagas limitadas
             </span>
           </div>
-
+          {/* Badge */}
           {/* Headline */}
           <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
             <h1
