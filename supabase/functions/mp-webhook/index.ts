@@ -73,6 +73,7 @@ serve(async (req) => {
   }
 
   try {
+    console.log("[mp-webhook] POST received from:", req.headers.get("user-agent"));
     // Safely parse body
     let body: any;
     let rawText: string;
@@ -133,7 +134,7 @@ serve(async (req) => {
 
     console.log("Webhook signature verified successfully");
 
-    console.log("Webhook received:", JSON.stringify(body));
+    console.log("[mp-webhook] Body:", JSON.stringify(body));
 
     // Filter event types - only process payment events
     if (body.type !== "payment" && body.action !== "payment.updated" && body.action !== "payment.created") {
