@@ -73,6 +73,7 @@ serve(async (req) => {
   }
 
   try {
+    console.log("[mp-webhook] POST received from:", req.headers.get("user-agent"));
     // Safely parse body
     let body: any;
     let rawText: string;
