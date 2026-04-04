@@ -633,7 +633,16 @@ export default function Inscritos() {
 
         return (
           <div className="flex gap-1">
-            <span className="text-muted-foreground text-xs self-center">Cancelado</span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isProcessing}
+              onClick={() => setReactivateTarget(item)}
+              className="text-blue-600 border-blue-500/30 hover:bg-blue-500/10"
+            >
+              <RefreshCw className="w-4 h-4 mr-1" />
+              {isProcessing ? "..." : "Reativar"}
+            </Button>
             {deleteBtn}
           </div>
         );
