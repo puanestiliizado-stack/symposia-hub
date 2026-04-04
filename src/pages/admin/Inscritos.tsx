@@ -55,6 +55,9 @@ export default function Inscritos() {
   // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<Inscrito | null>(null);
 
+  // Reactivate
+  const [reactivateTarget, setReactivateTarget] = useState<Inscrito | null>(null);
+
   // Edit valor
   const [editingValorId, setEditingValorId] = useState<string | null>(null);
   const [editValorValue, setEditValorValue] = useState("");
@@ -298,11 +301,8 @@ export default function Inscritos() {
   const handleDelete = async (item: Inscrito) => {
     setActionId(item.id);
     try {
-      // Delete related pagamentos first
       await supabase.from("pagamentos").delete().eq("inscrito_id", item.id);
-      // Unlink leads
       await supabase.from("leads").delete().eq("inscrito_id", item.id);
-      // Delete inscrito
       const { error } = await supabase.from("inscritos").delete().eq("id", item.id);
       if (error) throw error;
       toast.success(`Registro de ${item.nome} excluído permanentemente.`);
@@ -310,6 +310,42 @@ export default function Inscritos() {
     } catch (err) {
       console.error("Erro ao excluir:", err);
       toast.error("Erro ao excluir registro");
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  // Reactivate action (for cancelled items)
+  const handleReactivate = async (item: Inscrito, newStatus: "pendente" | "aprovado") => {
+    setActionId(item.id);
+    try {
+      const { error: insError } = await supabase
+        .from("inscritos")
+        .update({ status_pagamento: newStatus } as any)
+        .eq("id", item.id);
+      if (insError) throw insError;
+
+      if (newStatus === "aprovado") {
+        // Update lead to convertido and send confirmation email
+        await supabase
+          .from("leads")
+          .update({ status: "convertido" } as any)
+          .eq("inscrito_id", item.id);
+
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+          await supabase.functions.invoke("send-confirmation-email", {
+            headers: { Authorization: `Bearer ${session.access_token}` },
+            body: { inscrito_id: item.id },
+          });
+        }
+      }
+
+      toast.success(`Inscrição de ${item.nome} reativada como ${newStatus}!`);
+      setReactivateTarget(null);
+    } catch (err) {
+      console.error("Erro ao reativar:", err);
+      toast.error("Erro ao reativar inscrição");
     } finally {
       setActionId(null);
     }
@@ -597,7 +633,16 @@ export default function Inscritos() {
 
         return (
           <div className="flex gap-1">
-            <span className="text-muted-foreground text-xs self-center">Cancelado</span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isProcessing}
+              onClick={() => setReactivateTarget(item)}
+              className="text-blue-600 border-blue-500/30 hover:bg-blue-500/10"
+            >
+              <RefreshCw className="w-4 h-4 mr-1" />
+              {isProcessing ? "..." : "Reativar"}
+            </Button>
             {deleteBtn}
           </div>
         );
@@ -920,6 +965,64 @@ export default function Inscritos() {
               <Trash2 className="w-4 h-4 mr-2" />
               {actionId === deleteTarget?.id ? "Excluindo..." : "Excluir Permanentemente"}
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Reactivate Confirmation Modal */}
+      <Dialog open={!!reactivateTarget} onOpenChange={() => setReactivateTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RefreshCw className="w-5 h-5 text-blue-600" />
+              Reativar Inscrição
+            </DialogTitle>
+            <DialogDescription>
+              Escolha o status para reativar a inscrição cancelada.
+            </DialogDescription>
+          </DialogHeader>
+          {reactivateTarget && (
+            <div className="space-y-4">
+              <div className="bg-muted/50 rounded-lg p-4 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Nome</span>
+                  <span className="font-medium">{reactivateTarget.nome}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Email</span>
+                  <span>{reactivateTarget.email}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Valor</span>
+                  <span>R$ {Number(reactivateTarget.valor).toFixed(2).replace(".", ",")}</span>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => handleReactivate(reactivateTarget, "pendente")}
+                  disabled={actionId === reactivateTarget.id}
+                  className="justify-start text-yellow-600 border-yellow-500/30 hover:bg-yellow-500/10"
+                >
+                  <AlertTriangle className="w-4 h-4 mr-2" />
+                  Reativar como Pendente
+                  <span className="ml-auto text-xs text-muted-foreground">precisa pagar novamente</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => handleReactivate(reactivateTarget, "aprovado")}
+                  disabled={actionId === reactivateTarget.id}
+                  className="justify-start text-green-600 border-green-500/30 hover:bg-green-500/10"
+                >
+                  <CheckCircle className="w-4 h-4 mr-2" />
+                  Reativar como Aprovado
+                  <span className="ml-auto text-xs text-muted-foreground">sem novo pagamento</span>
+                </Button>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReactivateTarget(null)}>Fechar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
