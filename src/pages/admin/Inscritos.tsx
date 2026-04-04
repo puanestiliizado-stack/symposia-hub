@@ -301,11 +301,8 @@ export default function Inscritos() {
   const handleDelete = async (item: Inscrito) => {
     setActionId(item.id);
     try {
-      // Delete related pagamentos first
       await supabase.from("pagamentos").delete().eq("inscrito_id", item.id);
-      // Unlink leads
       await supabase.from("leads").delete().eq("inscrito_id", item.id);
-      // Delete inscrito
       const { error } = await supabase.from("inscritos").delete().eq("id", item.id);
       if (error) throw error;
       toast.success(`Registro de ${item.nome} excluído permanentemente.`);
@@ -313,6 +310,42 @@ export default function Inscritos() {
     } catch (err) {
       console.error("Erro ao excluir:", err);
       toast.error("Erro ao excluir registro");
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  // Reactivate action (for cancelled items)
+  const handleReactivate = async (item: Inscrito, newStatus: "pendente" | "aprovado") => {
+    setActionId(item.id);
+    try {
+      const { error: insError } = await supabase
+        .from("inscritos")
+        .update({ status_pagamento: newStatus } as any)
+        .eq("id", item.id);
+      if (insError) throw insError;
+
+      if (newStatus === "aprovado") {
+        // Update lead to convertido and send confirmation email
+        await supabase
+          .from("leads")
+          .update({ status: "convertido" } as any)
+          .eq("inscrito_id", item.id);
+
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+          await supabase.functions.invoke("send-confirmation-email", {
+            headers: { Authorization: `Bearer ${session.access_token}` },
+            body: { inscrito_id: item.id },
+          });
+        }
+      }
+
+      toast.success(`Inscrição de ${item.nome} reativada como ${newStatus}!`);
+      setReactivateTarget(null);
+    } catch (err) {
+      console.error("Erro ao reativar:", err);
+      toast.error("Erro ao reativar inscrição");
     } finally {
       setActionId(null);
     }
