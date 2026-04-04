@@ -969,6 +969,64 @@ export default function Inscritos() {
         </DialogContent>
       </Dialog>
 
+      {/* Reactivate Confirmation Modal */}
+      <Dialog open={!!reactivateTarget} onOpenChange={() => setReactivateTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RefreshCw className="w-5 h-5 text-blue-600" />
+              Reativar Inscrição
+            </DialogTitle>
+            <DialogDescription>
+              Escolha o status para reativar a inscrição cancelada.
+            </DialogDescription>
+          </DialogHeader>
+          {reactivateTarget && (
+            <div className="space-y-4">
+              <div className="bg-muted/50 rounded-lg p-4 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Nome</span>
+                  <span className="font-medium">{reactivateTarget.nome}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Email</span>
+                  <span>{reactivateTarget.email}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Valor</span>
+                  <span>R$ {Number(reactivateTarget.valor).toFixed(2).replace(".", ",")}</span>
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => handleReactivate(reactivateTarget, "pendente")}
+                  disabled={actionId === reactivateTarget.id}
+                  className="justify-start text-yellow-600 border-yellow-500/30 hover:bg-yellow-500/10"
+                >
+                  <AlertTriangle className="w-4 h-4 mr-2" />
+                  Reativar como Pendente
+                  <span className="ml-auto text-xs text-muted-foreground">precisa pagar novamente</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => handleReactivate(reactivateTarget, "aprovado")}
+                  disabled={actionId === reactivateTarget.id}
+                  className="justify-start text-green-600 border-green-500/30 hover:bg-green-500/10"
+                >
+                  <CheckCircle className="w-4 h-4 mr-2" />
+                  Reativar como Aprovado
+                  <span className="ml-auto text-xs text-muted-foreground">sem novo pagamento</span>
+                </Button>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReactivateTarget(null)}>Fechar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={showDuplicates} onOpenChange={setShowDuplicates}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
