@@ -55,6 +55,9 @@ export default function Inscritos() {
   // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<Inscrito | null>(null);
 
+  // Reactivate
+  const [reactivateTarget, setReactivateTarget] = useState<Inscrito | null>(null);
+
   // Edit valor
   const [editingValorId, setEditingValorId] = useState<string | null>(null);
   const [editValorValue, setEditValorValue] = useState("");
