@@ -2,16 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Check, Sparkles } from "lucide-react";
 import { TICKET_TYPES } from "@/lib/constants";
-
-
-
-interface LotInfo {
-  lot: number;
-  vipPrice: number;
-  estudantePrice: number;
-  remainingInLot: number;
-  soldOut: boolean;
-}
+import type { LotInfo } from "@/hooks/useLotInfo";
 
 interface TicketsSectionProps {
   onSelect: (type: keyof typeof TICKET_TYPES) => void;

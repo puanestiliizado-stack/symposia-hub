@@ -3,16 +3,11 @@ import { MapPin, Calendar, ArrowRight, Zap } from "lucide-react";
 import heroBackground from "@/assets/hero-background.jpg";
 import secomLogo from "@/assets/secom-logo.png";
 import { EVENT_DATA } from "@/lib/constants";
+import type { LotInfo } from "@/hooks/useLotInfo";
 
 interface HeroSectionProps {
   onInscricaoClick: () => void;
-  lotInfo: {
-    lot: number;
-    remainingInLot: number;
-    estudantePrice: number;
-    vipPrice: number;
-    soldOut: boolean;
-  };
+  lotInfo: LotInfo;
 }
 
 interface TimeLeft {
