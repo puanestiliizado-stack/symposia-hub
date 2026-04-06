@@ -11,7 +11,7 @@ export const EVENT_DATA = {
 
 export const TICKET_TYPES = {
   estudante: {
-    name: "Estudante",
+    name: "Alunos",
     price: 199.99,
     description: "Para estudantes com carteirinha válida",
     lot: 1,
