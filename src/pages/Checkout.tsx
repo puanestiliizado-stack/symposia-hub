@@ -176,8 +176,8 @@ export default function Checkout() {
 
   const ticket = TICKET_TYPES[inscrito.tipo_ingresso as keyof typeof TICKET_TYPES] || TICKET_TYPES.vip;
   const basePrice = inscrito.tipo_ingresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice;
-  
-  
+
+
   const isVip = inscrito.tipo_ingresso === "vip";
   const pixDiscount = (paymentMethod === "pix" && isVip) ? basePrice * (PIX_DISCOUNT_PERCENT / 100) : 0;
   const priceAfterPix = basePrice - pixDiscount;
