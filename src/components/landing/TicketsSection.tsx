@@ -132,7 +132,7 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
                   </div>
                   {key === "vip" && (
                     <div className="mt-3 inline-flex items-center gap-2 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-4 py-2 rounded-full text-sm font-bold animate-pulse">
-                      <span>💰</span> 15% OFF no PIX
+                      <span>💰</span> 10% OFF no PIX
                     </div>
                   )}
                   <p className="text-muted-foreground/60 text-xs sm:text-sm mt-2 pb-1">pagamento único</p>
@@ -194,7 +194,7 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
         >
           <div className="bg-gradient-to-r from-green-500/10 via-emerald-500/10 to-green-500/10 border border-green-500/20 rounded-2xl p-5 sm:p-6 text-center">
             <p className="text-base sm:text-lg font-bold text-foreground mb-1">
-              💰 15% OFF no PIX — somente para Público Geral
+              💰 10% OFF no PIX — somente para Público Geral
             </p>
             <p className="text-sm text-muted-foreground mb-4">
               Aproveite o desconto exclusivo pagando via PIX na categoria Geral.
