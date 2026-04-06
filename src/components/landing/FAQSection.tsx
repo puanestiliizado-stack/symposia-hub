@@ -37,9 +37,9 @@ const faqs = [
       "As formas de pagamento disponíveis aparecem no momento da compra do ingresso, no ambiente oficial de inscrição.",
   },
   {
-    question: "O desconto de 15% no Pix vale para todos?",
+    question: "O desconto de 10% no Pix vale para todos?",
     answer:
-      "Não. O desconto de 15% no Pix é válido somente para o público geral. Para estudante, permanece o valor específico já definido para essa categoria.",
+      "Não. O desconto de 10% no Pix é válido somente para o público geral. Para estudante, permanece o valor específico já definido para essa categoria.",
   },
   {
     question: "Posso pedir estorno da minha inscrição?",

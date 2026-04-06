@@ -111,7 +111,7 @@ export default function Leads() {
         const numero = item.whatsapp.replace(/\D/g, "");
         const isPendente = item.status === "lead";
         const mensagem = isPendente
-          ? encodeURIComponent("Olá! Aproveite agora o desconto de 15% OFF no PIX para o II Simpósio TEA & TDAH! Inscreva-se: " + (typeof window !== "undefined" ? window.location.origin : ""))
+          ? encodeURIComponent("Olá! Aproveite agora o desconto de 10% OFF no PIX para o II Simpósio TEA & TDAH! Inscreva-se: " + (typeof window !== "undefined" ? window.location.origin : ""))
           : "";
         const href = isPendente
           ? `https://wa.me/55${numero}?text=${mensagem}`

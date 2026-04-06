@@ -120,7 +120,7 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
           {/* Urgency line */}
           <p className="text-center text-white/60 text-xs sm:text-sm mb-6 sm:mb-8 animate-fade-up" style={{ animationDelay: "0.35s" }}>
             Lote atual com{" "}
-            <span className="text-amber-300 font-semibold">15% OFF no PIX (Público Geral)</span>{" "}
+            <span className="text-amber-300 font-semibold">10% OFF no PIX (Público Geral)</span>{" "}
             disponível por tempo limitado
           </p>
 
@@ -146,7 +146,7 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-xs sm:text-sm">
               <span className="inline-flex items-center gap-1.5 text-emerald-300 font-semibold">
                 <Zap className="w-3.5 h-3.5" />
-                15% OFF no PIX (Público Geral)
+                10% OFF no PIX (Público Geral)
               </span>
               <span className="hidden sm:block w-1 h-1 rounded-full bg-white/30" />
               <span className="text-white/60">
