@@ -7,7 +7,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { TICKET_TYPES, EVENT_DATA } from "@/lib/constants";
 import { Loader2, ArrowLeft, Tag, Check, X, QrCode, CreditCard, Percent } from "lucide-react";
-import { useLotInfo } from "@/hooks/useLotInfo";
+import { useLotInfo, PIX_DISCOUNT_PERCENT } from "@/hooks/useLotInfo";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -176,8 +176,8 @@ export default function Checkout() {
 
   const ticket = TICKET_TYPES[inscrito.tipo_ingresso as keyof typeof TICKET_TYPES] || TICKET_TYPES.vip;
   const basePrice = inscrito.tipo_ingresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice;
-  
-  const PIX_DISCOUNT_PERCENT = 10;
+
+
   const isVip = inscrito.tipo_ingresso === "vip";
   const pixDiscount = (paymentMethod === "pix" && isVip) ? basePrice * (PIX_DISCOUNT_PERCENT / 100) : 0;
   const priceAfterPix = basePrice - pixDiscount;

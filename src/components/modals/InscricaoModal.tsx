@@ -20,6 +20,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { TICKET_TYPES, PERFIL_LABELS } from "@/lib/constants";
+import type { LotInfo } from "@/hooks/useLotInfo";
 import {
   Loader2,
   Upload,
@@ -35,15 +36,7 @@ interface InscricaoModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   preSelectedTicket: keyof typeof TICKET_TYPES;
-  lotInfo: {
-    lot: number;
-    vipPrice: number;
-    estudantePrice: number;
-    totalSold: number;
-    totalCapacity: number;
-    remainingInLot: number;
-    soldOut: boolean;
-  };
+  lotInfo: LotInfo;
 }
 
 export function InscricaoModal({
