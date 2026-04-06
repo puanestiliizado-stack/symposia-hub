@@ -9,8 +9,8 @@ const corsHeaders = {
 // Lot configuration: 4 lots with cumulative thresholds
 // Lot 1: 100 ingressos, Lot 2: 120, Lot 3: 130, Lot 4: 90 = total 440
 const LOT_THRESHOLDS = [100, 220, 350, 440];
-const VIP_PRICES = [249.90, 299.90, 349.90, 399.90];
-const ESTUDANTE_PRICES = [124.95, 149.95, 174.95, 199.95];
+const VIP_PRICES = [299.90, 349.90, 399.90, 449.90];
+const ESTUDANTE_PRICES = [149.95, 174.95, 199.95, 224.95];
 
 function getLotInfo(totalSold: number) {
   let currentLot = 1;
