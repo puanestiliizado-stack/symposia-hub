@@ -13,8 +13,8 @@ interface LotInfo {
 
 const DEFAULT_LOT_INFO: LotInfo = {
   lot: 1,
-  vipPrice: 249.90,
-  estudantePrice: 124.95,
+  vipPrice: 299.90,
+  estudantePrice: 149.95,
   totalSold: 0,
   totalCapacity: 440,
   remainingInLot: 100,

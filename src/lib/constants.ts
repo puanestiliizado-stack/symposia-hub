@@ -12,13 +12,13 @@ export const EVENT_DATA = {
 export const TICKET_TYPES = {
   estudante: {
     name: "Estudante",
-    price: 124.95,
+    price: 149.95,
     description: "Para estudantes com carteirinha válida",
     lot: 1,
   },
   vip: {
     name: "Geral",
-    price: 249.90,
+    price: 299.90,
     description: "Acesso completo ao evento com certificado e kit",
     lot: 1,
   },
