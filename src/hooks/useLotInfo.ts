@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-interface LotInfo {
+export interface LotInfo {
   lot: number;
   vipPrice: number;
   estudantePrice: number;
@@ -10,6 +10,9 @@ interface LotInfo {
   remainingInLot: number;
   soldOut: boolean;
 }
+
+/** Single source of truth for PIX discount (frontend display) */
+export const PIX_DISCOUNT_PERCENT = 10;
 
 const DEFAULT_LOT_INFO: LotInfo = {
   lot: 1,

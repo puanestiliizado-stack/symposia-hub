@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const MP_TIMEOUT_MS = 20000;
 const MP_MAX_RETRIES = 3;
-const PIX_DISCOUNT_PERCENT = 15;
+const PIX_DISCOUNT_PERCENT = 10;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
