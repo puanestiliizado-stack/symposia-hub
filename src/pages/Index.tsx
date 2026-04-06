@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Header } from "@/components/landing/Header";
-import { UrgencyBar } from "@/components/landing/UrgencyBar";
+
 import { HeroSection } from "@/components/landing/HeroSection";
 import { SocialProofSection } from "@/components/landing/SocialProofSection";
 import { AudienceSection } from "@/components/landing/AudienceSection";
@@ -41,7 +41,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <UrgencyBar remainingInLot={lotInfo.remainingInLot} soldOut={lotInfo.soldOut} />
+      
       <Header 
         onLeadClick={() => setLeadModalOpen(true)} 
         onInscricaoClick={openInscricao} 
