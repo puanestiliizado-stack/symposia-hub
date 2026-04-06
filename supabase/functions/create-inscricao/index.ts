@@ -25,8 +25,8 @@ function isRateLimited(ip: string): boolean {
 
 // Lot configuration - must match get-lot-info
 const LOT_THRESHOLDS = [100, 220, 350, 440];
-const VIP_PRICES = [249.90, 299.90, 349.90, 399.90];
-const ESTUDANTE_PRICES = [124.95, 149.95, 174.95, 199.95];
+const VIP_PRICES = [299.99, 349.99, 399.99, 449.99];
+const ESTUDANTE_PRICES = [199.99, 229.99, 259.99, 289.99];
 
 function getServerPrice(totalSold: number, tipoIngresso: string): number {
   let currentLot = 1;
