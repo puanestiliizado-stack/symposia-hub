@@ -5,7 +5,7 @@ interface WhyTodaySectionProps {
 }
 
 const bullets = [
-  "Garantir o valor e a condição atual antes da virada de lote",
+  "Garantir sua vaga antes que esgotem",
   "Evitar a correria de última hora",
   "Assegurar sua participação em uma edição de alta procura",
   "Ter acesso a um dia de conteúdo valioso, troca e atualização",
