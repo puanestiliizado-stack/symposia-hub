@@ -46,6 +46,8 @@ const ticketConfig: { key: TicketKey; name: string; description: string; emoji: 
 ];
 
 export function TicketsSection({ onSelect, onGroupSelect, lotInfo }: TicketsSectionProps) {
+  const pixPromo = usePixPromoCountdown();
+
   return (
     <section id="ingressos" className="section-padding relative overflow-hidden">
       {/* Background */}
