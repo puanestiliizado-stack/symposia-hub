@@ -1,7 +1,8 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Check, Sparkles, Users, MessageCircle } from "lucide-react";
+import { Check, Sparkles, Users, MessageCircle, Clock } from "lucide-react";
 import { TICKET_TYPES } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
+import { usePixPromoCountdown } from "@/hooks/usePixPromoCountdown";
 
 interface TicketsSectionProps {
   onSelect: (type: keyof typeof TICKET_TYPES) => void;
