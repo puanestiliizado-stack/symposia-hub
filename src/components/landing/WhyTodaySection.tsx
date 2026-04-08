@@ -5,11 +5,11 @@ interface WhyTodaySectionProps {
 }
 
 const bullets = [
-  "Garantir sua vaga antes que esgotem",
-  "Evitar a correria de última hora",
-  "Assegurar sua participação em uma edição de alta procura",
-  "Ter acesso a um dia de conteúdo valioso, troca e atualização",
-  "Tomar a decisão agora e ficar tranquilo com sua vaga confirmada",
+  "Parar de adiar uma decisão que pode mudar sua forma de lidar com o TEA e TDAH",
+  "Sair do ciclo de dúvidas e buscar clareza com quem estuda e vive o tema",
+  "Ter acesso a estratégias práticas que você pode aplicar no dia seguinte",
+  "Se conectar com profissionais, famílias e educadores que compartilham os mesmos desafios",
+  "Dar o primeiro passo concreto para transformar informação em ação",
 ];
 
 export function WhyTodaySection({ onInscricaoClick }: WhyTodaySectionProps) {
@@ -20,13 +20,13 @@ export function WhyTodaySection({ onInscricaoClick }: WhyTodaySectionProps) {
       <div className="container-custom relative max-w-3xl mx-auto">
         <div className="text-center mb-10 animate-fade-up">
           <span className="text-primary font-medium text-sm uppercase tracking-widest">
-            Não deixe para depois
+            Por que agora
           </span>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mt-3 mb-6">
-            Por que garantir sua vaga hoje?
+            O que muda quando você decide participar?
           </h2>
           <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
-            Porque deixar para depois pode significar pagar mais, perder o lote atual ou ficar de fora de uma edição com vagas realmente limitadas.
+            Esperar pode parecer seguro, mas a falta de preparo e informação continua pesando no dia a dia. Decidir agora é escolher avançar.
           </p>
         </div>
 
@@ -50,7 +50,7 @@ export function WhyTodaySection({ onInscricaoClick }: WhyTodaySectionProps) {
             onClick={onInscricaoClick}
             className="h-14 px-8 sm:px-10 text-sm sm:text-base font-bold rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-amber-950 hover:shadow-[0_8px_30px_-4px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1 transition-all duration-500 group inline-flex items-center cursor-pointer"
           >
-            Reservar minha vaga hoje
+            Quero garantir minha vaga
             <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
           </button>
         </div>

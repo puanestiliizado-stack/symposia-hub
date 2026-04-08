@@ -10,46 +10,40 @@ const SUPPORT_WHATSAPP = "https://wa.me/5586999077363?text=Ol%C3%A1,%20preciso%2
 
 const faqs = [
   {
+    question: "Não sou profissional da área. Este simpósio é para mim?",
+    answer: "Sim. O simpósio foi pensado para todos que convivem com o TEA e o TDAH — pais, mães, familiares, educadores, estudantes e profissionais. Se o tema faz parte da sua vida, você vai se identificar e sair com mais clareza.",
+  },
+  {
+    question: "Sinto que preciso entender melhor, mas não sei por onde começar. O simpósio ajuda?",
+    answer: "Esse é exatamente o ponto de partida que o simpósio oferece. Você vai ouvir especialistas, trocar com outras pessoas na mesma situação e sair com direção prática sobre o que fazer a seguir.",
+  },
+  {
+    question: "O conteúdo é muito técnico ou consigo acompanhar?",
+    answer: "O conteúdo foi preparado para ser acessível e útil para todos os públicos — tanto para quem está começando a entender o assunto quanto para profissionais que buscam atualização.",
+  },
+  {
+    question: "O que eu ganho participando presencialmente?",
+    answer: "Além do conteúdo, você ganha conexão. Estar presente permite trocar experiências, tirar dúvidas diretamente com palestrantes e criar vínculos com pessoas que compartilham os mesmos desafios e propósitos.",
+  },
+  {
     question: "Ainda dá tempo de me inscrever?",
-    answer: "Sim, enquanto houver vagas disponíveis no lote atual.",
-  },
-  {
-    question: "Posso deixar para depois?",
-    answer: "Pode, mas o risco é pagar mais caro ou encontrar menos disponibilidade.",
-  },
-  {
-    question: "Por que garantir agora?",
-    answer: "Porque a decisão antecipada protege sua vaga e evita imprevistos de última hora.",
-  },
-  {
-    question: "Para quem é o simpósio?",
-    answer:
-      "O simpósio é voltado para pais, mães, responsáveis, profissionais, estudantes e pessoas interessadas em ampliar seus conhecimentos sobre TEA e TDAH.",
+    answer: "Sim, enquanto houver vagas disponíveis. Mas as inscrições estão na reta final e a procura tem sido alta — garantir agora é a decisão mais segura.",
   },
   {
     question: "Como faço minha inscrição?",
-    answer:
-      "Basta clicar em um dos botões de inscrição da página e seguir para o link oficial de compra do ingresso.",
+    answer: "Basta clicar em um dos botões de inscrição na página e seguir o passo a passo. O processo é rápido e seguro.",
   },
   {
     question: "Quais são as formas de pagamento?",
-    answer:
-      "As formas de pagamento disponíveis aparecem no momento da compra do ingresso, no ambiente oficial de inscrição.",
+    answer: "As formas de pagamento disponíveis aparecem no momento da inscrição, incluindo opções acessíveis para facilitar sua participação.",
   },
   {
     question: "Existe desconto para grupos?",
-    answer:
-      "Sim. Condições especiais estão disponíveis para inscrições em grupo. Entre em contato com o suporte pelo WhatsApp para mais informações.",
+    answer: "Sim. Condições especiais estão disponíveis para inscrições em grupo. Entre em contato com o suporte pelo WhatsApp para mais informações.",
   },
   {
-    question: "Posso pedir estorno da minha inscrição?",
-    answer:
-      "Sim. Solicitações de estorno podem ser feitas em até 7 dias corridos após a compra.",
-  },
-  {
-    question: "Posso falar com o suporte se tiver dúvidas no pagamento?",
-    answer:
-      "Sim. Se tiver qualquer dúvida sobre inscrição, pagamento ou acesso, entre em contato com o suporte pelo WhatsApp: +55 86 99907-7363.",
+    question: "Posso falar com o suporte se tiver dúvidas?",
+    answer: "Sim. Se tiver qualquer dúvida sobre inscrição, pagamento ou acesso, entre em contato pelo WhatsApp: +55 86 99907-7363.",
   },
 ];
 
@@ -61,19 +55,19 @@ export function FAQSection() {
       <div className="container-custom relative max-w-3xl">
         <div className="text-center mb-10 sm:mb-14">
           <span className="text-primary font-medium text-sm uppercase tracking-widest animate-fade-up">
-            FAQ
+            Dúvidas
           </span>
           <h2
             className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mt-3 mb-4 animate-fade-up"
             style={{ animationDelay: "0.1s" }}
           >
-            Perguntas rápidas
+            Talvez você esteja se perguntando...
           </h2>
           <p
             className="text-muted-foreground text-base sm:text-lg leading-relaxed animate-fade-up"
             style={{ animationDelay: "0.2s" }}
           >
-            Tire suas dúvidas e tome sua decisão com confiança.
+            Veja se alguma dessas dúvidas é sua — e tome sua decisão com mais confiança.
           </p>
         </div>
 
