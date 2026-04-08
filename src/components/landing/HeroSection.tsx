@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { MapPin, Calendar, ArrowRight } from "lucide-react";
+import { MapPin, Calendar, ArrowRight, Clock } from "lucide-react";
 import heroBackground from "@/assets/hero-background.jpg";
 import secomLogo from "@/assets/secom-logo.webp";
 import { EVENT_DATA } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
+import { usePixPromoCountdown } from "@/hooks/usePixPromoCountdown";
 
 interface HeroSectionProps {
   onInscricaoClick: () => void;
@@ -41,6 +42,7 @@ function useCountdown(targetDate: string): TimeLeft {
 
 export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
   const timeLeft = useCountdown(EVENT_DATA.dateISO);
+  const pixPromo = usePixPromoCountdown();
 
   return (
     <section className="relative min-h-[100svh] flex items-center overflow-hidden">
@@ -125,9 +127,15 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
               <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
             </button>
 
-            {/* PIX promo badge */}
-            <div className="inline-flex items-center gap-2 bg-emerald-500/20 backdrop-blur-sm border border-emerald-400/30 text-emerald-300 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold animate-pulse">
-              🔥 15% OFF no PIX — somente esta semana
+            {/* PIX promo badge with countdown */}
+            <div className="inline-flex flex-col sm:flex-row items-center gap-2 bg-emerald-500/20 backdrop-blur-sm border border-emerald-400/30 text-emerald-300 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold">
+              <span className="inline-flex items-center gap-2">
+                🔥 15% OFF no PIX
+              </span>
+              <span className="inline-flex items-center gap-1.5 bg-emerald-400/20 px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono tabular-nums">
+                <Clock className="w-3 h-3" />
+                Acaba em {pixPromo.label}
+              </span>
             </div>
 
             {/* Microcopy */}
