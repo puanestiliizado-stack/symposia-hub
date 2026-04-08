@@ -2,56 +2,89 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { EVENT_DATA } from "@/lib/constants";
-import { CheckCircle2, Calendar, Clock, MapPin, Gift, Home, Mail, Loader2 } from "lucide-react";
+import { CheckCircle2, Calendar, Clock, MapPin, Gift, Home, Mail, Loader2, Clock3, RefreshCw } from "lucide-react";
+
+type PaymentStatus = "verificando" | "aprovado" | "pendente" | "cancelado";
 
 export default function PagamentoAprovado() {
   const [searchParams] = useSearchParams();
-  const [verifying, setVerifying] = useState(true);
-  const [verified, setVerified] = useState(false);
+  const [status, setStatus] = useState<PaymentStatus>("verificando");
+  const [pollCount, setPollCount] = useState(0);
+
+  const verifyPayment = async (): Promise<PaymentStatus> => {
+    try {
+      const paymentId = searchParams.get("payment_id") || searchParams.get("collection_id");
+      const externalReference = searchParams.get("external_reference");
+
+      if (!externalReference) {
+        // No params = likely direct navigation, show pending
+        return "pendente";
+      }
+
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/verify-payment`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            payment_id: paymentId,
+            external_reference: externalReference,
+            collection_status: searchParams.get("collection_status"),
+          }),
+        }
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.status === "aprovado") return "aprovado";
+        if (data.status === "cancelado") return "cancelado";
+        return "pendente";
+      }
+      return "pendente";
+    } catch (error) {
+      console.error("[PagamentoAprovado] Verification error:", error);
+      return "pendente";
+    }
+  };
 
   useEffect(() => {
-    const verifyPayment = async () => {
-      try {
-        const paymentId = searchParams.get("payment_id") || searchParams.get("collection_id");
-        const externalReference = searchParams.get("external_reference");
+    let cancelled = false;
+    let timeoutId: ReturnType<typeof setTimeout>;
 
-        if (!externalReference) {
-          setVerifying(false);
-          setVerified(true); // No params = likely direct navigation, show success
-          return;
-        }
+    const check = async () => {
+      const result = await verifyPayment();
+      if (cancelled) return;
 
-        const response = await fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/verify-payment`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              payment_id: paymentId,
-              external_reference: externalReference,
-              collection_status: searchParams.get("collection_status"),
-            }),
+      setStatus(result);
+
+      // If still pending, poll up to 12 times (every 5s = ~60s total)
+      if (result === "pendente") {
+        setPollCount((prev) => {
+          const next = prev + 1;
+          if (next < 12 && !cancelled) {
+            timeoutId = setTimeout(check, 5000);
           }
-        );
-
-        if (response.ok) {
-          const data = await response.json();
-          setVerified(data.status === "aprovado");
-        } else {
-          setVerified(true); // On error, show success (webhook may handle it)
-        }
-      } catch (error) {
-        console.error("Payment verification error:", error);
-        setVerified(true);
-      } finally {
-        setVerifying(false);
+          return next;
+        });
       }
     };
 
-    verifyPayment();
+    check();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+    };
   }, [searchParams]);
 
-  if (verifying) {
+  const handleManualRefresh = async () => {
+    setStatus("verificando");
+    const result = await verifyPayment();
+    setStatus(result);
+  };
+
+  // Loading state
+  if (status === "verificando") {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background gap-4">
         <Loader2 className="w-10 h-10 animate-spin text-primary" />
@@ -60,6 +93,62 @@ export default function PagamentoAprovado() {
     );
   }
 
+  // PENDING state — PIX not yet confirmed
+  if (status === "pendente") {
+    return (
+      <div className="min-h-screen" style={{ background: "var(--gradient-soft)" }}>
+        <main className="container-custom max-w-2xl py-16 px-4">
+          <div className="text-center mb-10 animate-fade-up">
+            <div className="w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6 bg-amber-100">
+              <Clock3 className="w-12 h-12 text-amber-600" />
+            </div>
+            <h1 className="font-display text-3xl md:text-4xl font-bold text-foreground mb-3">
+              Aguardando Pagamento
+            </h1>
+            <p className="text-muted-foreground text-lg max-w-md mx-auto">
+              Seu pagamento PIX foi gerado, mas <strong>ainda não foi confirmado</strong> pelo banco.
+            </p>
+          </div>
+
+          <div className="premium-card p-5 mb-8 animate-fade-up stagger-1 flex items-center gap-4">
+            <div className="icon-container w-12 h-12 rounded-full flex items-center justify-center shrink-0">
+              <Mail className="w-6 h-6 text-primary" />
+            </div>
+            <p className="text-foreground text-sm md:text-base">
+              Assim que o pagamento for <strong>confirmado</strong>, você receberá o ingresso por e-mail automaticamente. Isso pode levar alguns minutos.
+            </p>
+          </div>
+
+          <div className="premium-card p-6 md:p-8 mb-8 animate-fade-up stagger-2">
+            <h2 className="font-display text-xl font-semibold text-foreground mb-3">O que fazer agora?</h2>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li>• Se ainda não pagou o PIX, complete o pagamento no app do seu banco</li>
+              <li>• O PIX pode levar alguns minutos para ser processado</li>
+              <li>• Após a confirmação, seu status será atualizado automaticamente</li>
+              <li>• Verifique seu e-mail (inclusive spam) após a confirmação</li>
+            </ul>
+          </div>
+
+          <div className="text-center space-y-3 animate-fade-up stagger-3">
+            <Button size="lg" variant="outline" onClick={handleManualRefresh}>
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Verificar novamente
+            </Button>
+            <div>
+              <Button size="lg" variant="ghost" asChild>
+                <Link to="/">
+                  <Home className="w-4 h-4 mr-2" />
+                  Menu Inicial
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // APPROVED state — confirmed by gateway
   return (
     <div className="min-h-screen" style={{ background: "var(--gradient-soft)" }}>
       <main className="container-custom max-w-2xl py-16 px-4">
