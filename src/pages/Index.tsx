@@ -22,6 +22,7 @@ import { ConversionStrip } from "@/components/landing/ConversionStrip";
 import { Footer } from "@/components/landing/Footer";
 import { LeadModal } from "@/components/modals/LeadModal";
 import { InscricaoModal } from "@/components/modals/InscricaoModal";
+import { GroupInscricaoModal } from "@/components/modals/GroupInscricaoModal";
 import { ChatBot } from "@/components/chat/ChatBot";
 import { TICKET_TYPES } from "@/lib/constants";
 import { useLotInfo } from "@/hooks/useLotInfo";
@@ -29,6 +30,7 @@ import { useLotInfo } from "@/hooks/useLotInfo";
 const Index = () => {
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [inscricaoModalOpen, setInscricaoModalOpen] = useState(false);
+  const [groupModalOpen, setGroupModalOpen] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<keyof typeof TICKET_TYPES>("estudante");
   const { lotInfo } = useLotInfo();
 
@@ -70,7 +72,7 @@ const Index = () => {
         <BenefitsSection />
         <ScarcitySection onInscricaoClick={openInscricao} />
         
-        <TicketsSection onSelect={handleTicketSelect} lotInfo={lotInfo} />
+        <TicketsSection onSelect={handleTicketSelect} onGroupSelect={() => setGroupModalOpen(true)} lotInfo={lotInfo} />
         <PreCheckoutSection onInscricaoClick={openInscricao} />
         
         <EventInfoSection />
@@ -90,6 +92,10 @@ const Index = () => {
         onOpenChange={setInscricaoModalOpen}
         preSelectedTicket={selectedTicket}
         lotInfo={lotInfo}
+      />
+      <GroupInscricaoModal
+        open={groupModalOpen}
+        onOpenChange={setGroupModalOpen}
       />
       <ChatBot />
     </div>
