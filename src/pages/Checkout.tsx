@@ -7,7 +7,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { TICKET_TYPES, EVENT_DATA } from "@/lib/constants";
 import { Loader2, ArrowLeft, Tag, Check, X, QrCode, CreditCard } from "lucide-react";
-import { useLotInfo } from "@/hooks/useLotInfo";
+import { useLotInfo, PIX_DISCOUNT_PERCENT } from "@/hooks/useLotInfo";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -187,8 +187,12 @@ export default function Checkout() {
   const ticket = TICKET_TYPES[inscrito.tipo_ingresso as keyof typeof TICKET_TYPES] || TICKET_TYPES.vip;
   const basePrice = inscrito.tipo_ingresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice;
 
-  const cupomDiscount = cupomApplied ? basePrice * (cupomApplied.desconto_percentual / 100) : 0;
-  const finalPrice = Math.round((basePrice - cupomDiscount) * 100) / 100;
+  // PIX discount
+  const pixDiscount = paymentMethod === "pix" ? Math.round(basePrice * (PIX_DISCOUNT_PERCENT / 100) * 100) / 100 : 0;
+  const priceAfterPix = Math.round((basePrice - pixDiscount) * 100) / 100;
+
+  const cupomDiscount = cupomApplied ? Math.round(priceAfterPix * (cupomApplied.desconto_percentual / 100) * 100) / 100 : 0;
+  const finalPrice = Math.round((priceAfterPix - cupomDiscount) * 100) / 100;
 
   return (
     <div className="min-h-screen bg-muted/30 py-12 px-4">
