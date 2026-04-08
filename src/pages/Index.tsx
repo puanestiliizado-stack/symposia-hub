@@ -3,6 +3,8 @@ import { Header } from "@/components/landing/Header";
 
 import { HeroSection } from "@/components/landing/HeroSection";
 import { SocialProofSection } from "@/components/landing/SocialProofSection";
+import { PainSection } from "@/components/landing/PainSection";
+import { SolutionSection } from "@/components/landing/SolutionSection";
 import { AudienceSection } from "@/components/landing/AudienceSection";
 import { WhyTodaySection } from "@/components/landing/WhyTodaySection";
 import { AboutSection } from "@/components/landing/AboutSection";
@@ -53,24 +55,27 @@ const Index = () => {
         <HeroSection onInscricaoClick={openInscricao} lotInfo={lotInfo} />
         <SocialProofSection onInscricaoClick={openInscricao} />
         
-        <ConversionStrip text="Lote atual por tempo limitado" onClick={openInscricao} />
+        <PainSection />
+        <SolutionSection />
+        
+        <ConversionStrip text="Inscrições na reta final — garanta sua vaga" onClick={openInscricao} />
         
         <AudienceSection />
         <WhyTodaySection onInscricaoClick={openInscricao} />
         
-        <DesireSection />
-        
-        <ConversionStrip text="Garanta sua participação hoje" onClick={openInscricao} />
+        <ConversionStrip text="Últimas vagas disponíveis" onClick={openInscricao} />
         
         <AboutSection />
         <StatsSection />
         <SpeakersSection />
         <ScheduleSection />
         
-        <ConversionStrip text="Procura alta nesta reta final" onClick={openInscricao} />
+        <ConversionStrip text="Não deixe para depois" onClick={openInscricao} />
         
         <BenefitsSection />
         <ScarcitySection onInscricaoClick={openInscricao} />
+        
+        <DesireSection onInscricaoClick={openInscricao} />
         
         <TicketsSection onSelect={handleTicketSelect} onGroupSelect={() => setGroupModalOpen(true)} lotInfo={lotInfo} />
         <PreCheckoutSection onInscricaoClick={openInscricao} />

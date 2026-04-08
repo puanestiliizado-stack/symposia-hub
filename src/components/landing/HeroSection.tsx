@@ -84,16 +84,16 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
               className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-[1.15] mb-4 sm:mb-6 animate-fade-up"
               style={{ animationDelay: "0.1s" }}
             >
-              Garanta hoje sua vaga no{" "}
+              Entenda, acolha e atue com mais segurança no universo do{" "}
               <span className="bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 bg-clip-text text-transparent">
-                II Simpósio Piauiense de TEA & TDAH
+                TEA e TDAH
               </span>
             </h1>
             <p
               className="text-white/80 text-base sm:text-lg md:text-xl leading-relaxed max-w-2xl mx-auto animate-fade-up"
               style={{ animationDelay: "0.2s" }}
             >
-              Um encontro essencial para pais, profissionais e educadores que buscam mais clareza, prática e atualização sobre TEA e TDAH — com vagas limitadas, alta procura e lote atual sujeito a encerramento.
+              Um encontro pensado para pais, estudantes, educadores e profissionais que desejam mais clareza, preparo e estratégias reais para transformar informação em ação.
             </p>
           </div>
 
@@ -121,13 +121,13 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
               onClick={onInscricaoClick}
               className="h-14 sm:h-16 px-8 sm:px-12 text-base sm:text-lg font-bold rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-amber-950 hover:shadow-[0_8px_30px_-4px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1 transition-all duration-500 group inline-flex items-center cursor-pointer"
             >
-              Quero garantir minha vaga agora
+              Garanta sua vaga
               <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
             </button>
 
             {/* Microcopy */}
             <p className="text-white/50 text-xs sm:text-sm">
-              Inscrição rápida • Vagas limitadas • Decisão ideal: hoje
+              Inscrições na reta final • Últimas vagas disponíveis
             </p>
 
             {/* Price info */}
