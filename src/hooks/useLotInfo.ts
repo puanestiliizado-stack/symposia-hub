@@ -12,7 +12,7 @@ export interface LotInfo {
 }
 
 /** Single source of truth for PIX discount (frontend display) */
-export const PIX_DISCOUNT_PERCENT = 10;
+export const PIX_DISCOUNT_PERCENT = 15;
 
 const DEFAULT_LOT_INFO: LotInfo = {
   lot: 1,
