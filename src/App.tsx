@@ -1,29 +1,41 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import Index from "./pages/Index";
-import Checkout from "./pages/Checkout";
-import Obrigado from "./pages/Obrigado";
-import ObrigadoPagamento from "./pages/ObrigadoPagamento";
-import PagamentoAprovado from "./pages/PagamentoAprovado";
-import PagamentoRecusado from "./pages/PagamentoRecusado";
-import Noticias from "./pages/Noticias";
-import AuthLogin from "./pages/auth/Login";
-import AuthCadastro from "./pages/auth/Cadastro";
-import EsqueciSenha from "./pages/auth/EsqueciSenha";
-import RedefinirSenha from "./pages/auth/RedefinirSenha";
-import MinhaArea from "./pages/MinhaArea";
-import AdminLogin from "./pages/admin/Login";
-import AdminDashboard from "./pages/admin/Dashboard";
-import Inscritos from "./pages/admin/Inscritos";
-import Leads from "./pages/admin/Leads";
-import Pagamentos from "./pages/admin/Pagamentos";
-import Cupons from "./pages/admin/Cupons";
-import NotFound from "./pages/NotFound";
+
+// Lazy-load all secondary routes for faster initial page load
+const Checkout = lazy(() => import("./pages/Checkout"));
+const Obrigado = lazy(() => import("./pages/Obrigado"));
+const ObrigadoPagamento = lazy(() => import("./pages/ObrigadoPagamento"));
+const PagamentoAprovado = lazy(() => import("./pages/PagamentoAprovado"));
+const PagamentoRecusado = lazy(() => import("./pages/PagamentoRecusado"));
+const Noticias = lazy(() => import("./pages/Noticias"));
+const AuthLogin = lazy(() => import("./pages/auth/Login"));
+const AuthCadastro = lazy(() => import("./pages/auth/Cadastro"));
+const EsqueciSenha = lazy(() => import("./pages/auth/EsqueciSenha"));
+const RedefinirSenha = lazy(() => import("./pages/auth/RedefinirSenha"));
+const MinhaArea = lazy(() => import("./pages/MinhaArea"));
+const AdminLogin = lazy(() => import("./pages/admin/Login"));
+const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
+const Inscritos = lazy(() => import("./pages/admin/Inscritos"));
+const Leads = lazy(() => import("./pages/admin/Leads"));
+const Pagamentos = lazy(() => import("./pages/admin/Pagamentos"));
+const Cupons = lazy(() => import("./pages/admin/Cupons"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
+
+function PageLoader() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <Loader2 className="w-8 h-8 animate-spin text-primary" />
+    </div>
+  );
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -31,28 +43,30 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/noticias" element={<Noticias />} />
-          <Route path="/checkout/:inscritoId" element={<Checkout />} />
-          <Route path="/obrigado/:inscritoId" element={<Obrigado />} />
-          <Route path="/pagamento/obrigado" element={<ObrigadoPagamento />} />
-          <Route path="/pagamento/aprovado" element={<PagamentoAprovado />} />
-          <Route path="/pagamento/recusado" element={<PagamentoRecusado />} />
-          <Route path="/login" element={<AuthLogin />} />
-          <Route path="/cadastro" element={<AuthCadastro />} />
-          <Route path="/esqueci-senha" element={<EsqueciSenha />} />
-          <Route path="/redefinir-senha" element={<RedefinirSenha />} />
-          <Route path="/minha-area" element={<MinhaArea />} />
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin" element={<AdminDashboard />}>
-            <Route path="inscritos" element={<Inscritos />} />
-            <Route path="leads" element={<Leads />} />
-            <Route path="pagamentos" element={<Pagamentos />} />
-            <Route path="cupons" element={<Cupons />} />
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/noticias" element={<Noticias />} />
+            <Route path="/checkout/:inscritoId" element={<Checkout />} />
+            <Route path="/obrigado/:inscritoId" element={<Obrigado />} />
+            <Route path="/pagamento/obrigado" element={<ObrigadoPagamento />} />
+            <Route path="/pagamento/aprovado" element={<PagamentoAprovado />} />
+            <Route path="/pagamento/recusado" element={<PagamentoRecusado />} />
+            <Route path="/login" element={<AuthLogin />} />
+            <Route path="/cadastro" element={<AuthCadastro />} />
+            <Route path="/esqueci-senha" element={<EsqueciSenha />} />
+            <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+            <Route path="/minha-area" element={<MinhaArea />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin" element={<AdminDashboard />}>
+              <Route path="inscritos" element={<Inscritos />} />
+              <Route path="leads" element={<Leads />} />
+              <Route path="pagamentos" element={<Pagamentos />} />
+              <Route path="cupons" element={<Cupons />} />
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

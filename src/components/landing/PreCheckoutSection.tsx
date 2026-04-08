@@ -1,10 +1,11 @@
+import { forwardRef } from "react";
 import { ArrowRight } from "lucide-react";
 
 interface PreCheckoutSectionProps {
   onInscricaoClick: () => void;
 }
 
-export function PreCheckoutSection({ onInscricaoClick }: PreCheckoutSectionProps) {
+export const PreCheckoutSection = forwardRef<HTMLElement, PreCheckoutSectionProps>(function PreCheckoutSection({ onInscricaoClick }, ref) {
   return (
     <section className="py-12 sm:py-20 px-4 sm:px-6 relative overflow-hidden bg-primary text-primary-foreground">
       <div className="absolute inset-0 opacity-5" style={{
