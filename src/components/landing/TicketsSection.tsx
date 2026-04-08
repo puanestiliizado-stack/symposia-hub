@@ -239,6 +239,9 @@ export function TicketsSection({ onSelect, onGroupSelect, lotInfo }: TicketsSect
           <p className="text-center text-sm text-muted-foreground">
             Cupons válidos somente para grupos. Entre em contato com o suporte.
           </p>
+          <p className="text-sm text-muted-foreground/70 mt-2">
+            Inscrições em grupo recebem atendimento pelo suporte e cupom exclusivo para finalização individual.
+          </p>
         </div>
 
         {/* Trust indicators */}
