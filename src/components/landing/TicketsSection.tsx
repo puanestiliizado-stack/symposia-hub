@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Check, Sparkles } from "lucide-react";
+import { Check, Sparkles, MessageCircle } from "lucide-react";
 import { TICKET_TYPES } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
 
@@ -121,11 +121,6 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
                       })()}
                     </span>
                   </div>
-                  {key === "vip" && (
-                    <div className="mt-3 inline-flex items-center gap-2 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-4 py-2 rounded-full text-sm font-bold animate-pulse">
-                      <span>💰</span> 10% OFF no PIX
-                    </div>
-                  )}
                   <p className="text-muted-foreground/60 text-xs sm:text-sm mt-2 pb-1">pagamento único</p>
                 </div>
               </CardHeader>
@@ -178,24 +173,27 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
           ))}
         </div>
 
-        {/* PIX Promo Banner - only for Geral */}
+        {/* Group inscription note */}
         <div 
           className="mt-10 max-w-2xl mx-auto animate-fade-up"
           style={{ animationDelay: "0.5s" }}
         >
-          <div className="bg-gradient-to-r from-green-500/10 via-emerald-500/10 to-green-500/10 border border-green-500/20 rounded-2xl p-5 sm:p-6 text-center">
-            <p className="text-base sm:text-lg font-bold text-foreground mb-1">
-              💰 10% OFF no PIX — somente para Público Geral
+          <div className="bg-muted/50 border border-border/50 rounded-2xl p-5 sm:p-6 text-center">
+            <p className="text-sm sm:text-base font-semibold text-foreground mb-1">
+              👥 Inscrições em grupo
             </p>
             <p className="text-sm text-muted-foreground mb-4">
-              Aproveite o desconto exclusivo pagando via PIX na categoria Geral.
+              Condições especiais disponíveis apenas para grupos. Fale com o suporte para mais informações.
             </p>
-            <button
-              onClick={() => onSelect("vip")}
-              className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 py-3 rounded-xl transition-colors text-sm shadow-lg cursor-pointer"
+            <a
+              href="https://wa.me/5586999077363?text=Ol%C3%A1!%20Tenho%20interesse%20em%20realizar%20uma%20inscri%C3%A7%C3%A3o%20em%20grupo%20para%20o%20II%20Simp%C3%B3sio%20Piauiense%20de%20TEA%20%26%20TDAH.%20Gostaria%20de%20receber%20informa%C3%A7%C3%B5es%20sobre%20condi%C3%A7%C3%B5es%20para%20grupos."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors text-sm shadow-lg"
             >
-              Quero aproveitar essa oportunidade
-            </button>
+              <MessageCircle className="w-4 h-4" />
+              Solicitar inscrição em grupo
+            </a>
           </div>
         </div>
 

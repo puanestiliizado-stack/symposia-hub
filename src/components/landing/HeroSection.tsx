@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { MapPin, Calendar, ArrowRight, Zap } from "lucide-react";
+import { MapPin, Calendar, ArrowRight } from "lucide-react";
 import heroBackground from "@/assets/hero-background.jpg";
 import secomLogo from "@/assets/secom-logo.png";
 import { EVENT_DATA } from "@/lib/constants";
@@ -112,16 +112,9 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
             </div>
           </div>
 
-          {/* Urgency line */}
-          <p className="text-center text-white/60 text-xs sm:text-sm mb-6 sm:mb-8 animate-fade-up" style={{ animationDelay: "0.35s" }}>
-            Lote atual com{" "}
-            <span className="text-amber-300 font-semibold">10% OFF no PIX (Público Geral)</span>{" "}
-            disponível por tempo limitado
-          </p>
-
           {/* CTA Block */}
           <div
-            className="flex flex-col items-center gap-4 mb-8 sm:mb-12 animate-fade-up"
+            className="flex flex-col items-center gap-4 mb-8 sm:mb-12 mt-6 sm:mt-8 animate-fade-up"
             style={{ animationDelay: "0.4s" }}
           >
             <button
@@ -137,13 +130,8 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
               Inscrição rápida • Vagas limitadas • Decisão ideal: hoje
             </p>
 
-            {/* Price + urgency */}
+            {/* Price info */}
             <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-xs sm:text-sm">
-              <span className="inline-flex items-center gap-1.5 text-emerald-300 font-semibold">
-                <Zap className="w-3.5 h-3.5" />
-                10% OFF no PIX (Público Geral)
-              </span>
-              <span className="hidden sm:block w-1 h-1 rounded-full bg-white/30" />
               <span className="text-white/60">
                 A partir de{" "}
                 <span className="text-white font-semibold">
