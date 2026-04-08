@@ -7,7 +7,7 @@ interface PreCheckoutSectionProps {
 
 export const PreCheckoutSection = forwardRef<HTMLElement, PreCheckoutSectionProps>(function PreCheckoutSection({ onInscricaoClick }, ref) {
   return (
-    <section className="py-12 sm:py-20 px-4 sm:px-6 relative overflow-hidden bg-primary text-primary-foreground">
+    <section ref={ref} className="py-12 sm:py-20 px-4 sm:px-6 relative overflow-hidden bg-primary text-primary-foreground">
       <div className="absolute inset-0 opacity-5" style={{
         backgroundImage: `radial-gradient(circle at 2px 2px, white 1px, transparent 1px)`,
         backgroundSize: '48px 48px'
@@ -40,4 +40,4 @@ export const PreCheckoutSection = forwardRef<HTMLElement, PreCheckoutSectionProp
       </div>
     </section>
   );
-}
+});
