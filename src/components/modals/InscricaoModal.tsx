@@ -28,7 +28,6 @@ import {
   ArrowRight,
   Shield,
   Clock,
-  Zap,
   Sparkles,
 } from "lucide-react";
 

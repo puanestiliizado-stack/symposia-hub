@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const MP_TIMEOUT_MS = 20000;
 const MP_MAX_RETRIES = 3;
-const PIX_DISCOUNT_PERCENT = 10;
+// PIX discount removed — no more automatic discounts
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -105,14 +105,9 @@ serve(async (req) => {
       });
     }
 
-    // === PIX DISCOUNT (only for "vip" / Público Geral) ===
+    // No automatic PIX discount — price is the registered value
     let finalPrice = Number(inscrito.valor);
     const isVip = inscrito.tipo_ingresso === "vip";
-    if (isPix && isVip) {
-      const pixDiscount = finalPrice * (PIX_DISCOUNT_PERCENT / 100);
-      finalPrice = Math.round((finalPrice - pixDiscount) * 100) / 100;
-      console.log(`PIX discount applied: ${PIX_DISCOUNT_PERCENT}%. Original: ${inscrito.valor}, After PIX: ${finalPrice}`);
-    }
 
     // === COUPON VALIDATION ===
     let appliedCupom: string | null = null;
@@ -238,7 +233,6 @@ serve(async (req) => {
         };
 
     const titleSuffix = [
-      isPix ? `(PIX -${PIX_DISCOUNT_PERCENT}%)` : "",
       appliedCupom ? `(Cupom: ${appliedCupom})` : "",
     ].filter(Boolean).join(" ");
 
