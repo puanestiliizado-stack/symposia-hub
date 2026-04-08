@@ -299,7 +299,7 @@ export default function Checkout() {
             <div className="border rounded-lg p-4 space-y-2">
               <label className="text-sm font-medium flex items-center gap-1.5">
                 <Tag className="w-4 h-4" />
-                Cupom de desconto (grupos)
+                Cupom de desconto
               </label>
               {cupomApplied ? (
                 <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-md px-3 py-2">
@@ -315,7 +315,7 @@ export default function Checkout() {
                 <>
                   <div className="flex gap-2">
                     <Input
-                      placeholder="Digite seu cupom"
+                      placeholder="Digite seu cupom exclusivo"
                       value={cupomCode}
                       onChange={(e) => {
                         setCupomCode(e.target.value.toUpperCase());
@@ -333,7 +333,10 @@ export default function Checkout() {
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Cupons válidos somente para inscrições em grupo.
+                    Cupons exclusivos para grupos são liberados pelo suporte via WhatsApp.
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Se sua inscrição faz parte de um grupo, solicite seu cupom exclusivo ao suporte.
                   </p>
                 </>
               )}
