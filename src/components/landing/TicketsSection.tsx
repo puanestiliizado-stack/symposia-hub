@@ -72,7 +72,13 @@ export function TicketsSection({ onSelect, onGroupSelect, lotInfo }: TicketsSect
             Escolha a categoria que melhor se adapta às suas necessidades.
           </p>
           <div 
-            className="mt-4 inline-flex items-center gap-2 bg-amber-500/10 text-amber-700 dark:text-amber-400 px-5 py-2.5 rounded-full text-sm font-semibold animate-fade-up"
+            className="mt-4 inline-flex items-center gap-2 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-5 py-2.5 rounded-full text-sm font-bold animate-fade-up"
+            style={{ animationDelay: "0.25s" }}
+          >
+            🔥 15% OFF no PIX — somente esta semana
+          </div>
+          <div 
+            className="mt-3 inline-flex items-center gap-2 bg-amber-500/10 text-amber-700 dark:text-amber-400 px-5 py-2.5 rounded-full text-sm font-semibold animate-fade-up"
             style={{ animationDelay: "0.3s" }}
           >
             🍎 Obrigatório: 1kg de alimento não perecível
@@ -156,7 +162,12 @@ export function TicketsSection({ onSelect, onGroupSelect, lotInfo }: TicketsSect
                         </span>
                       </div>
                     )}
-                    <p className="text-muted-foreground/60 text-xs sm:text-sm mt-2 pb-1">
+                    {!isGrupo && (
+                      <p className="text-emerald-600 dark:text-emerald-400 text-xs font-bold mt-1">
+                        15% OFF no PIX esta semana
+                      </p>
+                    )}
+                    <p className="text-muted-foreground/60 text-xs sm:text-sm mt-1 pb-1">
                       {isGrupo ? "condições personalizadas" : "pagamento único"}
                     </p>
                   </div>

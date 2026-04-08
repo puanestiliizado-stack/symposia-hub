@@ -125,6 +125,11 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
               <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
             </button>
 
+            {/* PIX promo badge */}
+            <div className="inline-flex items-center gap-2 bg-emerald-500/20 backdrop-blur-sm border border-emerald-400/30 text-emerald-300 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold animate-pulse">
+              🔥 15% OFF no PIX — somente esta semana
+            </div>
+
             {/* Microcopy */}
             <p className="text-white/50 text-xs sm:text-sm">
               Inscrições na reta final • Últimas vagas disponíveis
@@ -137,6 +142,7 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
                 <span className="text-white font-semibold">
                   R$ {lotInfo.estudantePrice.toFixed(2).replace(".", ",")}
                 </span>
+                <span className="ml-2 text-emerald-300 font-semibold">no PIX</span>
               </span>
             </div>
           </div>
