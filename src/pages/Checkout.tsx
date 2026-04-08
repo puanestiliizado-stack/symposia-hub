@@ -235,15 +235,21 @@ export default function Checkout() {
                 >
                   <RadioGroupItem value="pix" id="pix" />
                   <QrCode className="w-6 h-6 text-primary shrink-0" />
-                  <div className="flex-1">
+                   <div className="flex-1">
                     <span className="font-semibold">PIX</span>
+                    <span className="ml-2 text-xs font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded">
+                      {PIX_DISCOUNT_PERCENT}% OFF
+                    </span>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       Pagamento instantâneo • Aprovação imediata
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="font-bold">
+                    <span className="text-xs text-muted-foreground line-through block">
                       R$ {basePrice.toFixed(2).replace('.', ',')}
+                    </span>
+                    <span className="font-bold text-green-600">
+                      R$ {priceAfterPix.toFixed(2).replace('.', ',')}
                     </span>
                   </div>
                 </Label>
@@ -282,6 +288,15 @@ export default function Checkout() {
                 <span>R$ {basePrice.toFixed(2).replace('.', ',')}</span>
               </div>
 
+              {pixDiscount > 0 && (
+                <div className="flex justify-between text-sm text-green-600 mt-1">
+                  <span className="flex items-center gap-1">
+                    <QrCode className="w-3 h-3" />
+                    Desconto PIX ({PIX_DISCOUNT_PERCENT}%)
+                  </span>
+                  <span>- R$ {pixDiscount.toFixed(2).replace('.', ',')}</span>
+                </div>
+              )}
 
               {cupomApplied && (
                 <div className="flex justify-between text-sm text-green-600 mt-1">
