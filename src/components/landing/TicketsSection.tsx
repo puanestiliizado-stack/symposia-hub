@@ -75,10 +75,14 @@ export function TicketsSection({ onSelect, onGroupSelect, lotInfo }: TicketsSect
             Escolha a categoria que melhor se adapta às suas necessidades.
           </p>
           <div 
-            className="mt-4 inline-flex items-center gap-2 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-5 py-2.5 rounded-full text-sm font-bold animate-fade-up"
+            className="mt-4 inline-flex flex-col sm:flex-row items-center gap-2 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-5 py-2.5 rounded-full text-sm font-bold animate-fade-up"
             style={{ animationDelay: "0.25s" }}
           >
-            🔥 15% OFF no PIX — somente esta semana
+            <span>🔥 15% OFF no PIX</span>
+            <span className="inline-flex items-center gap-1.5 bg-emerald-500/15 px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono tabular-nums">
+              <Clock className="w-3 h-3" />
+              Acaba em {pixPromo.label}
+            </span>
           </div>
           <div 
             className="mt-3 inline-flex items-center gap-2 bg-amber-500/10 text-amber-700 dark:text-amber-400 px-5 py-2.5 rounded-full text-sm font-semibold animate-fade-up"
