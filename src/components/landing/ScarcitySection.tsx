@@ -7,8 +7,8 @@ interface ScarcitySectionProps {
 const pressurePhrases = [
   "Quanto antes você garante sua vaga, melhor",
   "Quem decide hoje evita arrependimento depois",
-  "Esperar pode custar mais caro",
-  "As condições atuais não devem durar até o último momento",
+  "Esperar pode significar ficar de fora",
+  "As vagas atuais não devem durar até o último momento",
 ];
 
 export function ScarcitySection({ onInscricaoClick }: ScarcitySectionProps) {

@@ -37,9 +37,9 @@ const faqs = [
       "As formas de pagamento disponíveis aparecem no momento da compra do ingresso, no ambiente oficial de inscrição.",
   },
   {
-    question: "O desconto de 10% no Pix vale para todos?",
+    question: "Existe desconto para grupos?",
     answer:
-      "Não. O desconto de 10% no Pix é válido somente para o público geral. Para estudante, permanece o valor específico já definido para essa categoria.",
+      "Sim. Condições especiais estão disponíveis para inscrições em grupo. Entre em contato com o suporte pelo WhatsApp para mais informações.",
   },
   {
     question: "Posso pedir estorno da minha inscrição?",
