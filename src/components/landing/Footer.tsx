@@ -129,6 +129,9 @@ export function Footer() {
         <div className="border-t border-background/10 mt-10 sm:mt-16 pt-6 sm:pt-10 text-center text-xs sm:text-sm text-background/50 space-y-1">
           <p>© 2026 Simpósio TEA & TDAH. Todos os direitos reservados.</p>
           <p>CNPJ: 52.027.649/0001-08</p>
+          <p className="mt-4 text-background/30 text-[10px] sm:text-xs uppercase tracking-widest">
+            Desenvolvido por Evolue Marketing
+          </p>
         </div>
       </div>
     </footer>
