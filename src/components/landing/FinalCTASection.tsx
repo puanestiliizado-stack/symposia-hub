@@ -34,7 +34,7 @@ export function FinalCTASection({ onInscricaoClick }: FinalCTASectionProps) {
         </button>
 
         <p className="text-muted-foreground/60 text-xs sm:text-sm mt-4 animate-fade-up" style={{ animationDelay: "0.3s" }}>
-          Vagas limitadas • Lote atual sujeito a encerramento • Inscrição rápida
+          Vagas limitadas • Inscrição rápida • <span className="text-emerald-600 dark:text-emerald-400 font-bold">15% OFF no PIX esta semana</span>
         </p>
       </div>
     </section>
