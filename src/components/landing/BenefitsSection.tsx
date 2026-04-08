@@ -1,11 +1,11 @@
 import { Check } from "lucide-react";
 
 const benefits = [
-  "Conteúdo relevante sobre TEA e TDAH",
-  "Reflexões práticas e atualizadas",
-  "Contato com diferentes perspectivas e especialistas",
-  "Ambiente de aprendizado e troca",
-  "Uma experiência que pode agregar valor pessoal e profissional",
+  "Mais clareza para tomar decisões",
+  "Mais preparo para lidar com situações reais",
+  "Mais segurança na prática",
+  "Mais conexão com quem vive e estuda o tema",
+  "Mais consciência sobre direitos, estratégias e caminhos possíveis",
 ];
 
 export function BenefitsSection() {
@@ -16,10 +16,10 @@ export function BenefitsSection() {
       <div className="container-custom relative max-w-3xl mx-auto">
         <div className="text-center mb-10 animate-fade-up">
           <span className="text-primary font-medium text-sm uppercase tracking-widest">
-            Benefícios
+            Transformação
           </span>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mt-3">
-            O que você encontra ao participar
+            O que você leva ao participar
           </h2>
         </div>
 
