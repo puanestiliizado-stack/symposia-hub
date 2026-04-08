@@ -238,7 +238,7 @@ serve(async (req) => {
         };
 
     const titleSuffix = [
-      isPix ? "(PIX -15%)" : "",
+      isPix ? `(PIX -${PIX_DISCOUNT_PERCENT}%)` : "",
       appliedCupom ? `(Cupom: ${appliedCupom})` : "",
     ].filter(Boolean).join(" ");
 

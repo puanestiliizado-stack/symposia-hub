@@ -109,10 +109,9 @@ export default function Checkout() {
     if (!inscrito || !accessToken) return;
     setProcessing(true);
 
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
-    
     try {
+      console.log("[Checkout] Iniciando pagamento:", { tipo: inscrito.tipo_ingresso, metodo: paymentMethod, valor: finalPrice });
+
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/create-payment`,
         {
@@ -127,7 +126,6 @@ export default function Checkout() {
             cupom_codigo: cupomApplied?.codigo || null,
             payment_method: paymentMethod,
           }),
-          signal: controller.signal,
         }
       );
 
@@ -136,28 +134,40 @@ export default function Checkout() {
         ? await response.json()
         : { error: await response.text() };
 
-      if (response.ok && data.free && data.redirect_url) {
+      console.log("[Checkout] Resposta do backend:", { status: response.status, data });
+
+      if (!response.ok) {
+        throw new Error(data.error || "Erro ao criar pagamento");
+      }
+
+      // Free ticket via coupon
+      if (data.free && data.redirect_url) {
+        console.log("[Checkout] Ingresso gratuito, redirecionando:", data.redirect_url);
         toast.success("Ingresso gratuito confirmado! Redirecionando...");
         window.location.href = data.redirect_url;
         return;
       }
 
-      if (response.ok && data.checkout_url) {
-        window.location.href = data.checkout_url;
+      // Paid ticket — redirect to Mercado Pago
+      if (data.checkout_url) {
+        const url = data.checkout_url;
+        if (typeof url !== "string" || !url.startsWith("http")) {
+          throw new Error("URL de checkout inválida recebida do servidor.");
+        }
+        console.log("[Checkout] Redirecionando para pagamento:", url);
+        window.location.href = url;
         return;
       }
 
-      throw new Error(data.error || "Erro ao criar pagamento");
+      throw new Error("Resposta inesperada do servidor de pagamento.");
     } catch (error) {
-      const message = error instanceof Error && error.name === "AbortError"
-        ? "O pagamento demorou para responder. Tente novamente em instantes."
-        : "Não foi possível iniciar o pagamento. Verifique os dados e tente novamente.";
-
-      console.error("Payment processing error:", error);
+      console.error("[Checkout] Erro no pagamento:", error);
+      const message = error instanceof Error
+        ? error.message
+        : "Não foi possível iniciar o pagamento. Tente novamente.";
       toast.error(message);
-      setProcessing(false);
     } finally {
-      clearTimeout(timeoutId);
+      setProcessing(false);
     }
   };
 
