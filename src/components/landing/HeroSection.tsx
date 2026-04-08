@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapPin, Calendar, ArrowRight } from "lucide-react";
 import heroBackground from "@/assets/hero-background.jpg";
-import secomLogo from "@/assets/secom-logo.png";
+import secomLogo from "@/assets/secom-logo.webp";
 import { EVENT_DATA } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
 
