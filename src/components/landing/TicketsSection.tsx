@@ -1,11 +1,11 @@
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Check, Sparkles, MessageCircle } from "lucide-react";
+import { Check, Sparkles, Users, MessageCircle } from "lucide-react";
 import { TICKET_TYPES } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
 
 interface TicketsSectionProps {
   onSelect: (type: keyof typeof TICKET_TYPES) => void;
+  onGroupSelect: () => void;
   lotInfo: LotInfo;
 }
 
@@ -26,9 +26,25 @@ const features = {
     "Networking exclusivo",
     "Roda de conversa familiar",
   ],
+  grupo: [
+    "Condições especiais",
+    "Certificado de 8h para todos",
+    "Acesso a todas as palestras",
+    "Coffee break",
+    "Atendimento personalizado",
+    "Cupons exclusivos",
+  ],
 };
 
-export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
+type TicketKey = "estudante" | "vip" | "grupo";
+
+const ticketConfig: { key: TicketKey; name: string; description: string; emoji: string; }[] = [
+  { key: "estudante", name: "Estudante", description: "Para estudantes com carteirinha válida", emoji: "🎓" },
+  { key: "vip", name: "Geral", description: "Acesso completo ao evento com certificado e kit", emoji: "👑" },
+  { key: "grupo", name: "Grupo", description: "Condições especiais para inscrições em grupo", emoji: "👥" },
+];
+
+export function TicketsSection({ onSelect, onGroupSelect, lotInfo }: TicketsSectionProps) {
   return (
     <section id="ingressos" className="section-padding relative overflow-hidden">
       {/* Background */}
@@ -63,143 +79,171 @@ export function TicketsSection({ onSelect, lotInfo }: TicketsSectionProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 lg:gap-10 max-w-4xl mx-auto items-stretch">
-          {(Object.entries(TICKET_TYPES) as [keyof typeof TICKET_TYPES, typeof TICKET_TYPES[keyof typeof TICKET_TYPES]][]).map(([key, ticket], index) => (
-            <Card 
-              key={key}
-              className={`
-                relative overflow-hidden animate-fade-up group
-                transition-all duration-700 ease-out
-                hover:-translate-y-3
-                ${key === "vip"
-                  ? "bg-gradient-to-b from-card via-card to-amber-500/5 border-amber-400/30 shadow-[0_8px_40px_-12px_hsl(45deg_90%_50%/0.2)] hover:shadow-[0_20px_60px_-15px_hsl(45deg_90%_50%/0.3)]"
-                  : "bg-gradient-to-b from-card to-muted/30 border-border/40 shadow-[0_4px_24px_-8px_hsl(var(--foreground)/0.08)] hover:shadow-[0_16px_48px_-12px_hsl(var(--foreground)/0.15)]"
-                }
-                rounded-3xl
-              `}
-              style={{ animationDelay: `${(index + 3) * 0.1}s` }}
-            >
-              {/* Shine effect on hover */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none">
-                <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-primary-foreground/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
-              </div>
-
-              {key === "vip" && (
-                <>
-                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 rounded-t-3xl" />
-                  <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-40 h-40 bg-amber-400/20 rounded-full blur-3xl" />
-                </>
-              )}
-
-              <CardHeader className="text-center pb-6 sm:pb-8 pt-10 sm:pt-12 relative">
-                <div className={`w-14 sm:w-16 h-14 sm:h-16 mx-auto mb-4 sm:mb-6 rounded-2xl flex items-center justify-center ${
-                  key === "vip"
-                    ? "bg-gradient-to-br from-amber-400/20 to-yellow-300/20"
-                    : "bg-muted"
-                }`}>
-                  <span className={`text-xl sm:text-2xl font-bold ${key === "vip" ? "text-amber-500" : "text-muted-foreground"}`}>
-                    {key === "estudante" ? "🎓" : "👑"}
-                  </span>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-6 lg:gap-8 max-w-5xl mx-auto items-stretch">
+          {ticketConfig.map((ticket, index) => {
+            const isGrupo = ticket.key === "grupo";
+            const isVip = ticket.key === "vip";
+            
+            return (
+              <Card 
+                key={ticket.key}
+                className={`
+                  relative overflow-hidden animate-fade-up group
+                  transition-all duration-700 ease-out
+                  hover:-translate-y-3
+                  ${isVip
+                    ? "bg-gradient-to-b from-card via-card to-amber-500/5 border-amber-400/30 shadow-[0_8px_40px_-12px_hsl(45deg_90%_50%/0.2)] hover:shadow-[0_20px_60px_-15px_hsl(45deg_90%_50%/0.3)]"
+                    : isGrupo
+                      ? "bg-gradient-to-b from-card via-card to-emerald-500/5 border-emerald-400/30 shadow-[0_4px_24px_-8px_hsl(var(--foreground)/0.08)] hover:shadow-[0_16px_48px_-12px_hsl(var(--foreground)/0.15)]"
+                      : "bg-gradient-to-b from-card to-muted/30 border-border/40 shadow-[0_4px_24px_-8px_hsl(var(--foreground)/0.08)] hover:shadow-[0_16px_48px_-12px_hsl(var(--foreground)/0.15)]"
+                  }
+                  rounded-3xl
+                `}
+                style={{ animationDelay: `${(index + 3) * 0.1}s` }}
+              >
+                {/* Shine effect */}
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none">
+                  <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-primary-foreground/5 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
                 </div>
 
-                <h3 className="font-display text-xl sm:text-2xl font-semibold text-foreground">
-                  {ticket.name}
-                </h3>
-                <p className="text-xs sm:text-sm text-muted-foreground mt-2 leading-relaxed px-2">{ticket.description}</p>
+                {isVip && (
+                  <>
+                    <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 rounded-t-3xl" />
+                    <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-40 h-40 bg-amber-400/20 rounded-full blur-3xl" />
+                  </>
+                )}
 
-                <div className="pt-6 sm:pt-8 pb-2">
-                  <div className="flex items-baseline justify-center gap-1">
-                    <span className="text-muted-foreground text-base sm:text-lg">R$</span>
-                    <span className={`text-4xl sm:text-5xl font-bold tracking-tight ${
-                      key === "vip"
-                        ? "bg-gradient-to-br from-amber-600 via-amber-500 to-yellow-400 bg-clip-text text-transparent"
-                        : "text-foreground"
+                {isGrupo && (
+                  <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-emerald-400 via-emerald-300 to-emerald-400 rounded-t-3xl" />
+                )}
+
+                <CardHeader className="text-center pb-6 sm:pb-8 pt-10 sm:pt-12 relative">
+                  <div className={`w-14 sm:w-16 h-14 sm:h-16 mx-auto mb-4 sm:mb-6 rounded-2xl flex items-center justify-center ${
+                    isVip
+                      ? "bg-gradient-to-br from-amber-400/20 to-yellow-300/20"
+                      : isGrupo
+                        ? "bg-gradient-to-br from-emerald-400/20 to-emerald-300/20"
+                        : "bg-muted"
+                  }`}>
+                    <span className={`text-xl sm:text-2xl font-bold ${
+                      isVip ? "text-amber-500" : isGrupo ? "text-emerald-500" : "text-muted-foreground"
                     }`}>
-                      {(() => {
-                        const price = key === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice;
-                        return price.toFixed(2).replace('.', ',');
-                      })()}
+                      {ticket.emoji}
                     </span>
                   </div>
-                  <p className="text-muted-foreground/60 text-xs sm:text-sm mt-2 pb-1">pagamento único</p>
-                </div>
-              </CardHeader>
 
-              <CardContent className="pt-0 pb-8 sm:pb-10 px-4 sm:px-8">
-                <div className={`h-px w-full mb-6 sm:mb-8 ${
-                  key === "vip" 
-                    ? "bg-gradient-to-r from-transparent via-amber-400/50 to-transparent"
-                    : "bg-gradient-to-r from-transparent via-border to-transparent"
-                }`} />
-                
-                <ul className="space-y-3 sm:space-y-4 mb-8 sm:mb-10">
-                  {features[key].map((feature, i) => (
-                    <li 
-                      key={i} 
-                      className="flex items-start gap-3 sm:gap-4 text-xs sm:text-sm group/item"
-                    >
-                      <div className={`w-5 sm:w-6 h-5 sm:h-6 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300 ${
-                        key === "vip"
-                          ? "bg-amber-400/15 group-hover/item:bg-amber-400/25"
-                          : "bg-muted group-hover/item:bg-primary/10"
-                      }`}>
-                        <Check className={`w-3 sm:w-3.5 h-3 sm:h-3.5 ${
-                          key === "vip"
-                            ? "text-amber-500"
-                            : "text-muted-foreground group-hover/item:text-primary"
-                        } transition-colors duration-300`} />
+                  <h3 className="font-display text-xl sm:text-2xl font-semibold text-foreground">
+                    {ticket.name}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-muted-foreground mt-2 leading-relaxed px-2">{ticket.description}</p>
+
+                  <div className="pt-6 sm:pt-8 pb-2">
+                    {isGrupo ? (
+                      <div className="flex items-baseline justify-center gap-1">
+                        <span className="text-xl sm:text-2xl font-bold text-emerald-600">
+                          Sob consulta
+                        </span>
                       </div>
-                      <span className="text-muted-foreground group-hover/item:text-foreground transition-colors duration-300 pt-0.5">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
+                    ) : (
+                      <div className="flex items-baseline justify-center gap-1">
+                        <span className="text-muted-foreground text-base sm:text-lg">R$</span>
+                        <span className={`text-4xl sm:text-5xl font-bold tracking-tight ${
+                          isVip
+                            ? "bg-gradient-to-br from-amber-600 via-amber-500 to-yellow-400 bg-clip-text text-transparent"
+                            : "text-foreground"
+                        }`}>
+                          {(ticket.key === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice).toFixed(2).replace('.', ',')}
+                        </span>
+                      </div>
+                    )}
+                    <p className="text-muted-foreground/60 text-xs sm:text-sm mt-2 pb-1">
+                      {isGrupo ? "condições personalizadas" : "pagamento único"}
+                    </p>
+                  </div>
+                </CardHeader>
 
-                <button
-                  onClick={() => onSelect(key)}
-                  className={`w-full py-5 sm:py-7 text-sm sm:text-base font-semibold rounded-2xl transition-all duration-500 flex items-center justify-center gap-2 cursor-pointer ${
-                    key === "vip"
-                      ? "bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-amber-950 hover:shadow-[0_8px_30px_-6px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1"
-                      : "border-2 border-border hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-lg hover:-translate-y-1"
-                  }`}
-                >
-                  {key === "vip" ? "🎉 Quero garantir minha vaga" : "Quero participar do simpósio"}
-                </button>
-              </CardContent>
+                <CardContent className="pt-0 pb-8 sm:pb-10 px-4 sm:px-8">
+                  <div className={`h-px w-full mb-6 sm:mb-8 ${
+                    isVip 
+                      ? "bg-gradient-to-r from-transparent via-amber-400/50 to-transparent"
+                      : isGrupo
+                        ? "bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent"
+                        : "bg-gradient-to-r from-transparent via-border to-transparent"
+                  }`} />
+                  
+                  <ul className="space-y-3 sm:space-y-4 mb-8 sm:mb-10">
+                    {features[ticket.key].map((feature, i) => (
+                      <li 
+                        key={i} 
+                        className="flex items-start gap-3 sm:gap-4 text-xs sm:text-sm group/item"
+                      >
+                        <div className={`w-5 sm:w-6 h-5 sm:h-6 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300 ${
+                          isVip
+                            ? "bg-amber-400/15 group-hover/item:bg-amber-400/25"
+                            : isGrupo
+                              ? "bg-emerald-400/15 group-hover/item:bg-emerald-400/25"
+                              : "bg-muted group-hover/item:bg-primary/10"
+                        }`}>
+                          <Check className={`w-3 sm:w-3.5 h-3 sm:h-3.5 ${
+                            isVip
+                              ? "text-amber-500"
+                              : isGrupo
+                                ? "text-emerald-500"
+                                : "text-muted-foreground group-hover/item:text-primary"
+                          } transition-colors duration-300`} />
+                        </div>
+                        <span className="text-muted-foreground group-hover/item:text-foreground transition-colors duration-300 pt-0.5">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
 
-              {key === "vip" && (
-                <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 rounded-b-3xl" />
-              )}
-            </Card>
-          ))}
+                  <button
+                    onClick={() => isGrupo ? onGroupSelect() : onSelect(ticket.key as keyof typeof TICKET_TYPES)}
+                    className={`w-full py-5 sm:py-7 text-sm sm:text-base font-semibold rounded-2xl transition-all duration-500 flex items-center justify-center gap-2 cursor-pointer ${
+                      isVip
+                        ? "bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-amber-950 hover:shadow-[0_8px_30px_-6px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-1"
+                        : isGrupo
+                          ? "bg-emerald-600 hover:bg-emerald-700 text-white hover:shadow-lg hover:-translate-y-1"
+                          : "border-2 border-border hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-lg hover:-translate-y-1"
+                    }`}
+                  >
+                    {isGrupo ? (
+                      <>
+                        <MessageCircle className="w-4 h-4" />
+                        Solicitar inscrição em grupo
+                      </>
+                    ) : isVip ? (
+                      "🎉 Quero garantir minha vaga"
+                    ) : (
+                      "Quero participar do simpósio"
+                    )}
+                  </button>
+                </CardContent>
+
+                {isVip && (
+                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 rounded-b-3xl" />
+                )}
+                {isGrupo && (
+                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-emerald-300 to-emerald-400 rounded-b-3xl" />
+                )}
+              </Card>
+            );
+          })}
         </div>
 
-        {/* Group inscription note */}
+        {/* Coupon note */}
         <div 
           className="mt-10 max-w-2xl mx-auto animate-fade-up"
           style={{ animationDelay: "0.5s" }}
         >
-          <div className="bg-muted/50 border border-border/50 rounded-2xl p-5 sm:p-6 text-center">
-            <p className="text-sm sm:text-base font-semibold text-foreground mb-1">
-              👥 Inscrições em grupo
-            </p>
-            <p className="text-sm text-muted-foreground mb-4">
-              Condições especiais disponíveis apenas para grupos. Fale com o suporte para mais informações.
-            </p>
-            <a
-              href="https://wa.me/5586999077363?text=Ol%C3%A1!%20Tenho%20interesse%20em%20realizar%20uma%20inscri%C3%A7%C3%A3o%20em%20grupo%20para%20o%20II%20Simp%C3%B3sio%20Piauiense%20de%20TEA%20%26%20TDAH.%20Gostaria%20de%20receber%20informa%C3%A7%C3%B5es%20sobre%20condi%C3%A7%C3%B5es%20para%20grupos."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors text-sm shadow-lg"
-            >
-              <MessageCircle className="w-4 h-4" />
-              Solicitar inscrição em grupo
-            </a>
-          </div>
+          <p className="text-center text-sm text-muted-foreground">
+            Cupons válidos somente para grupos. Entre em contato com o suporte.
+          </p>
         </div>
 
         {/* Trust indicators */}
         <div 
-          className="mt-10 flex flex-wrap items-center justify-center gap-8 text-muted-foreground/60 text-sm animate-fade-up"
+          className="mt-8 flex flex-wrap items-center justify-center gap-8 text-muted-foreground/60 text-sm animate-fade-up"
           style={{ animationDelay: "0.6s" }}
         >
           <div className="flex items-center gap-2">
