@@ -29,6 +29,9 @@ import {
   Shield,
   Clock,
   Sparkles,
+  ShieldCheck,
+  Lock,
+  BadgeCheck,
 } from "lucide-react";
 
 interface InscricaoModalProps {
