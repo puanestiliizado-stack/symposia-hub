@@ -26,6 +26,8 @@ import { LeadModal } from "@/components/modals/LeadModal";
 import { InscricaoModal } from "@/components/modals/InscricaoModal";
 import { GroupInscricaoModal } from "@/components/modals/GroupInscricaoModal";
 import { ChatBot } from "@/components/chat/ChatBot";
+import { TrustBadges } from "@/components/landing/TrustBadges";
+import { TrustSection } from "@/components/landing/TrustSection";
 import { TICKET_TYPES } from "@/lib/constants";
 import { useLotInfo } from "@/hooks/useLotInfo";
 
