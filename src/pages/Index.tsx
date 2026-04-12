@@ -80,7 +80,10 @@ const Index = () => {
         <DesireSection onInscricaoClick={openInscricao} />
         
         <TicketsSection onSelect={handleTicketSelect} onGroupSelect={() => setGroupModalOpen(true)} lotInfo={lotInfo} />
+        <TrustBadges />
         <PreCheckoutSection onInscricaoClick={openInscricao} />
+        
+        <TrustSection />
         
         <EventInfoSection />
         <PartnersSection />
