@@ -29,6 +29,9 @@ import {
   Shield,
   Clock,
   Sparkles,
+  ShieldCheck,
+  Lock,
+  BadgeCheck,
 } from "lucide-react";
 
 interface InscricaoModalProps {
@@ -581,11 +584,18 @@ export function InscricaoModal({
             )}
           </Button>
 
-          {/* Privacy microcopy */}
-          <p className="text-center text-[11px] text-muted-foreground/60 leading-relaxed">
-            🔒 Seus dados serão usados apenas para contato e confirmação da
-            inscrição.
-          </p>
+          {/* Trust badges */}
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-1">
+            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground/70">
+              <ShieldCheck className="w-3 h-3 text-primary/60" /> Compra segura
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground/70">
+              <Lock className="w-3 h-3 text-primary/60" /> Dados protegidos
+            </span>
+            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground/70">
+              <BadgeCheck className="w-3 h-3 text-primary/60" /> Confirmação garantida
+            </span>
+          </div>
         </form>
       </DialogContent>
     </Dialog>
