@@ -82,6 +82,28 @@ export function AboutSection() {
               </div>
             </div>
           </div>
+
+          {/* YouTube Video Section */}
+          <div className="mt-16 max-w-4xl mx-auto">
+            <p className="text-center text-foreground font-medium text-lg mb-6">
+              Conheça mais sobre o simpósio
+            </p>
+            
+            <div className="aspect-video rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-border/50 bg-muted">
+              <iframe
+                src="https://www.youtube.com/embed/aEvTT1KH_c0"
+                title="Vídeo sobre o Simpósio TEA & TDAH"
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                loading="lazy"
+              />
+            </div>
+            
+            <p className="text-center text-muted-foreground text-base mt-6 max-w-2xl mx-auto leading-relaxed">
+              Assista ao vídeo e entenda a importância deste encontro para pais, estudantes, educadores e profissionais da área.
+            </p>
+          </div>
         </div>
       </div>
     </section>
