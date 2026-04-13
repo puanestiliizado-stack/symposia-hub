@@ -13,7 +13,6 @@ export function ConversionStrip({ text, onClick }: ConversionStripProps) {
           <Zap className="w-4 h-4 text-primary flex-shrink-0" />
           <span className="text-foreground font-semibold text-sm sm:text-base">{text}</span>
         </div>
-        <span className="text-emerald-600 dark:text-emerald-400 font-bold text-xs sm:text-sm">• 15% OFF no PIX esta semana</span>
         {onClick && (
           <button
             onClick={onClick}

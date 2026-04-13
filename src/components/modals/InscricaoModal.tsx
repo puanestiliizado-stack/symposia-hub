@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { TICKET_TYPES, PERFIL_LABELS } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
+import { useEventDateRules } from "@/hooks/useEventDateRules";
 import {
   Loader2,
   Upload,
@@ -82,10 +83,13 @@ export function InscricaoModal({
     }
   }, [open, preSelectedTicket]);
 
-  const currentPrice =
-    formData.tipo_ingresso === "vip"
-      ? lotInfo.vipPrice
-      : lotInfo.estudantePrice;
+  const { isPriceUpdated, unifiedPrice } = useEventDateRules();
+
+  const currentPrice = isPriceUpdated
+    ? unifiedPrice
+    : (formData.tipo_ingresso === "vip"
+        ? lotInfo.vipPrice
+        : lotInfo.estudantePrice);
 
   const isEstudante = formData.tipo_ingresso === "estudante";
 

@@ -21,7 +21,7 @@ export const PreCheckoutSection = forwardRef<HTMLElement, PreCheckoutSectionProp
         <div className="space-y-3 text-primary-foreground/80 text-base sm:text-lg leading-relaxed mb-8 animate-fade-up" style={{ animationDelay: "0.1s" }}>
           <p>Se esse tema é importante para você, este é o momento de agir.</p>
           <p>
-            Adiar sua inscrição pode significar perder o lote atual, pagar mais depois ou simplesmente correr o risco de não conseguir participar.
+            Adiar sua inscrição pode significar correr o risco de não conseguir participar.
           </p>
         </div>
 

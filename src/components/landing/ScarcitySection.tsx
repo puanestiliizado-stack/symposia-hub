@@ -26,17 +26,13 @@ export function ScarcitySection({ onInscricaoClick }: ScarcitySectionProps) {
           Vagas limitadas para esta edição
         </h2>
 
-        <div className="space-y-4 text-muted-foreground text-base sm:text-lg leading-relaxed mb-6 animate-fade-up" style={{ animationDelay: "0.2s" }}>
+        <div className="space-y-4 text-muted-foreground text-base sm:text-lg leading-relaxed mb-8 animate-fade-up" style={{ animationDelay: "0.2s" }}>
           <p className="font-semibold text-foreground">
             Este não é o tipo de evento para deixar para depois.
           </p>
           <p>
-            A procura cresce à medida que a data se aproxima, e o lote atual pode encerrar sem aviso.
+            A procura cresce à medida que a data se aproxima, e as vagas podem encerrar sem aviso.
           </p>
-        </div>
-
-        <div className="inline-flex items-center gap-2 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-5 py-2.5 rounded-full text-sm font-bold mb-10 animate-fade-up" style={{ animationDelay: "0.25s" }}>
-          🔥 Pague no PIX e ganhe 15% OFF — somente esta semana
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto mb-10">

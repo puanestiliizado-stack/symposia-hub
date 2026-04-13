@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { MapPin, Calendar, ArrowRight, Clock } from "lucide-react";
+import { MapPin, Calendar, ArrowRight, Info } from "lucide-react";
 import heroBackground from "@/assets/hero-background.jpg";
 import secomLogo from "@/assets/secom-logo.webp";
 import { EVENT_DATA } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
-import { usePixPromoCountdown } from "@/hooks/usePixPromoCountdown";
+import { useEventDateRules } from "@/hooks/useEventDateRules";
 
 interface HeroSectionProps {
   onInscricaoClick: () => void;
@@ -42,7 +42,11 @@ function useCountdown(targetDate: string): TimeLeft {
 
 export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
   const timeLeft = useCountdown(EVENT_DATA.dateISO);
-  const pixPromo = usePixPromoCountdown();
+  const { isPriceUpdated, showOnsiteNotice, unifiedPrice } = useEventDateRules();
+
+  const displayPrice = isPriceUpdated
+    ? unifiedPrice
+    : lotInfo.estudantePrice;
 
   return (
     <section className="relative min-h-[100svh] flex items-center overflow-hidden">
@@ -79,7 +83,7 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
               </span>
             </span>
           </div>
-          {/* Badge */}
+
           {/* Headline */}
           <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
             <h1
@@ -99,7 +103,7 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
             </p>
           </div>
 
-          {/* Info pills + urgency block */}
+          {/* Info pills */}
           <div
             className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-4 animate-fade-up"
             style={{ animationDelay: "0.3s" }}
@@ -114,6 +118,34 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
             </div>
           </div>
 
+          {/* On-site ticket sales notice — visible from 17/04/2026 */}
+          {showOnsiteNotice && (
+            <div
+              className="max-w-2xl mx-auto mb-6 animate-fade-up"
+              style={{ animationDelay: "0.35s" }}
+            >
+              <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 sm:p-6">
+                <div className="flex items-center justify-center gap-2 mb-3">
+                  <Info className="w-5 h-5 text-amber-300" />
+                  <h3 className="text-white font-display text-lg sm:text-xl font-bold uppercase tracking-wide">
+                    Vendas de ingressos no local
+                  </h3>
+                </div>
+                <div className="space-y-2 text-center">
+                  <p className="text-white/90 text-sm sm:text-base">
+                    <strong>Estudante:</strong> apresente carteirinha ou comprovante de matrícula.
+                  </p>
+                  <p className="text-white/90 text-sm sm:text-base">
+                    <strong>Pessoas com autismo:</strong> entrada com 60% de desconto.
+                  </p>
+                </div>
+                <p className="text-white/50 text-[11px] sm:text-xs text-center mt-3">
+                  Informações válidas a partir de 17 de abril de 2026.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* CTA Block */}
           <div
             className="flex flex-col items-center gap-4 mb-8 sm:mb-12 mt-6 sm:mt-8 animate-fade-up"
@@ -127,20 +159,9 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
               <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
             </button>
 
-            {/* PIX promo badge with countdown */}
-            <div className="inline-flex flex-col sm:flex-row items-center gap-2 bg-emerald-500/20 backdrop-blur-sm border border-emerald-400/30 text-emerald-300 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold">
-              <span className="inline-flex items-center gap-2">
-                🔥 15% OFF no PIX
-              </span>
-              <span className="inline-flex items-center gap-1.5 bg-emerald-400/20 px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono tabular-nums">
-                <Clock className="w-3 h-3" />
-                Acaba em {pixPromo.label}
-              </span>
-            </div>
-
             {/* Microcopy */}
             <p className="text-white/50 text-xs sm:text-sm">
-              Inscrições na reta final • Últimas vagas disponíveis
+              Inscrições abertas • Vagas limitadas
             </p>
 
             {/* Price info */}
@@ -148,9 +169,8 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
               <span className="text-white/60">
                 A partir de{" "}
                 <span className="text-white font-semibold">
-                  R$ {lotInfo.estudantePrice.toFixed(2).replace(".", ",")}
+                  R$ {displayPrice.toFixed(2).replace(".", ",")}
                 </span>
-                <span className="ml-2 text-emerald-300 font-semibold">no PIX</span>
               </span>
             </div>
           </div>
