@@ -83,10 +83,13 @@ export function InscricaoModal({
     }
   }, [open, preSelectedTicket]);
 
-  const currentPrice =
-    formData.tipo_ingresso === "vip"
-      ? lotInfo.vipPrice
-      : lotInfo.estudantePrice;
+  const { isPriceUpdated, unifiedPrice } = useEventDateRules();
+
+  const currentPrice = isPriceUpdated
+    ? unifiedPrice
+    : (formData.tipo_ingresso === "vip"
+        ? lotInfo.vipPrice
+        : lotInfo.estudantePrice);
 
   const isEstudante = formData.tipo_ingresso === "estudante";
 
