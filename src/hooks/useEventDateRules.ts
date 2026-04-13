@@ -38,10 +38,13 @@ export function useEventDateRules(): EventDateRules {
 }
 
 function compute(): EventDateRules {
-  const now = new Date();
+  // SIMULAÇÃO: Data de 17/04/2026 para teste
+  // const now = new Date();
+  const simulatedDate = new Date("2026-04-17T10:00:00Z"); // 17/04/2026 07:00 Fortaleza
+  
   return {
-    isPriceUpdated: now >= PRICE_CHANGE_DATE,
-    showOnsiteNotice: now >= ONSITE_NOTICE_DATE,
+    isPriceUpdated: simulatedDate >= PRICE_CHANGE_DATE,
+    showOnsiteNotice: simulatedDate >= ONSITE_NOTICE_DATE,
     unifiedPrice: UNIFIED_PRICE,
   };
 }
