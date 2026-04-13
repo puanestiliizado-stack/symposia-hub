@@ -21,6 +21,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { TICKET_TYPES, PERFIL_LABELS } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
+import { useEventDateRules } from "@/hooks/useEventDateRules";
 import {
   Loader2,
   Upload,
