@@ -20,7 +20,7 @@ export function FinalCTASection({ onInscricaoClick }: FinalCTASectionProps) {
             Se este tema importa para sua vida, sua atuação ou sua família, não espere o melhor momento aparecer — <strong className="text-foreground">ele é agora</strong>.
           </p>
           <p>
-            Aproveite o lote atual, confirme sua participação e faça parte desta edição.
+            Confirme sua participação e faça parte desta edição.
           </p>
         </div>
 
@@ -34,7 +34,7 @@ export function FinalCTASection({ onInscricaoClick }: FinalCTASectionProps) {
         </button>
 
         <p className="text-muted-foreground/60 text-xs sm:text-sm mt-4 animate-fade-up" style={{ animationDelay: "0.3s" }}>
-          Vagas limitadas • Inscrição rápida • <span className="text-emerald-600 dark:text-emerald-400 font-bold">15% OFF no PIX esta semana</span>
+          Vagas limitadas • Inscrição rápida
         </p>
       </div>
     </section>

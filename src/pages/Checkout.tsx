@@ -7,7 +7,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { TICKET_TYPES, EVENT_DATA } from "@/lib/constants";
 import { Loader2, ArrowLeft, Tag, Check, X, QrCode, CreditCard } from "lucide-react";
-import { useLotInfo, PIX_DISCOUNT_PERCENT } from "@/hooks/useLotInfo";
+import { useLotInfo } from "@/hooks/useLotInfo";
+import { useEventDateRules } from "@/hooks/useEventDateRules";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -18,6 +19,7 @@ export default function Checkout() {
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
   const { lotInfo } = useLotInfo();
+  const { isPriceUpdated, unifiedPrice } = useEventDateRules();
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao">("pix");
 
   const [cupomCode, setCupomCode] = useState("");
@@ -185,14 +187,12 @@ export default function Checkout() {
   }
 
   const ticket = TICKET_TYPES[inscrito.tipo_ingresso as keyof typeof TICKET_TYPES] || TICKET_TYPES.vip;
-  const basePrice = inscrito.tipo_ingresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice;
+  const basePrice = isPriceUpdated
+    ? unifiedPrice
+    : (inscrito.tipo_ingresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice);
 
-  // PIX discount
-  const pixDiscount = paymentMethod === "pix" ? Math.round(basePrice * (PIX_DISCOUNT_PERCENT / 100) * 100) / 100 : 0;
-  const priceAfterPix = Math.round((basePrice - pixDiscount) * 100) / 100;
-
-  const cupomDiscount = cupomApplied ? Math.round(priceAfterPix * (cupomApplied.desconto_percentual / 100) * 100) / 100 : 0;
-  const finalPrice = Math.round((priceAfterPix - cupomDiscount) * 100) / 100;
+  const cupomDiscount = cupomApplied ? Math.round(basePrice * (cupomApplied.desconto_percentual / 100) * 100) / 100 : 0;
+  const finalPrice = Math.round((basePrice - cupomDiscount) * 100) / 100;
 
   return (
     <div className="min-h-screen bg-muted/30 py-12 px-4">
@@ -235,21 +235,15 @@ export default function Checkout() {
                 >
                   <RadioGroupItem value="pix" id="pix" />
                   <QrCode className="w-6 h-6 text-primary shrink-0" />
-                   <div className="flex-1">
+                  <div className="flex-1">
                     <span className="font-semibold">PIX</span>
-                    <span className="ml-2 text-xs font-bold text-green-600 bg-green-50 px-1.5 py-0.5 rounded">
-                      {PIX_DISCOUNT_PERCENT}% OFF
-                    </span>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       Pagamento instantâneo • Aprovação imediata
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="text-xs text-muted-foreground line-through block">
+                    <span className="font-bold">
                       R$ {basePrice.toFixed(2).replace('.', ',')}
-                    </span>
-                    <span className="font-bold text-green-600">
-                      R$ {priceAfterPix.toFixed(2).replace('.', ',')}
                     </span>
                   </div>
                 </Label>
@@ -288,16 +282,6 @@ export default function Checkout() {
                 <span>R$ {basePrice.toFixed(2).replace('.', ',')}</span>
               </div>
 
-              {pixDiscount > 0 && (
-                <div className="flex justify-between text-sm text-green-600 mt-1">
-                  <span className="flex items-center gap-1">
-                    <QrCode className="w-3 h-3" />
-                    Desconto PIX ({PIX_DISCOUNT_PERCENT}%)
-                  </span>
-                  <span>- R$ {pixDiscount.toFixed(2).replace('.', ',')}</span>
-                </div>
-              )}
-
               {cupomApplied && (
                 <div className="flex justify-between text-sm text-green-600 mt-1">
                   <span className="flex items-center gap-1">
@@ -314,7 +298,7 @@ export default function Checkout() {
               </div>
             </div>
 
-            {/* Cupom input — only for group coupon codes */}
+            {/* Cupom input */}
             <div className="border rounded-lg p-4 space-y-2">
               <label className="text-sm font-medium flex items-center gap-1.5">
                 <Tag className="w-4 h-4" />
@@ -385,7 +369,7 @@ export default function Checkout() {
                   ) : (
                     <CreditCard className="w-4 h-4 mr-2" />
                   )}
-                  Pagar {paymentMethod === "pix" ? "com PIX" : "com Cartão"} — R$ {finalPrice.toFixed(2).replace('.', ',')}
+                  Pagar — R$ {finalPrice.toFixed(2).replace('.', ',')}
                 </>
               )}
             </Button>

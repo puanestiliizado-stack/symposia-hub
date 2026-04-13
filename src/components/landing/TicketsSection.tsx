@@ -1,8 +1,8 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Check, Sparkles, Users, MessageCircle, Clock } from "lucide-react";
+import { Check, Sparkles, Users, MessageCircle } from "lucide-react";
 import { TICKET_TYPES } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
-import { usePixPromoCountdown } from "@/hooks/usePixPromoCountdown";
+import { useEventDateRules } from "@/hooks/useEventDateRules";
 
 interface TicketsSectionProps {
   onSelect: (type: keyof typeof TICKET_TYPES) => void;
@@ -46,7 +46,12 @@ const ticketConfig: { key: TicketKey; name: string; description: string; emoji: 
 ];
 
 export function TicketsSection({ onSelect, onGroupSelect, lotInfo }: TicketsSectionProps) {
-  const pixPromo = usePixPromoCountdown();
+  const { isPriceUpdated, unifiedPrice } = useEventDateRules();
+
+  const getPrice = (key: TicketKey) => {
+    if (isPriceUpdated) return unifiedPrice;
+    return key === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice;
+  };
 
   return (
     <section id="ingressos" className="section-padding relative overflow-hidden">
@@ -75,17 +80,7 @@ export function TicketsSection({ onSelect, onGroupSelect, lotInfo }: TicketsSect
             Escolha a categoria que melhor se adapta às suas necessidades.
           </p>
           <div 
-            className="mt-4 inline-flex flex-col sm:flex-row items-center gap-2 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-5 py-2.5 rounded-full text-sm font-bold animate-fade-up"
-            style={{ animationDelay: "0.25s" }}
-          >
-            <span>🔥 15% OFF no PIX</span>
-            <span className="inline-flex items-center gap-1.5 bg-emerald-500/15 px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono tabular-nums">
-              <Clock className="w-3 h-3" />
-              Acaba em {pixPromo.label}
-            </span>
-          </div>
-          <div 
-            className="mt-3 inline-flex items-center gap-2 bg-amber-500/10 text-amber-700 dark:text-amber-400 px-5 py-2.5 rounded-full text-sm font-semibold animate-fade-up"
+            className="mt-4 inline-flex items-center gap-2 bg-amber-500/10 text-amber-700 dark:text-amber-400 px-5 py-2.5 rounded-full text-sm font-semibold animate-fade-up"
             style={{ animationDelay: "0.3s" }}
           >
             🍎 Obrigatório: 1kg de alimento não perecível
@@ -165,14 +160,9 @@ export function TicketsSection({ onSelect, onGroupSelect, lotInfo }: TicketsSect
                             ? "bg-gradient-to-br from-amber-600 via-amber-500 to-yellow-400 bg-clip-text text-transparent"
                             : "text-foreground"
                         }`}>
-                          {(ticket.key === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice).toFixed(2).replace('.', ',')}
+                          {getPrice(ticket.key).toFixed(2).replace('.', ',')}
                         </span>
                       </div>
-                    )}
-                    {!isGrupo && (
-                      <p className="text-emerald-600 dark:text-emerald-400 text-xs font-bold mt-1">
-                        15% OFF no PIX esta semana
-                      </p>
                     )}
                     <p className="text-muted-foreground/60 text-xs sm:text-sm mt-1 pb-1">
                       {isGrupo ? "condições personalizadas" : "pagamento único"}
