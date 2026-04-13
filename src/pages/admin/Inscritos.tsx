@@ -7,10 +7,28 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Download, RefreshCw, ImageIcon, Mail, Users, DollarSign, Filter, CalendarDays, BarChart3, CheckCircle, XCircle, Undo2, AlertTriangle, Copy, Trash2, Pencil, Save, X } from "lucide-react";
+import { Download, RefreshCw, ImageIcon, Mail, Users, DollarSign, Filter, CalendarDays, BarChart3, CheckCircle, XCircle, Undo2, AlertTriangle, Copy, Trash2, Pencil, Save, X, MessageCircle } from "lucide-react";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+
+const formatPhone = (phone: string) => {
+  let clean = (phone || "").replace(/\D/g, "");
+  if (!clean) return "";
+  if (!clean.startsWith("55")) clean = `55${clean}`;
+  return clean;
+};
+
+const getWhatsAppLink = (phone: string, name?: string) => {
+  const formattedPhone = formatPhone(phone);
+  if (!formattedPhone) return "";
+  const firstName = name?.trim()?.split(" ")[0] || "";
+  const message = firstName
+    ? `Olá, ${firstName}, tudo bem? 😊 Aqui é do suporte do Simpósio TEA & TDAH. Percebemos que sua inscrição ficou pendente e entramos em contato para entender se aconteceu alguma dificuldade no processo. Foi algum problema com pagamento, dúvida sobre o evento, falta de tempo para concluir ou outro motivo? Dependendo do caso, posso te ajudar por aqui. 💙`
+    : `Olá, tudo bem? 😊 Aqui é do suporte do Simpósio TEA & TDAH. Percebemos que sua inscrição ficou pendente e entramos em contato para entender se aconteceu alguma dificuldade no processo. Foi algum problema com pagamento, dúvida sobre o evento, falta de tempo para concluir ou outro motivo? Dependendo do caso, posso te ajudar por aqui. 💙`;
+  return `https://wa.me/${formattedPhone}?text=${encodeURIComponent(message)}`;
+};
 
 type Inscrito = Tables<"inscritos">;
 
@@ -452,11 +470,35 @@ export default function Inscritos() {
       key: "whatsapp",
       header: "WhatsApp",
       searchable: true,
-      render: (item: Inscrito) => (
-        <a href={`https://wa.me/55${item.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-          {item.whatsapp}
-        </a>
-      ),
+      render: (item: Inscrito) => {
+        const waLink = getWhatsAppLink(item.whatsapp, item.nome);
+        const isValid = !!waLink;
+        return (
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm">{item.whatsapp}</span>
+            <TooltipProvider delayDuration={200}>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  {isValid ? (
+                    <a href={waLink} target="_blank" rel="noopener noreferrer">
+                      <Button variant="ghost" size="sm" className="h-7 px-2 text-green-600 hover:text-green-700 hover:bg-green-50">
+                        <MessageCircle className="w-3.5 h-3.5" />
+                      </Button>
+                    </a>
+                  ) : (
+                    <Button variant="ghost" size="sm" className="h-7 px-2" disabled>
+                      <MessageCircle className="w-3.5 h-3.5" />
+                    </Button>
+                  )}
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{isValid ? "Chamar no WhatsApp" : "Telefone inválido"}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+        );
+      },
     },
     {
       key: "perfil",
