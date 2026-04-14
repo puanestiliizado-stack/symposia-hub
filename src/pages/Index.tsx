@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { Header } from "@/components/landing/Header";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { TrustBar } from "@/components/landing/TrustBar";
+import { WhyStaySection } from "@/components/landing/WhyStaySection";
 import { PainSection } from "@/components/landing/PainSection";
 import { SolutionSection } from "@/components/landing/SolutionSection";
 import { AudienceSection } from "@/components/landing/AudienceSection";
@@ -58,6 +59,7 @@ const Index = () => {
         {/* ABOVE THE FOLD — loaded eagerly */}
         <HeroSection onInscricaoClick={openInscricao} lotInfo={lotInfo} />
         <TrustBar />
+        <WhyStaySection />
         <PainSection />
         <SolutionSection />
         <AudienceSection />

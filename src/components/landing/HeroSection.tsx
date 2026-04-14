@@ -1,4 +1,4 @@
-import { MapPin, Calendar, ArrowRight, Info } from "lucide-react";
+import { MapPin, Calendar, ArrowRight, Users, Info } from "lucide-react";
 import heroBackground from "@/assets/hero-background.jpg";
 import { EVENT_DATA } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
@@ -11,12 +11,11 @@ interface HeroSectionProps {
 
 export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
   const { isPriceUpdated, showOnsiteNotice, unifiedPrice } = useEventDateRules();
-
   const displayPrice = isPriceUpdated ? unifiedPrice : lotInfo.estudantePrice;
 
   return (
-    <section className="relative min-h-[90svh] flex items-center overflow-hidden">
-      {/* Background image with overlay */}
+    <section className="relative min-h-[100svh] flex items-center overflow-hidden">
+      {/* Background */}
       <div className="absolute inset-0">
         <img
           src={heroBackground}
@@ -26,51 +25,62 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
           fetchPriority="high"
           decoding="async"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/90 via-primary/85 to-primary/95" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/92 via-primary/85 to-primary/95" />
       </div>
 
       {/* Content */}
-      <div className="relative z-10 w-full pt-28 pb-8 sm:pt-32 sm:pb-12">
-        <div className="container-custom px-5 sm:px-6">
-          {/* Badge */}
-          <div className="flex justify-center mb-5 sm:mb-6">
-            <span className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/15 text-white/90 text-xs font-medium px-3 py-1.5 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Inscrições abertas — Vagas limitadas
-            </span>
-          </div>
+      <div className="relative z-10 w-full pt-28 pb-6 sm:pt-32 sm:pb-10">
+        <div className="container-custom px-5 sm:px-6 max-w-3xl mx-auto">
 
           {/* Headline */}
-          <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8">
-            <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-[1.2] mb-3 sm:mb-4">
-              Um encontro para entender, acolher e agir com mais segurança diante do{" "}
-              <span className="bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 bg-clip-text text-transparent">
-                TEA e do TDAH
-              </span>
-            </h1>
-            <p className="text-white/80 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
-              Um dia de aprendizado prático, troca de experiências e orientação com especialistas para pais, educadores, estudantes e profissionais que desejam ampliar seu olhar e sua capacidade de cuidado.
-            </p>
-          </div>
+          <h1 className="font-display text-[1.55rem] sm:text-3xl md:text-4xl lg:text-[2.65rem] font-bold text-white leading-[1.22] mb-4 sm:mb-5 text-center">
+            Entender o TEA e o TDAH com mais clareza pode transformar a forma como você{" "}
+            <span className="bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 bg-clip-text text-transparent">
+              cuida, ensina e age.
+            </span>
+          </h1>
 
-          {/* Info pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-3">
-            <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5 text-white/90 text-xs sm:text-sm">
-              <Calendar className="w-3.5 h-3.5 text-amber-300" />
-              {EVENT_DATA.date}
-            </div>
-            <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5 text-white/90 text-xs sm:text-sm">
-              <MapPin className="w-3.5 h-3.5 text-amber-300" />
-              Teresina, PI
-            </div>
-          </div>
-
-          {/* Microcopy */}
-          <p className="text-center text-white/50 text-[11px] sm:text-xs mb-5">
-            Evento presencial • Vagas limitadas • Confirmação por e-mail
+          {/* Subheadline */}
+          <p className="text-white/80 text-sm sm:text-base md:text-lg leading-relaxed text-center max-w-2xl mx-auto mb-3">
+            Um encontro presencial com especialistas, conteúdos práticos e trocas reais para pais, educadores, estudantes e profissionais que desejam mais segurança, direção e preparo.
           </p>
 
-          {/* On-site ticket sales notice */}
+          {/* Reinforcement phrase */}
+          <p className="text-white/60 text-xs sm:text-sm text-center max-w-xl mx-auto mb-5 sm:mb-6 italic">
+            Mais do que informação, um dia para ampliar seu olhar e sair com aprendizados que fazem sentido na vida real.
+          </p>
+
+          {/* Info pills: date, location */}
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-2">
+            <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5 text-white/90 text-xs sm:text-sm">
+              <Calendar className="w-3.5 h-3.5 text-amber-300 flex-shrink-0" />
+              19 de abril
+            </div>
+            <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5 text-white/90 text-xs sm:text-sm">
+              <MapPin className="w-3.5 h-3.5 text-amber-300 flex-shrink-0" />
+              Teresina, PI
+            </div>
+            <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1.5 text-white/90 text-xs sm:text-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0" />
+              Vagas limitadas
+            </div>
+          </div>
+
+          {/* Audience */}
+          <p className="text-center text-white/50 text-[11px] sm:text-xs mb-1.5">
+            <Users className="w-3 h-3 inline-block mr-1 -mt-0.5" />
+            Para pais, familiares, educadores, estudantes e profissionais da área
+          </p>
+
+          {/* Price */}
+          <p className="text-center text-white/55 text-xs sm:text-sm mb-5 sm:mb-6">
+            Inscrição no valor atual de{" "}
+            <span className="text-white font-semibold">
+              R$ {displayPrice.toFixed(2).replace(".", ",")}
+            </span>
+          </p>
+
+          {/* On-site notice */}
           {showOnsiteNotice && (
             <div className="max-w-xl mx-auto mb-5">
               <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4">
@@ -88,11 +98,11 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
             </div>
           )}
 
-          {/* CTA Block */}
-          <div className="flex flex-col items-center gap-3 mb-4">
+          {/* CTAs */}
+          <div className="flex flex-col items-center gap-2.5">
             <button
               onClick={onInscricaoClick}
-              className="h-13 sm:h-14 px-8 sm:px-10 text-sm sm:text-base font-bold rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-amber-950 hover:shadow-[0_8px_30px_-4px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-0.5 transition-all duration-300 group inline-flex items-center cursor-pointer"
+              className="h-[52px] sm:h-14 px-8 sm:px-10 text-sm sm:text-base font-bold rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-amber-950 hover:shadow-[0_8px_30px_-4px_hsl(45deg_90%_50%/0.5)] hover:-translate-y-0.5 transition-all duration-300 group inline-flex items-center cursor-pointer"
             >
               Garantir minha vaga
               <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
@@ -100,19 +110,16 @@ export function HeroSection({ onInscricaoClick, lotInfo }: HeroSectionProps) {
 
             <a
               href="#programacao"
-              className="text-white/60 hover:text-white/80 text-xs sm:text-sm font-medium transition-colors"
+              className="text-white/60 hover:text-white/80 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
             >
               Ver programação ↓
             </a>
-
-            {/* Price info */}
-            <span className="text-white/50 text-xs">
-              A partir de{" "}
-              <span className="text-white/80 font-semibold">
-                R$ {displayPrice.toFixed(2).replace(".", ",")}
-              </span>
-            </span>
           </div>
+
+          {/* Trust microcopy */}
+          <p className="text-center text-white/40 text-[10px] sm:text-xs mt-4 tracking-wide">
+            Inscrição segura • Confirmação por e-mail • Suporte no WhatsApp • Evento presencial
+          </p>
         </div>
       </div>
 
