@@ -59,6 +59,7 @@ const Index = () => {
         {/* ABOVE THE FOLD — loaded eagerly */}
         <HeroSection onInscricaoClick={openInscricao} lotInfo={lotInfo} />
         <TrustBar />
+        <WhyStaySection />
         <PainSection />
         <SolutionSection />
         <AudienceSection />
