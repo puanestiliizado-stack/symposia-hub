@@ -46,7 +46,7 @@ export function StatsSection() {
               className="w-full h-full object-cover"
               controls
               preload="none"
-              poster="/images/partners/parceiros-banner.jpeg"
+              poster="/images/aftermovie-cover.jpg"
             >
               <source src="/videos/aftermovie.mp4#t=0.5" type="video/mp4" />
               Seu navegador não suporta vídeos.
