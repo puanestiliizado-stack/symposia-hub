@@ -3,25 +3,35 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>II Simpósio Piauiense de TEA e TDAH</title>
-    <meta name="description" content="O maior encontro sobre TEA e TDAH do Piauí. 19 de Abril de 2026 em Teresina. Inscreva-se!" />
+    <title>II Simpósio Piauiense de TEA e TDAH — 19 de Abril, Teresina</title>
+    <meta name="description" content="Encontro presencial para pais, educadores, estudantes e profissionais sobre TEA e TDAH. 19 de Abril de 2026 em Teresina/PI. Inscreva-se!" />
     <meta name="author" content="Lado B Criativo" />
-    <link rel="dns-prefetch" href="https://fmqsdnmazhykzckxkvkj.supabase.co" />
+    <link rel="canonical" href="https://simposio-piteaetdah.com.br/" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://fmqsdnmazhykzckxkvkj.supabase.co" />
+    <link rel="preconnect" href="https://www.googletagmanager.com" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
     <meta property="og:title" content="II Simpósio Piauiense de TEA e TDAH" />
-    <meta property="og:description" content="O maior encontro sobre TEA e TDAH do Piauí. 19 de Abril de 2026." />
+    <meta property="og:description" content="Encontro presencial para pais, educadores, estudantes e profissionais. 19 de Abril de 2026, Teresina/PI." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/images/og-image.jpg" />
+    <meta property="og:url" content="https://simposio-piteaetdah.com.br/" />
+    <meta property="og:image" content="https://simposio-piteaetdah.com.br/images/og-image.jpg" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@ladob" />
-    <meta name="twitter:image" content="/images/og-image.jpg" />
-    <!-- Google Analytics Completo -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G1GHK3XNEF"></script>
+    <meta name="twitter:image" content="https://simposio-piteaetdah.com.br/images/og-image.jpg" />
+
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+    </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G1GHK3XNEF"></script>
+    <script>
       gtag('config', 'G-G1GHK3XNEF', {
         send_page_view: true,
         anonymize_ip: true
@@ -35,33 +45,32 @@
           value: timeSpent
         });
       });
-      let scrollTracked = false;
+      let scrollTracked = {};
       window.addEventListener("scroll", function () {
         let scrollTop = window.scrollY;
         let docHeight = document.body.scrollHeight - window.innerHeight;
         let scrollPercent = Math.round((scrollTop / docHeight) * 100);
-        if (!scrollTracked && scrollPercent >= 50) {
-          scrollTracked = true;
-          gtag('event', 'scroll_50', {
-            event_category: 'engagement',
-            event_label: window.location.pathname
-          });
-        }
+        [25, 50, 75, 90].forEach(function(threshold) {
+          if (!scrollTracked[threshold] && scrollPercent >= threshold) {
+            scrollTracked[threshold] = true;
+            gtag('event', 'scroll_' + threshold, {
+              event_category: 'engagement',
+              event_label: window.location.pathname
+            });
+          }
+        });
       });
       document.addEventListener("click", function(e) {
-        let target = e.target;
-        if (target.tagName === "BUTTON" || target.closest("button")) {
-          let buttonText = target.innerText || "botao_sem_texto";
+        var target = e.target;
+        var btn = target.tagName === "BUTTON" ? target : target.closest("button");
+        if (btn) {
           gtag('event', 'button_click', {
             event_category: 'interaction',
-            event_label: buttonText
+            event_label: btn.innerText || "botao_sem_texto"
           });
         }
-      });
-      document.addEventListener("click", function(e) {
-        let link = e.target.closest("a");
-        if (!link) return;
-        if (link.hostname !== window.location.hostname) {
+        var link = target.closest("a");
+        if (link && link.hostname !== window.location.hostname) {
           gtag('event', 'external_link_click', {
             event_category: 'interaction',
             event_label: link.href
@@ -75,7 +84,6 @@
         });
       });
     </script>
-    <!-- Meta Pixel Code -->
     <script>
     !function(f,b,e,v,n,t,s)
     {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -88,7 +96,41 @@
     fbq('init', '1573323887247761');
     fbq('track', 'PageView');
     </script>
-    <!-- End Meta Pixel Code -->
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Event",
+      "name": "II Simpósio Piauiense de TEA e TDAH",
+      "startDate": "2026-04-19T07:30:00-03:00",
+      "endDate": "2026-04-19T18:30:00-03:00",
+      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "eventStatus": "https://schema.org/EventScheduled",
+      "location": {
+        "@type": "Place",
+        "name": "Auditório Colégio Adventista",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Av. Rio Poti, 75 - Fátima",
+          "addressLocality": "Teresina",
+          "addressRegion": "PI",
+          "addressCountry": "BR"
+        }
+      },
+      "description": "Encontro presencial para pais, educadores, estudantes e profissionais sobre TEA e TDAH.",
+      "organizer": {
+        "@type": "Organization",
+        "name": "Lado B Criativo"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "199.99",
+        "priceCurrency": "BRL",
+        "availability": "https://schema.org/LimitedAvailability",
+        "url": "https://simposio-piteaetdah.com.br/"
+      }
+    }
+    </script>
   </head>
 
   <body>
