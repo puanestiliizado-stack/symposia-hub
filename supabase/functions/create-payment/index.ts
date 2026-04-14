@@ -3,7 +3,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const MP_TIMEOUT_MS = 20000;
 const MP_MAX_RETRIES = 3;
-const PIX_DISCOUNT_PERCENT = 15;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -105,17 +104,10 @@ serve(async (req) => {
       });
     }
 
-    // Apply PIX discount automatically for individual payments
+    // NO automatic discounts — price is always the full registered value
     let finalPrice = Number(inscrito.valor);
-    const isVip = inscrito.tipo_ingresso === "vip";
 
-    if (isPix) {
-      const pixDiscount = finalPrice * (PIX_DISCOUNT_PERCENT / 100);
-      finalPrice = Math.round((finalPrice - pixDiscount) * 100) / 100;
-      console.log(`PIX discount ${PIX_DISCOUNT_PERCENT}% applied. Before: ${inscrito.valor}, After: ${finalPrice}`);
-    }
-
-    // === COUPON VALIDATION ===
+    // === COUPON VALIDATION (only source of discount) ===
     let appliedCupom: string | null = null;
 
     if (cupom_codigo && typeof cupom_codigo === "string") {
@@ -149,7 +141,7 @@ serve(async (req) => {
         });
       }
 
-      // Apply coupon discount on top of PIX discount
+      // Apply coupon discount on the full price
       const discount = finalPrice * (Number(cupom.desconto_percentual) / 100);
       finalPrice = Math.round((finalPrice - discount) * 100) / 100;
       appliedCupom = cupom.codigo;
@@ -163,42 +155,55 @@ serve(async (req) => {
         .update({ cupom_codigo: appliedCupom } as any)
         .eq("id", inscrito.id);
 
-      console.log(`Coupon ${appliedCupom} applied. After coupon: ${finalPrice}`);
+      console.log(`Coupon ${appliedCupom} applied. Original: ${inscrito.valor}, After coupon: ${finalPrice}`);
     }
 
     // === 100% DISCOUNT — auto-approve without payment ===
     if (finalPrice <= 0) {
       console.log(`Free ticket via coupon ${appliedCupom} for inscrito ${inscrito.id}`);
 
+      // 1. Update inscrito status FIRST
       await supabase
         .from("inscritos")
         .update({ status_pagamento: "aprovado", valor: 0 } as any)
         .eq("id", inscrito.id);
 
-      await supabase
-        .from("leads")
-        .update({ status: "convertido" } as any)
-        .eq("inscrito_id", inscrito.id);
-
+      // 2. Record payment
       await supabase.from("pagamentos").insert({
         inscrito_id: inscrito.id,
         valor: 0,
         metodo: "pix",
         status: "aprovado",
-        referencia_externa: `cupom-${appliedCupom}`,
+        referencia_externa: `cupom-${appliedCupom}-${Date.now()}`,
         status_detail: "free_coupon",
       } as any);
 
+      // 3. Update lead
+      await supabase
+        .from("leads")
+        .update({ status: "convertido" } as any)
+        .eq("inscrito_id", inscrito.id);
+
+      // 4. Send email LAST (after all DB updates)
       try {
         await fetch(`${supabaseUrl}/functions/v1/send-confirmation-email`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+            "Authorization": `Bearer ${supabaseServiceKey}`,
           },
-          body: JSON.stringify({ inscrito_id: inscrito.id }),
+          body: JSON.stringify({
+            to: inscrito.email,
+            nome: inscrito.nome,
+            tipo: "pagamento_aprovado",
+            tipo_ingresso: inscrito.tipo_ingresso,
+            valor: 0,
+          }),
         });
-        console.log(`Confirmation email triggered for inscrito ${inscrito.id}`);
+        
+        // Mark email as sent
+        await supabase.from("inscritos").update({ email_enviado: true } as any).eq("id", inscrito.id);
+        console.log(`Confirmation email sent for free inscrito ${inscrito.id}`);
       } catch (emailErr) {
         console.error("Failed to send confirmation email:", emailErr);
       }
@@ -238,9 +243,7 @@ serve(async (req) => {
           installments: 6,
         };
 
-    const titleSuffix = [
-      appliedCupom ? `(Cupom: ${appliedCupom})` : "",
-    ].filter(Boolean).join(" ");
+    const titleSuffix = appliedCupom ? `(Cupom: ${appliedCupom})` : "";
 
     const preference = {
       items: [
