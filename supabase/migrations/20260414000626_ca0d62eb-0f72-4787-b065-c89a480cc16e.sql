@@ -1,0 +1,1 @@
+UPDATE public.inscritos SET status_pagamento = 'aprovado' WHERE id = '396b3190-5d90-4082-8a62-f32c4585a394';
