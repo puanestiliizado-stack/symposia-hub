@@ -248,6 +248,7 @@ export type Database = {
         Returns: boolean
       }
       increment_cupom_uso: { Args: { cupom_id: string }; Returns: undefined }
+      is_admin: { Args: { _user_id?: string }; Returns: boolean }
       validate_cupom: {
         Args: { p_codigo: string; p_tipo_ingresso: string }
         Returns: Json
