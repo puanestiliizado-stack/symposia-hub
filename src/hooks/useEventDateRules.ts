@@ -21,9 +21,10 @@ export interface EventDateRules {
   unifiedPrice: number;
 }
 
-const UNIFIED_PRICE = 199.97;
-const PRICE_CHANGE_DATE = new Date("2026-04-16T03:00:00Z"); // 00:00 Fortaleza = 03:00 UTC
-const ONSITE_NOTICE_DATE = new Date("2026-04-17T03:00:00Z"); // 00:00 Fortaleza = 03:00 UTC
+const UNIFIED_PRICE = 199.99;
+// Unified pricing disabled — keeping original Geral (R$299,99) / Estudante (R$199,99).
+const PRICE_CHANGE_DATE = new Date("2999-12-31T00:00:00Z");
+const ONSITE_NOTICE_DATE = new Date("2999-12-31T00:00:00Z");
 
 export function useEventDateRules(): EventDateRules {
   const [rules, setRules] = useState<EventDateRules>(() => compute());
