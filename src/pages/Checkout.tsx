@@ -221,11 +221,17 @@ export default function Checkout() {
     ? unifiedPrice
     : (inscrito.tipo_ingresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice);
 
-  const isFlashOffer = !!cupomApplied && FLASH_COUPON_CODES.has(cupomApplied.codigo.toUpperCase());
+  // Flash offer detected by registered price (server-side gated in create-inscricao)
+  const inscritoValor = Number(inscrito.valor);
+  const isFlashOffer = Math.abs(inscritoValor - FLASH_OFFER_PRICE) < 0.01
+    || (!!cupomApplied && FLASH_COUPON_CODES.has(cupomApplied.codigo.toUpperCase()));
   const cupomDiscount = cupomApplied ? Math.round(basePrice * (cupomApplied.desconto_percentual / 100) * 100) / 100 : 0;
   const finalPrice = isFlashOffer
     ? FLASH_OFFER_PRICE
     : Math.round((basePrice - cupomDiscount) * 100) / 100;
+
+  // Hide ticket category name when flash offer is active — show only "Ingresso"
+  const ingressoLabel = isFlashOffer ? "Ingresso" : `Ingresso ${ticket.name}`;
 
   return (
     <div className="min-h-screen bg-muted/30 py-12 px-4">
@@ -326,7 +332,7 @@ export default function Checkout() {
             
             <div className="border-t pt-4">
               <div className="flex justify-between mb-1">
-                <span>Ingresso {ticket.name}</span>
+                <span>{ingressoLabel}</span>
                 {isFlashOffer && (
                   <span className="text-xs font-semibold text-primary uppercase tracking-wide">
                     Promocional
@@ -334,29 +340,20 @@ export default function Checkout() {
                 )}
               </div>
 
-              {isFlashOffer ? (
-                <div className="flex justify-between text-sm text-muted-foreground">
-                  <span>De</span>
-                  <span className="line-through">{formatBRL(basePrice)}</span>
-                </div>
-              ) : (
+              {!isFlashOffer && (
                 <div className="flex justify-between text-sm">
                   <span>Subtotal</span>
                   <span>{formatBRL(basePrice)}</span>
                 </div>
               )}
 
-              {cupomApplied && (
+              {cupomApplied && !isFlashOffer && (
                 <div className="flex justify-between text-sm text-primary mt-1">
                   <span className="flex items-center gap-1">
                     <Tag className="w-3 h-3" />
-                    {isFlashOffer ? "Oferta-relâmpago" : `Cupom ${cupomApplied.codigo}`}
+                    Cupom {cupomApplied.codigo}
                   </span>
-                  <span>
-                    {isFlashOffer
-                      ? `- ${formatBRL(basePrice - FLASH_OFFER_PRICE)}`
-                      : `- ${formatBRL(cupomDiscount)}`}
-                  </span>
+                  <span>- {formatBRL(cupomDiscount)}</span>
                 </div>
               )}
 
@@ -372,7 +369,8 @@ export default function Checkout() {
               )}
             </div>
 
-            {/* Cupom input */}
+            {/* Cupom input — escondido durante oferta-relâmpago */}
+            {!isFlashOffer && (
             <div className="border rounded-lg p-4 space-y-2">
               <label className="text-sm font-medium flex items-center gap-1.5">
                 <Tag className="w-4 h-4" />
@@ -419,6 +417,7 @@ export default function Checkout() {
               )}
               {cupomError && <p className="text-sm text-destructive">{cupomError}</p>}
             </div>
+            )}
 
             <div className="text-sm text-muted-foreground">
               <p><strong>Nome:</strong> {inscrito.nome}</p>
