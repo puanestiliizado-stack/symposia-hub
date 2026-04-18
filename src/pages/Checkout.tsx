@@ -443,7 +443,7 @@ export default function Checkout() {
                   ) : (
                     <CreditCard className="w-4 h-4 mr-2" />
                   )}
-                  Pagar — R$ {finalPrice.toFixed(2).replace('.', ',')}
+                  Pagar — {formatBRL(finalPrice)}
                 </>
               )}
             </Button>
