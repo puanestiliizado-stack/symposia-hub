@@ -345,49 +345,64 @@ export function InscricaoModal({
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 px-6 pb-6">
-          {/* Ticket type selector - compact cards */}
-          <div className="grid grid-cols-2 gap-2">
-            {(
-              Object.entries(TICKET_TYPES) as [
-                keyof typeof TICKET_TYPES,
-                (typeof TICKET_TYPES)[keyof typeof TICKET_TYPES],
-              ][]
-            ).map(([key, ticket]) => {
-              const price =
-                key === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice;
-              const isSelected = formData.tipo_ingresso === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setFormData({ ...formData, tipo_ingresso: key });
-                    if (key !== "estudante") {
-                      carteirinhaFileRef.current = null;
-                      setHasCarteirinha(false);
-                      setCarteirinhaName(null);
-                    }
-                  }}
-                  className={`relative flex flex-col items-center p-3 rounded-xl border-2 transition-all duration-200 ${
-                    isSelected
-                      ? "border-primary bg-primary/5 shadow-sm"
-                      : "border-border hover:border-muted-foreground/30 bg-card"
-                  }`}
-                >
-                  <span className="text-xs font-medium text-muted-foreground">
-                    {key === "estudante" ? "🎓" : "👑"} {ticket.name}
-                  </span>
-                  <span
-                    className={`text-lg font-bold mt-0.5 ${
-                      isSelected ? "text-primary" : "text-foreground"
+          {/* Ticket display: single fixed card during flash offer */}
+          {flashActive ? (
+            <div className="rounded-xl border-2 border-primary/40 bg-gradient-to-br from-primary/5 to-amber-500/10 p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-primary mb-0.5">
+                  Oferta-relâmpago
+                </div>
+                <div className="text-base font-semibold text-foreground">🎟️ Ingresso</div>
+                <div className="text-xs text-muted-foreground mt-0.5">Valor do ingresso</div>
+              </div>
+              <div className="text-2xl font-bold text-primary">
+                R$ {FLASH_OFFER_PRICE.toFixed(2).replace(".", ",")}
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                Object.entries(TICKET_TYPES) as [
+                  keyof typeof TICKET_TYPES,
+                  (typeof TICKET_TYPES)[keyof typeof TICKET_TYPES],
+                ][]
+              ).map(([key, ticket]) => {
+                const price =
+                  key === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice;
+                const isSelected = formData.tipo_ingresso === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => {
+                      setFormData({ ...formData, tipo_ingresso: key });
+                      if (key !== "estudante") {
+                        carteirinhaFileRef.current = null;
+                        setHasCarteirinha(false);
+                        setCarteirinhaName(null);
+                      }
+                    }}
+                    className={`relative flex flex-col items-center p-3 rounded-xl border-2 transition-all duration-200 ${
+                      isSelected
+                        ? "border-primary bg-primary/5 shadow-sm"
+                        : "border-border hover:border-muted-foreground/30 bg-card"
                     }`}
                   >
-                    R$ {price.toFixed(2).replace(".", ",")}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {key === "estudante" ? "🎓" : "👑"} {ticket.name}
+                    </span>
+                    <span
+                      className={`text-lg font-bold mt-0.5 ${
+                        isSelected ? "text-primary" : "text-foreground"
+                      }`}
+                    >
+                      R$ {price.toFixed(2).replace(".", ",")}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Nome */}
           <div className="space-y-1">
