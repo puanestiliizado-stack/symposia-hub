@@ -22,6 +22,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { TICKET_TYPES, PERFIL_LABELS } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
 import { useEventDateRules } from "@/hooks/useEventDateRules";
+import { useFlashOffer, FLASH_OFFER_PRICE } from "@/hooks/useFlashOffer";
 import {
   Loader2,
   Upload,
@@ -86,14 +87,18 @@ export function InscricaoModal({
   }, [open, preSelectedTicket]);
 
   const { isPriceUpdated, unifiedPrice } = useEventDateRules();
+  const flash = useFlashOffer();
+  const flashActive = flash.active;
 
-  const currentPrice = isPriceUpdated
-    ? unifiedPrice
-    : (formData.tipo_ingresso === "vip"
-        ? lotInfo.vipPrice
-        : lotInfo.estudantePrice);
+  const currentPrice = flashActive
+    ? FLASH_OFFER_PRICE
+    : isPriceUpdated
+      ? unifiedPrice
+      : (formData.tipo_ingresso === "vip"
+          ? lotInfo.vipPrice
+          : lotInfo.estudantePrice);
 
-  const isEstudante = formData.tipo_ingresso === "estudante";
+  const isEstudante = !flashActive && formData.tipo_ingresso === "estudante";
 
   const handleCarteirinhaUpload = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -270,7 +275,8 @@ export function InscricaoModal({
         cpf: formData.cpf,
         nome_cracha: formData.nome_cracha || formData.nome.split(" ")[0],
         perfil: formData.perfil,
-        tipo_ingresso: formData.tipo_ingresso,
+        tipo_ingresso: flashActive ? "vip" : formData.tipo_ingresso,
+        flash_offer: flashActive,
         carteirinha: carteirinhaData,
       });
 
@@ -290,8 +296,7 @@ export function InscricaoModal({
       onOpenChange(false);
 
       if (data?.access_token) {
-        const suffix = autoCoupon ? `?cupom=${encodeURIComponent(autoCoupon)}` : "";
-        navigate(`/checkout/${data.access_token}${suffix}`);
+        navigate(`/checkout/${data.access_token}`);
       }
     } catch (error) {
       const message =
