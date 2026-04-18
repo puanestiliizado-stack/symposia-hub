@@ -28,6 +28,7 @@ const PartnersSection = lazy(() => import("@/components/landing/PartnersSection"
 const FAQSection = lazy(() => import("@/components/landing/FAQSection").then(m => ({ default: m.FAQSection })));
 const FinalCTASection = lazy(() => import("@/components/landing/FinalCTASection").then(m => ({ default: m.FinalCTASection })));
 const Footer = lazy(() => import("@/components/landing/Footer").then(m => ({ default: m.Footer })));
+const VendaNaHoraSection = lazy(() => import("@/components/landing/VendaNaHoraSection").then(m => ({ default: m.VendaNaHoraSection })));
 const ChatBot = lazy(() => import("@/components/chat/ChatBot").then(m => ({ default: m.ChatBot })));
 
 function LazyFallback() {
@@ -41,8 +42,10 @@ const Index = () => {
   const [selectedTicket, setSelectedTicket] = useState<keyof typeof TICKET_TYPES>("estudante");
   const { lotInfo } = useLotInfo();
 
-  const handleTicketSelect = (type: keyof typeof TICKET_TYPES) => {
+  const [pendingCoupon, setPendingCoupon] = useState<string | undefined>();
+  const handleTicketSelect = (type: keyof typeof TICKET_TYPES, couponCode?: string) => {
     setSelectedTicket(type);
+    setPendingCoupon(couponCode);
     setInscricaoModalOpen(true);
   };
 
@@ -73,6 +76,7 @@ const Index = () => {
           
           <BenefitsSection />
           
+          <VendaNaHoraSection />
           <TicketsSection onSelect={handleTicketSelect} onGroupSelect={() => setGroupModalOpen(true)} lotInfo={lotInfo} />
           <TrustBadges />
           
@@ -102,6 +106,7 @@ const Index = () => {
         onOpenChange={setInscricaoModalOpen}
         preSelectedTicket={selectedTicket}
         lotInfo={lotInfo}
+        autoCoupon={pendingCoupon}
       />
       <GroupInscricaoModal
         open={groupModalOpen}

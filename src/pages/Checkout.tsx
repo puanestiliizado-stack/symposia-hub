@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 export default function Checkout() {
   const { inscritoId: accessToken } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [inscrito, setInscrito] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
@@ -66,6 +67,30 @@ export default function Checkout() {
     
     fetchInscrito();
   }, [accessToken, navigate]);
+
+  // Auto-apply cupom from URL (?cupom=XYZ) once inscrito is loaded
+  useEffect(() => {
+    const urlCupom = searchParams.get("cupom");
+    if (!urlCupom || !inscrito || cupomApplied || cupomLoading) return;
+    (async () => {
+      setCupomLoading(true);
+      try {
+        const { data } = await supabase.rpc("validate_cupom" as any, {
+          p_codigo: urlCupom.toUpperCase(),
+          p_tipo_ingresso: inscrito.tipo_ingresso,
+        });
+        const result = data as any;
+        if (result?.valid) {
+          setCupomApplied({ codigo: urlCupom.toUpperCase(), desconto_percentual: Number(result.desconto_percentual) });
+          toast.success(`Cupom ${urlCupom.toUpperCase()} aplicado automaticamente!`);
+        }
+      } catch {
+        // silencioso — usuário pode tentar manualmente
+      } finally {
+        setCupomLoading(false);
+      }
+    })();
+  }, [inscrito, searchParams, cupomApplied, cupomLoading]);
 
   const handleApplyCupom = async () => {
     const code = cupomCode.trim().toUpperCase();

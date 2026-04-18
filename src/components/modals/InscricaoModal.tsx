@@ -40,6 +40,7 @@ interface InscricaoModalProps {
   onOpenChange: (open: boolean) => void;
   preSelectedTicket: keyof typeof TICKET_TYPES;
   lotInfo: LotInfo;
+  autoCoupon?: string;
 }
 
 export function InscricaoModal({
@@ -47,6 +48,7 @@ export function InscricaoModal({
   onOpenChange,
   preSelectedTicket,
   lotInfo,
+  autoCoupon,
 }: InscricaoModalProps) {
   const [loading, setLoading] = useState(false);
   const [showCracha, setShowCracha] = useState(false);
@@ -288,7 +290,8 @@ export function InscricaoModal({
       onOpenChange(false);
 
       if (data?.access_token) {
-        navigate(`/checkout/${data.access_token}`);
+        const suffix = autoCoupon ? `?cupom=${encodeURIComponent(autoCoupon)}` : "";
+        navigate(`/checkout/${data.access_token}${suffix}`);
       }
     } catch (error) {
       const message =
