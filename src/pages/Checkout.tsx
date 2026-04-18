@@ -6,11 +6,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { TICKET_TYPES, EVENT_DATA } from "@/lib/constants";
-import { Loader2, ArrowLeft, Tag, Check, X, QrCode, CreditCard } from "lucide-react";
+import { Loader2, ArrowLeft, Tag, Check, X, QrCode, CreditCard, Zap, ShieldCheck } from "lucide-react";
 import { useLotInfo } from "@/hooks/useLotInfo";
 import { useEventDateRules } from "@/hooks/useEventDateRules";
+import { FLASH_OFFER_COUPONS, FLASH_OFFER_PRICE } from "@/hooks/useFlashOffer";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+
+const FLASH_COUPON_CODES = new Set(Object.values(FLASH_OFFER_COUPONS).map((c) => c.toUpperCase()));
+const formatBRL = (n: number) =>
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n);
 
 export default function Checkout() {
   const { inscritoId: accessToken } = useParams();
