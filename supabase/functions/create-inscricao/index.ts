@@ -49,6 +49,10 @@ const CarteirinhaSchema = z.object({
   fileName: z.string().max(255),
 }).nullable().optional();
 
+// Server-side flash offer gate (single source of truth)
+const FLASH_OFFER_ACTIVE = true;
+const FLASH_OFFER_PRICE = 127.90;
+
 const InscricaoSchema = z.object({
   nome: z.string()
     .min(1)
@@ -73,6 +77,7 @@ const InscricaoSchema = z.object({
     .refine(val => val.length >= 10 && val.length <= 15, { message: "WhatsApp deve ter entre 10 e 15 dígitos" }),
   perfil: z.enum(["pai_cuidador", "profissional_saude", "educador", "estudante"]),
   tipo_ingresso: z.enum(["estudante", "vip"]),
+  flash_offer: z.boolean().optional().default(false),
   carteirinha: CarteirinhaSchema,
 });
 
@@ -101,7 +106,7 @@ serve(async (req) => {
       });
     }
 
-    const { nome, nome_cracha, cpf, email, whatsapp, perfil, tipo_ingresso, carteirinha } = parseResult.data;
+    const { nome, nome_cracha, cpf, email, whatsapp, perfil, tipo_ingresso, flash_offer, carteirinha } = parseResult.data;
 
     // Extract user_id from custom header (set by frontend when user is logged in)
     const userId = req.headers.get("x-user-id") || null;
@@ -151,7 +156,10 @@ serve(async (req) => {
       .select("id", { count: "exact", head: true })
       .eq("status_pagamento", "aprovado");
 
-    const valor = getServerPrice(totalSold || 0, tipo_ingresso);
+    // Apply flash offer price if active and requested by client (server-side gated)
+    const valor = (FLASH_OFFER_ACTIVE && flash_offer)
+      ? FLASH_OFFER_PRICE
+      : getServerPrice(totalSold || 0, tipo_ingresso);
 
     // Check for duplicate: same email with non-cancelled status and same user
     if (userId) {
