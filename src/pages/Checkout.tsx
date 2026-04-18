@@ -221,8 +221,11 @@ export default function Checkout() {
     ? unifiedPrice
     : (inscrito.tipo_ingresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice);
 
+  const isFlashOffer = !!cupomApplied && FLASH_COUPON_CODES.has(cupomApplied.codigo.toUpperCase());
   const cupomDiscount = cupomApplied ? Math.round(basePrice * (cupomApplied.desconto_percentual / 100) * 100) / 100 : 0;
-  const finalPrice = Math.round((basePrice - cupomDiscount) * 100) / 100;
+  const finalPrice = isFlashOffer
+    ? FLASH_OFFER_PRICE
+    : Math.round((basePrice - cupomDiscount) * 100) / 100;
 
   return (
     <div className="min-h-screen bg-muted/30 py-12 px-4">
@@ -235,6 +238,28 @@ export default function Checkout() {
           <ArrowLeft className="w-4 h-4 mr-2" />
           Voltar
         </Button>
+
+        {isFlashOffer && (
+          <div className="mb-6 rounded-2xl border-2 border-primary/40 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-5 shadow-[0_8px_30px_-12px_hsl(var(--primary)/0.4)]">
+            <div className="flex items-start gap-3">
+              <div className="flex-shrink-0 w-11 h-11 rounded-xl bg-primary/15 flex items-center justify-center">
+                <Zap className="w-6 h-6 text-primary" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary-foreground mb-1.5">
+                  <Zap className="w-3 h-3" /> Oferta-relâmpago aplicada
+                </div>
+                <h2 className="font-display text-lg sm:text-xl font-bold text-foreground leading-tight">
+                  Seu ingresso está com valor promocional ativo
+                </h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Hoje você está garantindo sua participação por apenas{" "}
+                  <span className="font-bold text-foreground">{formatBRL(FLASH_OFFER_PRICE)}</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
 
         <Card>
           <CardHeader>
@@ -272,9 +297,7 @@ export default function Checkout() {
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="font-bold">
-                      R$ {basePrice.toFixed(2).replace('.', ',')}
-                    </span>
+                    <span className="font-bold">{formatBRL(finalPrice)}</span>
                   </div>
                 </Label>
 
@@ -295,9 +318,7 @@ export default function Checkout() {
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="font-bold">
-                      R$ {basePrice.toFixed(2).replace('.', ',')}
-                    </span>
+                    <span className="font-bold">{formatBRL(finalPrice)}</span>
                   </div>
                 </Label>
               </RadioGroup>
@@ -306,26 +327,49 @@ export default function Checkout() {
             <div className="border-t pt-4">
               <div className="flex justify-between mb-1">
                 <span>Ingresso {ticket.name}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span>Subtotal</span>
-                <span>R$ {basePrice.toFixed(2).replace('.', ',')}</span>
+                {isFlashOffer && (
+                  <span className="text-xs font-semibold text-primary uppercase tracking-wide">
+                    Promocional
+                  </span>
+                )}
               </div>
 
-              {cupomApplied && (
-                <div className="flex justify-between text-sm text-green-600 mt-1">
-                  <span className="flex items-center gap-1">
-                    <Tag className="w-3 h-3" />
-                    Cupom {cupomApplied.codigo} (-{cupomApplied.desconto_percentual}%)
-                  </span>
-                  <span>- R$ {cupomDiscount.toFixed(2).replace('.', ',')}</span>
+              {isFlashOffer ? (
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>De</span>
+                  <span className="line-through">{formatBRL(basePrice)}</span>
+                </div>
+              ) : (
+                <div className="flex justify-between text-sm">
+                  <span>Subtotal</span>
+                  <span>{formatBRL(basePrice)}</span>
                 </div>
               )}
 
-              <div className="flex justify-between font-bold text-lg border-t pt-2 mt-2">
-                <span>Total</span>
-                <span className="text-primary">R$ {finalPrice.toFixed(2).replace('.', ',')}</span>
+              {cupomApplied && (
+                <div className="flex justify-between text-sm text-primary mt-1">
+                  <span className="flex items-center gap-1">
+                    <Tag className="w-3 h-3" />
+                    {isFlashOffer ? "Oferta-relâmpago" : `Cupom ${cupomApplied.codigo}`}
+                  </span>
+                  <span>
+                    {isFlashOffer
+                      ? `- ${formatBRL(basePrice - FLASH_OFFER_PRICE)}`
+                      : `- ${formatBRL(cupomDiscount)}`}
+                  </span>
+                </div>
+              )}
+
+              <div className="flex justify-between font-bold text-xl border-t pt-3 mt-3">
+                <span>Total a pagar</span>
+                <span className="text-primary">{formatBRL(finalPrice)}</span>
               </div>
+              {isFlashOffer && (
+                <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+                  Valor final confirmado antes do pagamento.
+                </p>
+              )}
             </div>
 
             {/* Cupom input */}
