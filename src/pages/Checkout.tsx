@@ -68,6 +68,30 @@ export default function Checkout() {
     fetchInscrito();
   }, [accessToken, navigate]);
 
+  // Auto-apply cupom from URL (?cupom=XYZ) once inscrito is loaded
+  useEffect(() => {
+    const urlCupom = searchParams.get("cupom");
+    if (!urlCupom || !inscrito || cupomApplied || cupomLoading) return;
+    (async () => {
+      setCupomLoading(true);
+      try {
+        const { data } = await supabase.rpc("validate_cupom" as any, {
+          p_codigo: urlCupom.toUpperCase(),
+          p_tipo_ingresso: inscrito.tipo_ingresso,
+        });
+        const result = data as any;
+        if (result?.valid) {
+          setCupomApplied({ codigo: urlCupom.toUpperCase(), desconto_percentual: Number(result.desconto_percentual) });
+          toast.success(`Cupom ${urlCupom.toUpperCase()} aplicado automaticamente!`);
+        }
+      } catch {
+        // silencioso — usuário pode tentar manualmente
+      } finally {
+        setCupomLoading(false);
+      }
+    })();
+  }, [inscrito, searchParams, cupomApplied, cupomLoading]);
+
   const handleApplyCupom = async () => {
     const code = cupomCode.trim().toUpperCase();
     if (!code) return;
