@@ -379,12 +379,12 @@ export default function Checkout() {
                 Cupom de desconto
               </label>
               {cupomApplied ? (
-                <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-md px-3 py-2">
-                  <span className="text-sm text-green-700 flex items-center gap-1.5">
+                <div className="flex items-center justify-between bg-primary/10 border border-primary/30 rounded-md px-3 py-2">
+                  <span className="text-sm text-primary flex items-center gap-1.5 font-medium">
                     <Check className="w-4 h-4" />
                     {cupomApplied.codigo} aplicado ({cupomApplied.desconto_percentual}% off)
                   </span>
-                  <button onClick={handleRemoveCupom} className="text-green-600 hover:text-red-500 transition-colors">
+                  <button onClick={handleRemoveCupom} className="text-primary hover:text-destructive transition-colors">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
