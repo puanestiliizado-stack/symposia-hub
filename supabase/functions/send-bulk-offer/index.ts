@@ -46,7 +46,7 @@ function buildHtml(nome: string, paymentLink: string, c: BulkOfferRequest["confi
       </td></tr>
       <tr><td style="padding:32px 28px;color:#333;font-size:15px;line-height:1.6;">
         <p style="margin:0 0 16px;">Olá, <strong>${firstName}</strong></p>
-        <p style="margin:0 0 16px;">Percebemos que sua inscrição ficou <strong>pendente</strong>. Para facilitar sua participação, liberamos somente hoje uma <strong>oferta-relâmpago com apenas ${c.units} unidades</strong> no valor de <strong style="color:${danger};">${c.price}</strong>.</p>
+        <p style="margin:0 0 16px;">Percebemos que sua inscrição ficou <strong>pendente</strong>. Para facilitar sua participação, liberamos hoje uma <strong>oferta-relâmpago por tempo limitado</strong> no valor de <strong style="color:${danger};">${c.price}</strong>, sujeita à disponibilidade da condição promocional no momento da finalização.</p>
         <p style="margin:0 0 24px;">Esta é uma oportunidade especial para confirmar sua presença no <strong>${c.eventName}</strong> e garantir seu lugar em um encontro pensado para gerar aprendizado, conexão e uma experiência realmente valiosa.</p>
         <div style="background:#f8f9fb;border-left:4px solid ${accent};padding:18px 20px;border-radius:8px;margin:0 0 28px;">
           <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:10px;">Detalhes do evento</div>
@@ -122,16 +122,38 @@ serve(async (req) => {
     if (!body?.config) return new Response(JSON.stringify({ error: "Config ausente" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
     const resend = new Resend(resendKey);
-    const fromAddress = "II Simpósio TEA & TDAH <noreply@simposio-piteaetdah.com.br>";
+    const fromAddress = Deno.env.get("BULK_FROM_EMAIL") || "II Simpósio TEA & TDAH <noreply@simposio-piteaetdah.com.br>";
     const PRICE_NUMBER = 127.90;
+
+    async function sendWithRetry(to: string, subject: string, html: string, attempt = 1): Promise<{ ok: boolean; error?: string }> {
+      try {
+        const r = await resend.emails.send({ from: fromAddress, to: [to], subject, html });
+        if (r.error) {
+          const msg = String(r.error);
+          if (attempt < 3 && /429|rate/i.test(msg)) {
+            await sleep(1500 * attempt);
+            return sendWithRetry(to, subject, html, attempt + 1);
+          }
+          return { ok: false, error: msg };
+        }
+        return { ok: true };
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        if (attempt < 3 && /429|rate/i.test(msg)) {
+          await sleep(1500 * attempt);
+          return sendWithRetry(to, subject, html, attempt + 1);
+        }
+        return { ok: false, error: msg };
+      }
+    }
 
     // ---- TEST MODE ----
     if (body.mode === "test") {
       if (!body.test_email) return new Response(JSON.stringify({ error: "test_email obrigatório" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       const previewLink = "#preview-link";
       const html = buildHtml("Teste Admin", previewLink, body.config);
-      const r = await resend.emails.send({ from: fromAddress, to: [body.test_email], subject: `[TESTE] ${body.config.subject}`, html });
-      return new Response(JSON.stringify({ ok: true, test: true, id: r.data?.id, error: r.error }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      const r = await sendWithRetry(body.test_email, `[TESTE] ${body.config.subject}`, html);
+      return new Response(JSON.stringify({ ok: r.ok, test: true, error: r.error }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     // ---- BULK SEND ----
@@ -155,15 +177,15 @@ serve(async (req) => {
       try {
         const link = await createMpPreference(insc, PRICE_NUMBER, mpToken, supabaseUrl);
         const html = buildHtml(insc.nome, link, body.config);
-        const r = await resend.emails.send({ from: fromAddress, to: [insc.email], subject: body.config.subject, html });
-        if (r.error) { failed++; errors.push({ email: insc.email, reason: String(r.error) }); }
+        const r = await sendWithRetry(insc.email, body.config.subject, html);
+        if (!r.ok) { failed++; errors.push({ email: insc.email, reason: r.error || "unknown" }); }
         else { sent++; }
       } catch (e) {
         failed++;
         errors.push({ email: insc.email, reason: e instanceof Error ? e.message : String(e) });
         console.error(`Failed for ${insc.email}:`, e);
       }
-      await sleep(550); // ~2 req/s Resend rate limit
+      await sleep(700); // throttle ~1.4 req/s
     }
 
     console.log(`Bulk offer: ${sent} sent / ${failed} failed / ${pendentes?.length ?? 0} total`);
