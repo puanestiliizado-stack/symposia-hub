@@ -417,6 +417,7 @@ export default function Checkout() {
               )}
               {cupomError && <p className="text-sm text-destructive">{cupomError}</p>}
             </div>
+            )}
 
             <div className="text-sm text-muted-foreground">
               <p><strong>Nome:</strong> {inscrito.nome}</p>
