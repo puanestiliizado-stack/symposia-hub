@@ -15,7 +15,7 @@ export function AindaDaTempoNotice() {
           Ainda dá tempo de participar.
         </p>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          O evento acontece <strong className="text-foreground">amanhã</strong> e a programação segue até <strong className="text-foreground">17:30</strong>. Também haverá venda de ingressos no local, conforme disponibilidade.
+          O evento acontece <strong className="text-foreground">hoje</strong> e a programação segue até <strong className="text-foreground">17:30</strong>. Também haverá venda de ingressos no local, conforme disponibilidade.
         </p>
       </div>
     </div>
