@@ -47,7 +47,7 @@ export function HeroSection({ onInscricaoClick }: HeroSectionProps) {
 
           {/* Subheadline */}
           <p className="text-white/85 text-sm sm:text-base md:text-lg leading-relaxed text-center max-w-2xl mx-auto mb-3">
-            O II Simpósio Piauiense de TEA & TDAH acontece <strong className="text-white">amanhã</strong> e reúne aprendizado, orientação, troca de experiências e reflexões importantes para pais, educadores, estudantes e profissionais.
+            O II Simpósio Piauiense de TEA & TDAH acontece <strong className="text-white">hoje</strong> e reúne aprendizado, orientação, troca de experiências e reflexões importantes para pais, educadores, estudantes e profissionais.
           </p>
 
           {/* Reinforcement phrase */}
