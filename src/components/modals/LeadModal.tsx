@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { PERFIL_LABELS } from "@/lib/constants";
 import { Loader2 } from "lucide-react";
+import { AindaDaTempoNotice } from "@/components/landing/AindaDaTempoNotice";
 
 interface LeadModalProps {
   open: boolean;
@@ -89,6 +90,7 @@ export function LeadModal({ open, onOpenChange }: LeadModalProps) {
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+          <AindaDaTempoNotice />
           <div className="space-y-2">
             <Label htmlFor="nome">Nome completo</Label>
             <Input

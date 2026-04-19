@@ -23,6 +23,7 @@ import { TICKET_TYPES, PERFIL_LABELS } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
 import { useEventDateRules } from "@/hooks/useEventDateRules";
 import { useFlashOffer, FLASH_OFFER_PRICE } from "@/hooks/useFlashOffer";
+import { AindaDaTempoNotice } from "@/components/landing/AindaDaTempoNotice";
 import {
   Loader2,
   Upload,
@@ -345,6 +346,7 @@ export function InscricaoModal({
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 px-6 pb-6">
+          <AindaDaTempoNotice />
           {/* Ticket display: single fixed card during flash offer */}
           {flashActive ? (
             <div className="rounded-xl border-2 border-primary/40 bg-gradient-to-br from-primary/5 to-amber-500/10 p-4 flex items-center justify-between">
