@@ -6,6 +6,7 @@ import { WhyStaySection } from "@/components/landing/WhyStaySection";
 import { PainSection } from "@/components/landing/PainSection";
 import { SolutionSection } from "@/components/landing/SolutionSection";
 import { AudienceSection } from "@/components/landing/AudienceSection";
+import { AindaDaTempoBlock } from "@/components/landing/AindaDaTempoBlock";
 import { StickyMobileCTA } from "@/components/landing/StickyMobileCTA";
 import { LeadModal } from "@/components/modals/LeadModal";
 import { InscricaoModal } from "@/components/modals/InscricaoModal";
@@ -61,6 +62,7 @@ const Index = () => {
       <main>
         {/* ABOVE THE FOLD — loaded eagerly */}
         <HeroSection onInscricaoClick={openInscricao} lotInfo={lotInfo} />
+        <AindaDaTempoBlock onInscricaoClick={openInscricao} />
         <TrustBar />
         <WhyStaySection />
         <PainSection />
