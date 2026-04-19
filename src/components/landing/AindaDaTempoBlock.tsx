@@ -25,7 +25,7 @@ export function AindaDaTempoBlock({ onInscricaoClick }: AindaDaTempoBlockProps) 
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
               </span>
               <span className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary">
-                Acontece amanhã
+                Acontece hoje
               </span>
             </div>
 
@@ -34,7 +34,7 @@ export function AindaDaTempoBlock({ onInscricaoClick }: AindaDaTempoBlockProps) 
             </h2>
 
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl mb-3">
-              O <strong className="text-foreground">II Simpósio Piauiense de TEA &amp; TDAH</strong> acontece amanhã, com programação até <strong className="text-foreground">17:30</strong>. Mesmo que você não chegue no início da manhã, ainda vale a pena viver esse dia de aprendizado, troca e atualização.
+              O <strong className="text-foreground">II Simpósio Piauiense de TEA &amp; TDAH</strong> acontece hoje, com programação até <strong className="text-foreground">17:30</strong>. Mesmo que você não chegue no início da manhã, ainda vale a pena viver esse dia de aprendizado, troca e atualização.
             </p>
 
             <p className="text-sm sm:text-base text-foreground/75 leading-relaxed max-w-2xl mb-6">
