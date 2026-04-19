@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { Header } from "@/components/landing/Header";
 import { HeroSection } from "@/components/landing/HeroSection";
+import { TopUrgencyBar } from "@/components/landing/TopUrgencyBar";
 import { TrustBar } from "@/components/landing/TrustBar";
 import { WhyStaySection } from "@/components/landing/WhyStaySection";
 import { PainSection } from "@/components/landing/PainSection";
@@ -54,6 +55,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <TopUrgencyBar />
       <Header 
         onLeadClick={() => setLeadModalOpen(true)} 
         onInscricaoClick={openInscricao} 
