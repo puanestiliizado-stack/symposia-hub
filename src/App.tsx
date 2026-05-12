@@ -66,6 +66,7 @@ const App = () => (
               <Route path="pagamentos" element={<Pagamentos />} />
               <Route path="cupons" element={<Cupons />} />
               <Route path="oferta-relampago" element={<OfertaRelampago />} />
+              <Route path="certificados" element={<Certificados />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
