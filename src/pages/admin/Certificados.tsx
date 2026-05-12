@@ -4,12 +4,52 @@ import { DataTable } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent } from "@/components/ui/card";
-import { Download, Award, RefreshCw } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  Download,
+  Award,
+  RefreshCw,
+  FileDown,
+  Settings,
+  AlertCircle,
+  CheckCircle2,
+  FileArchive,
+} from "lucide-react";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
+import {
+  DEFAULT_TEMPLATE,
+  downloadCertificate,
+  generateCertificatePDF,
+  type CertificateTemplate,
+} from "@/lib/certificate";
+import JSZip from "jszip";
 
 type Inscrito = Tables<"inscritos">;
 
@@ -22,10 +62,37 @@ const PERFIL_OPTIONS = [
 ];
 
 const STATUS_OPTIONS = [
-  { value: "aprovado", label: "Aprovado / Presente" },
+  { value: "elegivel", label: "Elegíveis (aprovado + presente)" },
+  { value: "aprovado", label: "Aprovado (sem presença)" },
+  { value: "presente", label: "Presente (qualquer status)" },
   { value: "pendente", label: "Pendente" },
-  { value: "todos", label: "Todos elegíveis" },
+  { value: "todos", label: "Todos (exceto cancelados)" },
 ];
+
+const TEMPLATE_KEY = "certificate_template_v1";
+
+function loadTemplate(): CertificateTemplate {
+  try {
+    const raw = localStorage.getItem(TEMPLATE_KEY);
+    if (raw) return { ...DEFAULT_TEMPLATE, ...JSON.parse(raw) };
+  } catch {}
+  return DEFAULT_TEMPLATE;
+}
+
+function saveTemplate(t: CertificateTemplate) {
+  localStorage.setItem(TEMPLATE_KEY, JSON.stringify(t));
+}
+
+function isEligible(i: Inscrito): boolean {
+  return i.status_pagamento === "aprovado" && (i as any).presente === true;
+}
+
+function eligibilityIssues(i: Inscrito): string[] {
+  const issues: string[] = [];
+  if (i.status_pagamento !== "aprovado") issues.push("pagamento não aprovado");
+  if (!(i as any).presente) issues.push("presença não confirmada");
+  return issues;
+}
 
 export default function Certificados() {
   const [data, setData] = useState<Inscrito[]>([]);
@@ -33,7 +100,17 @@ export default function Certificados() {
   const [searchNome, setSearchNome] = useState("");
   const [searchCpf, setSearchCpf] = useState("");
   const [perfilFilter, setPerfilFilter] = useState("todos");
-  const [statusFilter, setStatusFilter] = useState("aprovado");
+  const [statusFilter, setStatusFilter] = useState("elegivel");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [updating, setUpdating] = useState<string | null>(null);
+  const [bulkBusy, setBulkBusy] = useState(false);
+
+  const [templateOpen, setTemplateOpen] = useState(false);
+  const [template, setTemplate] = useState<CertificateTemplate>(DEFAULT_TEMPLATE);
+
+  useEffect(() => {
+    setTemplate(loadTemplate());
+  }, []);
 
   const fetchData = async () => {
     setLoading(true);
@@ -57,13 +134,16 @@ export default function Certificados() {
   }, []);
 
   const filtered = useMemo(() => {
-    let list = data;
-    if (statusFilter === "aprovado") list = list.filter((i) => i.status_pagamento === "aprovado");
-    else if (statusFilter === "pendente") list = list.filter((i) => i.status_pagamento === "pendente");
-    else list = list.filter((i) => i.status_pagamento !== "cancelado");
+    let list = data.filter((i) => i.status_pagamento !== "cancelado");
+    if (statusFilter === "elegivel") list = list.filter(isEligible);
+    else if (statusFilter === "aprovado")
+      list = list.filter((i) => i.status_pagamento === "aprovado");
+    else if (statusFilter === "presente")
+      list = list.filter((i) => (i as any).presente === true);
+    else if (statusFilter === "pendente")
+      list = list.filter((i) => i.status_pagamento === "pendente");
 
     if (perfilFilter !== "todos") list = list.filter((i) => i.perfil === perfilFilter);
-
     if (searchNome.trim()) {
       const q = searchNome.toLowerCase();
       list = list.filter((i) => i.nome.toLowerCase().includes(q));
@@ -75,12 +155,123 @@ export default function Certificados() {
     return list;
   }, [data, statusFilter, perfilFilter, searchNome, searchCpf]);
 
+  const stats = useMemo(() => {
+    const total = data.filter((i) => i.status_pagamento !== "cancelado").length;
+    const elegiveis = data.filter(isEligible).length;
+    const presentes = data.filter((i) => (i as any).presente === true).length;
+    const aprovados = data.filter((i) => i.status_pagamento === "aprovado").length;
+    return { total, elegiveis, presentes, aprovados };
+  }, [data]);
+
+  // Toggle presença
+  const togglePresente = async (item: Inscrito, value: boolean) => {
+    setUpdating(item.id);
+    try {
+      const { error } = await supabase
+        .from("inscritos")
+        .update({ presente: value } as any)
+        .eq("id", item.id);
+      if (error) throw error;
+      setData((prev) =>
+        prev.map((i) => (i.id === item.id ? ({ ...i, presente: value } as any) : i))
+      );
+      toast.success(`Presença de ${item.nome} ${value ? "confirmada" : "removida"}`);
+    } catch (e) {
+      console.error(e);
+      toast.error("Erro ao atualizar presença");
+    } finally {
+      setUpdating(null);
+    }
+  };
+
+  const toggleSelect = (id: string) => {
+    setSelected((prev) => {
+      const n = new Set(prev);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  };
+  const toggleSelectAll = () => {
+    const eligibleVisible = filtered.filter(isEligible).map((i) => i.id);
+    if (eligibleVisible.every((id) => selected.has(id)) && eligibleVisible.length > 0) {
+      setSelected((prev) => {
+        const n = new Set(prev);
+        eligibleVisible.forEach((id) => n.delete(id));
+        return n;
+      });
+    } else {
+      setSelected((prev) => {
+        const n = new Set(prev);
+        eligibleVisible.forEach((id) => n.add(id));
+        return n;
+      });
+    }
+  };
+
+  // Single PDF
+  const handleDownloadSingle = (item: Inscrito) => {
+    if (!isEligible(item)) {
+      toast.error(`Não elegível: ${eligibilityIssues(item).join(", ")}`);
+      return;
+    }
+    downloadCertificate(
+      {
+        nome: item.nome,
+        cpf: item.cpf,
+        perfil: PERFIL_LABELS[item.perfil as keyof typeof PERFIL_LABELS],
+        ingresso: TICKET_TYPES[item.tipo_ingresso as keyof typeof TICKET_TYPES]?.name,
+      },
+      template
+    );
+    toast.success("Certificado gerado");
+  };
+
+  // Bulk ZIP
+  const handleDownloadBulk = async () => {
+    const items = data.filter((i) => selected.has(i.id) && isEligible(i));
+    if (items.length === 0) {
+      toast.error("Selecione ao menos um inscrito elegível");
+      return;
+    }
+    setBulkBusy(true);
+    try {
+      const zip = new JSZip();
+      for (const item of items) {
+        const doc = generateCertificatePDF(
+          {
+            nome: item.nome,
+            cpf: item.cpf,
+            perfil: PERFIL_LABELS[item.perfil as keyof typeof PERFIL_LABELS],
+            ingresso: TICKET_TYPES[item.tipo_ingresso as keyof typeof TICKET_TYPES]?.name,
+          },
+          template
+        );
+        const safe = item.nome.replace(/[^a-z0-9]+/gi, "_").toLowerCase();
+        zip.file(`certificado_${safe}.pdf`, doc.output("blob"));
+      }
+      const blob = await zip.generateAsync({ type: "blob" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `certificados_${new Date().toISOString().split("T")[0]}.zip`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success(`${items.length} certificado(s) gerado(s)`);
+    } catch (e) {
+      console.error(e);
+      toast.error("Erro ao gerar certificados em lote");
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+
   const exportCSV = () => {
     if (filtered.length === 0) {
       toast.error("Nenhum inscrito para exportar");
       return;
     }
-    const headers = ["nome", "cpf", "email", "whatsapp", "perfil", "ingresso", "status_pagamento"];
+    const headers = ["nome", "cpf", "email", "whatsapp", "perfil", "ingresso", "status_pagamento", "presente"];
     const escape = (v: string) => `"${(v || "").replace(/"/g, '""')}"`;
     const rows = filtered.map((i) => [
       escape(i.nome),
@@ -90,6 +281,7 @@ export default function Certificados() {
       escape(PERFIL_LABELS[i.perfil as keyof typeof PERFIL_LABELS] || i.perfil),
       escape(TICKET_TYPES[i.tipo_ingresso as keyof typeof TICKET_TYPES]?.name || i.tipo_ingresso),
       escape(i.status_pagamento),
+      (i as any).presente ? "sim" : "não",
     ]);
     const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
     const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
@@ -109,23 +301,118 @@ export default function Certificados() {
     return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
   };
 
+  const eligibleVisibleIds = filtered.filter(isEligible).map((i) => i.id);
+  const allEligibleSelected =
+    eligibleVisibleIds.length > 0 && eligibleVisibleIds.every((id) => selected.has(id));
+
   const columns = [
-    { key: "nome", header: "Nome completo", searchable: true, render: (i: Inscrito) => <span className="font-medium">{i.nome}</span> },
-    { key: "cpf", header: "CPF", searchable: true, render: (i: Inscrito) => <span className="font-mono text-xs">{formatCpf(i.cpf)}</span> },
-    { key: "email", header: "E-mail", searchable: true, render: (i: Inscrito) => <span className="text-sm">{i.email}</span> },
+    {
+      key: "select",
+      header: (
+        <Checkbox
+          checked={allEligibleSelected}
+          onCheckedChange={toggleSelectAll}
+          aria-label="Selecionar todos elegíveis"
+        />
+      ) as any,
+      render: (i: Inscrito) => {
+        const eligible = isEligible(i);
+        return (
+          <Checkbox
+            checked={selected.has(i.id)}
+            disabled={!eligible}
+            onCheckedChange={() => toggleSelect(i.id)}
+            aria-label={`Selecionar ${i.nome}`}
+          />
+        );
+      },
+    },
+    {
+      key: "nome",
+      header: "Nome completo",
+      searchable: true,
+      render: (i: Inscrito) => <span className="font-medium">{i.nome}</span>,
+    },
+    {
+      key: "cpf",
+      header: "CPF",
+      render: (i: Inscrito) => <span className="font-mono text-xs">{formatCpf(i.cpf)}</span>,
+    },
+    { key: "email", header: "E-mail", render: (i: Inscrito) => <span className="text-sm">{i.email}</span> },
     { key: "whatsapp", header: "WhatsApp", render: (i: Inscrito) => <span className="text-sm">{i.whatsapp}</span> },
-    { key: "perfil", header: "Perfil", render: (i: Inscrito) => PERFIL_LABELS[i.perfil as keyof typeof PERFIL_LABELS] || i.perfil },
-    { key: "tipo_ingresso", header: "Ingresso", render: (i: Inscrito) => TICKET_TYPES[i.tipo_ingresso as keyof typeof TICKET_TYPES]?.name || i.tipo_ingresso },
+    {
+      key: "perfil",
+      header: "Perfil",
+      render: (i: Inscrito) => PERFIL_LABELS[i.perfil as keyof typeof PERFIL_LABELS] || i.perfil,
+    },
+    {
+      key: "tipo_ingresso",
+      header: "Ingresso",
+      render: (i: Inscrito) => TICKET_TYPES[i.tipo_ingresso as keyof typeof TICKET_TYPES]?.name || i.tipo_ingresso,
+    },
     {
       key: "status_pagamento",
-      header: "Status",
+      header: "Pagamento",
       render: (i: Inscrito) => (
         <Badge variant={i.status_pagamento === "aprovado" ? "default" : "secondary"}>
           {i.status_pagamento}
         </Badge>
       ),
     },
-    { key: "created_at", header: "Cadastro", render: (i: Inscrito) => new Date(i.created_at).toLocaleDateString("pt-BR") },
+    {
+      key: "presente",
+      header: "Presente",
+      render: (i: Inscrito) => (
+        <Switch
+          checked={(i as any).presente === true}
+          disabled={updating === i.id}
+          onCheckedChange={(v) => togglePresente(i, v)}
+        />
+      ),
+    },
+    {
+      key: "created_at",
+      header: "Cadastro",
+      render: (i: Inscrito) => new Date(i.created_at).toLocaleDateString("pt-BR"),
+    },
+    {
+      key: "acoes",
+      header: "Certificado",
+      render: (i: Inscrito) => {
+        const eligible = isEligible(i);
+        const issues = eligibilityIssues(i);
+        return (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span>
+                  <Button
+                    size="sm"
+                    variant={eligible ? "default" : "outline"}
+                    disabled={!eligible}
+                    onClick={() => handleDownloadSingle(i)}
+                  >
+                    <FileDown className="w-4 h-4 mr-1" />
+                    PDF
+                  </Button>
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>
+                {eligible ? (
+                  <span className="flex items-center gap-1">
+                    <CheckCircle2 className="w-3 h-3" /> Pronto para emissão
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" /> Falta: {issues.join(", ")}
+                  </span>
+                )}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        );
+      },
+    },
   ];
 
   return (
@@ -137,19 +424,43 @@ export default function Certificados() {
             Certificados
           </h1>
           <p className="text-sm text-muted-foreground">
-            Inscritos elegíveis para emissão de certificado do Simpósio.
+            Elegíveis: pagamento <strong>aprovado</strong> e <strong>presença confirmada</strong>.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
+          <Button variant="outline" onClick={() => setTemplateOpen(true)}>
+            <Settings className="w-4 h-4 mr-2" />
+            Modelo
+          </Button>
           <Button variant="outline" onClick={fetchData} disabled={loading}>
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
             Atualizar
           </Button>
-          <Button onClick={exportCSV}>
+          <Button variant="outline" onClick={exportCSV}>
             <Download className="w-4 h-4 mr-2" />
-            Exportar CSV
+            CSV
+          </Button>
+          <Button onClick={handleDownloadBulk} disabled={bulkBusy || selected.size === 0}>
+            <FileArchive className="w-4 h-4 mr-2" />
+            {bulkBusy ? "Gerando..." : `Emitir em lote (${selected.size})`}
           </Button>
         </div>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {[
+          { label: "Total ativo", value: stats.total },
+          { label: "Pagamento aprovado", value: stats.aprovados },
+          { label: "Presença confirmada", value: stats.presentes },
+          { label: "Elegíveis ao certificado", value: stats.elegiveis, highlight: true },
+        ].map((s) => (
+          <Card key={s.label}>
+            <CardContent className="p-4">
+              <p className="text-xs text-muted-foreground">{s.label}</p>
+              <p className={`text-2xl font-bold ${s.highlight ? "text-primary" : ""}`}>{s.value}</p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       <Card>
@@ -157,32 +468,131 @@ export default function Certificados() {
           <Input placeholder="Buscar por nome..." value={searchNome} onChange={(e) => setSearchNome(e.target.value)} />
           <Input placeholder="Buscar por CPF..." value={searchCpf} onChange={(e) => setSearchCpf(e.target.value)} />
           <Select value={perfilFilter} onValueChange={setPerfilFilter}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent position="popper">
-              {PERFIL_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+              {PERFIL_OPTIONS.map((o) => (
+                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
             <SelectContent position="popper">
-              {STATUS_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+              {STATUS_OPTIONS.map((o) => (
+                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </CardContent>
       </Card>
 
-      <div className="text-sm text-muted-foreground">
-        {filtered.length} inscrito(s) elegível(is) para certificado
+      <div className="text-sm text-muted-foreground flex items-center justify-between flex-wrap gap-2">
+        <span>{filtered.length} registro(s) na visão atual</span>
+        {selected.size > 0 && (
+          <button
+            className="text-primary underline"
+            onClick={() => setSelected(new Set())}
+          >
+            Limpar seleção ({selected.size})
+          </button>
+        )}
       </div>
 
       <DataTable
         data={filtered}
-        columns={columns}
+        columns={columns as any}
         loading={loading}
         searchPlaceholder="Busca rápida..."
         emptyMessage="Nenhum inscrito encontrado"
-        emptyDescription="Ajuste os filtros para visualizar os inscritos elegíveis."
+        emptyDescription="Ajuste os filtros ou marque presença para emitir certificados."
+        itemsPerPage={20}
       />
+
+      {/* Template Editor */}
+      <Dialog open={templateOpen} onOpenChange={setTemplateOpen}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Modelo do Certificado</DialogTitle>
+            <DialogDescription>
+              Personalize o conteúdo. Use <code>{"{{nome}}"}</code> e <code>{"{{cargaHoraria}}"}</code> no corpo.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div>
+              <Label>Título do evento</Label>
+              <Input value={template.eventoTitulo} onChange={(e) => setTemplate({ ...template, eventoTitulo: e.target.value })} />
+            </div>
+            <div>
+              <Label>Subtítulo</Label>
+              <Input value={template.eventoSubtitulo} onChange={(e) => setTemplate({ ...template, eventoSubtitulo: e.target.value })} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Cidade / Data</Label>
+                <Input value={template.cidadeData} onChange={(e) => setTemplate({ ...template, cidadeData: e.target.value })} />
+              </div>
+              <div>
+                <Label>Carga horária</Label>
+                <Input value={template.cargaHoraria} onChange={(e) => setTemplate({ ...template, cargaHoraria: e.target.value })} />
+              </div>
+            </div>
+            <div>
+              <Label>Texto do corpo</Label>
+              <Textarea
+                rows={5}
+                value={template.textoCorpo}
+                onChange={(e) => setTemplate({ ...template, textoCorpo: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Assinatura</Label>
+                <Input value={template.assinatura} onChange={(e) => setTemplate({ ...template, assinatura: e.target.value })} />
+              </div>
+              <div>
+                <Label>Cargo / Instituição</Label>
+                <Input value={template.cargo} onChange={(e) => setTemplate({ ...template, cargo: e.target.value })} />
+              </div>
+            </div>
+          </div>
+          <DialogFooter className="gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setTemplate(DEFAULT_TEMPLATE);
+                saveTemplate(DEFAULT_TEMPLATE);
+                toast.success("Modelo restaurado");
+              }}
+            >
+              Restaurar padrão
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                downloadCertificate(
+                  { nome: "Maria da Silva (prévia)", cpf: "000.000.000-00" },
+                  template
+                )
+              }
+            >
+              Baixar prévia
+            </Button>
+            <Button
+              onClick={() => {
+                saveTemplate(template);
+                setTemplateOpen(false);
+                toast.success("Modelo salvo");
+              }}
+            >
+              Salvar modelo
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
