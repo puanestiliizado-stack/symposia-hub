@@ -26,6 +26,7 @@ const Leads = lazy(() => import("./pages/admin/Leads"));
 const Pagamentos = lazy(() => import("./pages/admin/Pagamentos"));
 const Cupons = lazy(() => import("./pages/admin/Cupons"));
 const OfertaRelampago = lazy(() => import("./pages/admin/OfertaRelampago"));
+const Certificados = lazy(() => import("./pages/admin/Certificados"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -65,6 +66,7 @@ const App = () => (
               <Route path="pagamentos" element={<Pagamentos />} />
               <Route path="cupons" element={<Cupons />} />
               <Route path="oferta-relampago" element={<OfertaRelampago />} />
+              <Route path="certificados" element={<Certificados />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
