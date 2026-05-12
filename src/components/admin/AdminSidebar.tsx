@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, UserPlus, CreditCard, Tag, LogOut, X, Zap } from "lucide-react";
+import { LayoutDashboard, Users, UserPlus, CreditCard, Tag, LogOut, X, Zap, Award } from "lucide-react";
 
 interface AdminSidebarProps {
   onLogout: () => void;
