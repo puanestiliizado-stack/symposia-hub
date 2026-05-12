@@ -60,6 +60,7 @@ export type Database = {
           nome: string
           nome_cracha: string | null
           perfil: Database["public"]["Enums"]["perfil_type"]
+          presente: boolean
           status_pagamento: Database["public"]["Enums"]["payment_status"]
           tipo_ingresso: Database["public"]["Enums"]["ticket_type"]
           user_id: string | null
@@ -78,6 +79,7 @@ export type Database = {
           nome: string
           nome_cracha?: string | null
           perfil: Database["public"]["Enums"]["perfil_type"]
+          presente?: boolean
           status_pagamento?: Database["public"]["Enums"]["payment_status"]
           tipo_ingresso: Database["public"]["Enums"]["ticket_type"]
           user_id?: string | null
@@ -96,6 +98,7 @@ export type Database = {
           nome?: string
           nome_cracha?: string | null
           perfil?: Database["public"]["Enums"]["perfil_type"]
+          presente?: boolean
           status_pagamento?: Database["public"]["Enums"]["payment_status"]
           tipo_ingresso?: Database["public"]["Enums"]["ticket_type"]
           user_id?: string | null
