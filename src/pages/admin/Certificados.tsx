@@ -70,8 +70,9 @@ const STATUS_OPTIONS = [
 ];
 
 const TEMPLATE_KEY = "certificate_template_v1";
+const TEMPLATE_NAME = "default";
 
-function loadTemplate(): CertificateTemplate {
+function loadLocalTemplate(): CertificateTemplate {
   try {
     const raw = localStorage.getItem(TEMPLATE_KEY);
     if (raw) return { ...DEFAULT_TEMPLATE, ...JSON.parse(raw) };
@@ -79,8 +80,28 @@ function loadTemplate(): CertificateTemplate {
   return DEFAULT_TEMPLATE;
 }
 
-function saveTemplate(t: CertificateTemplate) {
-  localStorage.setItem(TEMPLATE_KEY, JSON.stringify(t));
+function cacheLocalTemplate(t: CertificateTemplate) {
+  try { localStorage.setItem(TEMPLATE_KEY, JSON.stringify(t)); } catch {}
+}
+
+async function loadRemoteTemplate(): Promise<CertificateTemplate | null> {
+  const { data, error } = await supabase
+    .from("certificate_templates")
+    .select("template")
+    .eq("nome", TEMPLATE_NAME)
+    .maybeSingle();
+  if (error || !data) return null;
+  return { ...DEFAULT_TEMPLATE, ...(data.template as Partial<CertificateTemplate>) };
+}
+
+async function saveRemoteTemplate(t: CertificateTemplate): Promise<void> {
+  const { error } = await supabase
+    .from("certificate_templates")
+    .upsert(
+      { nome: TEMPLATE_NAME, template: t as any },
+      { onConflict: "nome" }
+    );
+  if (error) throw error;
 }
 
 function isEligible(i: Inscrito): boolean {
