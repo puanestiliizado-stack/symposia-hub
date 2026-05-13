@@ -713,7 +713,7 @@ export default function Certificados() {
               variant="outline"
               onClick={() =>
                 downloadCertificate(
-                  { nome: "Maria da Silva (prévia)", cpf: "000.000.000-00" },
+                  { nome: "Maria da Silva (prévia)", cpf: "000.000.000-00", token: "PREVIEW-TOKEN" },
                   template
                 )
               }
