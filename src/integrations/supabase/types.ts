@@ -260,7 +260,7 @@ export type Database = {
     Enums: {
       app_role: "admin" | "user"
       lead_status: "lead" | "convertido"
-      payment_method: "pix" | "cartao"
+      payment_method: "pix" | "cartao" | "manual_admin"
       payment_status: "pendente" | "aprovado" | "cancelado"
       perfil_type:
         | "pai_cuidador"
@@ -397,7 +397,7 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "user"],
       lead_status: ["lead", "convertido"],
-      payment_method: ["pix", "cartao"],
+      payment_method: ["pix", "cartao", "manual_admin"],
       payment_status: ["pendente", "aprovado", "cancelado"],
       perfil_type: [
         "pai_cuidador",
