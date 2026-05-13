@@ -225,32 +225,70 @@ export default function Inscritos() {
     setPeriodFilter("todos");
   };
 
-  // Approve action
-  const handleApprove = async (item: Inscrito) => {
+  // Confirm payment action (manual admin)
+  const handleConfirmPayment = async (item: Inscrito) => {
     setActionId(item.id);
     try {
-      const { error: insError } = await supabase
+      // 1) Update inscrito status
+      const { data: updated, error: insError } = await supabase
         .from("inscritos")
         .update({ status_pagamento: "aprovado" } as any)
-        .eq("id", item.id);
+        .eq("id", item.id)
+        .select()
+        .single();
       if (insError) throw insError;
+      if (!updated) {
+        throw new Error("Nenhuma linha atualizada (verifique permissões de administrador).");
+      }
 
+      // 2) Optimistic UI update
+      setAllInscritos((prev) =>
+        prev.map((i) => (i.id === item.id ? { ...i, status_pagamento: "aprovado" } : i))
+      );
+
+      // 3) Sync pagamentos table — update existing pendente or insert manual_admin record
+      const { data: existingPag } = await supabase
+        .from("pagamentos")
+        .select("id, status")
+        .eq("inscrito_id", item.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (existingPag) {
+        await supabase
+          .from("pagamentos")
+          .update({ status: "aprovado", metodo: "manual_admin" } as any)
+          .eq("id", existingPag.id);
+      } else {
+        await supabase.from("pagamentos").insert({
+          inscrito_id: item.id,
+          valor: Number(item.valor),
+          metodo: "manual_admin",
+          status: "aprovado",
+        } as any);
+      }
+
+      // 4) Sync lead status
       await supabase
         .from("leads")
         .update({ status: "convertido" } as any)
         .eq("inscrito_id", item.id);
 
+      // 5) Send confirmation email (best-effort)
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        await supabase.functions.invoke("send-confirmation-email", {
+        supabase.functions.invoke("send-confirmation-email", {
           headers: { Authorization: `Bearer ${session.access_token}` },
           body: { inscrito_id: item.id },
-        });
+        }).catch((e) => console.error("Email send failed:", e));
       }
-      toast.success(`Inscrição de ${item.nome} aprovada!`);
-    } catch (err) {
-      console.error("Erro ao aprovar:", err);
-      toast.error("Erro ao aprovar inscrição");
+
+      toast.success("Pagamento confirmado com sucesso.");
+      setConfirmPaymentTarget(null);
+    } catch (err: any) {
+      console.error("Erro ao confirmar pagamento:", err);
+      toast.error("Não foi possível confirmar o pagamento. Verifique as permissões do administrador.");
     } finally {
       setActionId(null);
     }
