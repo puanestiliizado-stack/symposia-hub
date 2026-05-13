@@ -27,6 +27,7 @@ const Pagamentos = lazy(() => import("./pages/admin/Pagamentos"));
 const Cupons = lazy(() => import("./pages/admin/Cupons"));
 const OfertaRelampago = lazy(() => import("./pages/admin/OfertaRelampago"));
 const Certificados = lazy(() => import("./pages/admin/Certificados"));
+const VerificarCertificado = lazy(() => import("./pages/VerificarCertificado"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
