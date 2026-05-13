@@ -128,9 +128,25 @@ export default function Certificados() {
 
   const [templateOpen, setTemplateOpen] = useState(false);
   const [template, setTemplate] = useState<CertificateTemplate>(DEFAULT_TEMPLATE);
+  const [savingTemplate, setSavingTemplate] = useState(false);
+  const [templateLoaded, setTemplateLoaded] = useState(false);
 
   useEffect(() => {
-    setTemplate(loadTemplate());
+    // Optimistic load from cache, then sync from DB
+    setTemplate(loadLocalTemplate());
+    (async () => {
+      try {
+        const remote = await loadRemoteTemplate();
+        if (remote) {
+          setTemplate(remote);
+          cacheLocalTemplate(remote);
+        }
+      } catch (e) {
+        console.warn("Falha ao carregar modelo remoto", e);
+      } finally {
+        setTemplateLoaded(true);
+      }
+    })();
   }, []);
 
   const fetchData = async () => {
