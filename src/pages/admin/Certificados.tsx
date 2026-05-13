@@ -512,53 +512,70 @@ export default function Certificados() {
         itemsPerPage={20}
       />
 
-      {/* Template Editor */}
+      {/* Template Editor + Live Preview */}
       <Dialog open={templateOpen} onOpenChange={setTemplateOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
           <DialogHeader>
             <DialogTitle>Modelo do Certificado</DialogTitle>
             <DialogDescription>
-              Personalize o conteúdo. Use <code>{"{{nome}}"}</code> e <code>{"{{cargaHoraria}}"}</code> no corpo.
+              Personalize o conteúdo. Use <code>{"{{nome}}"}</code> e <code>{"{{cargaHoraria}}"}</code> no corpo. A prévia atualiza em tempo real.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-3 py-2">
-            <div>
-              <Label>Título do evento</Label>
-              <Input value={template.eventoTitulo} onChange={(e) => setTemplate({ ...template, eventoTitulo: e.target.value })} />
-            </div>
-            <div>
-              <Label>Subtítulo</Label>
-              <Input value={template.eventoSubtitulo} onChange={(e) => setTemplate({ ...template, eventoSubtitulo: e.target.value })} />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 py-2">
+            {/* Editor */}
+            <div className="space-y-3">
               <div>
-                <Label>Cidade / Data</Label>
-                <Input value={template.cidadeData} onChange={(e) => setTemplate({ ...template, cidadeData: e.target.value })} />
+                <Label>Título do evento</Label>
+                <Input value={template.eventoTitulo} onChange={(e) => setTemplate({ ...template, eventoTitulo: e.target.value })} />
               </div>
               <div>
-                <Label>Carga horária</Label>
-                <Input value={template.cargaHoraria} onChange={(e) => setTemplate({ ...template, cargaHoraria: e.target.value })} />
+                <Label>Subtítulo</Label>
+                <Input value={template.eventoSubtitulo} onChange={(e) => setTemplate({ ...template, eventoSubtitulo: e.target.value })} />
               </div>
-            </div>
-            <div>
-              <Label>Texto do corpo</Label>
-              <Textarea
-                rows={5}
-                value={template.textoCorpo}
-                onChange={(e) => setTemplate({ ...template, textoCorpo: e.target.value })}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <Label>Assinatura</Label>
-                <Input value={template.assinatura} onChange={(e) => setTemplate({ ...template, assinatura: e.target.value })} />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Cidade / Data</Label>
+                  <Input value={template.cidadeData} onChange={(e) => setTemplate({ ...template, cidadeData: e.target.value })} />
+                </div>
+                <div>
+                  <Label>Carga horária</Label>
+                  <Input value={template.cargaHoraria} onChange={(e) => setTemplate({ ...template, cargaHoraria: e.target.value })} />
+                </div>
               </div>
               <div>
-                <Label>Cargo / Instituição</Label>
-                <Input value={template.cargo} onChange={(e) => setTemplate({ ...template, cargo: e.target.value })} />
+                <Label>Texto do corpo</Label>
+                <Textarea
+                  rows={5}
+                  value={template.textoCorpo}
+                  onChange={(e) => setTemplate({ ...template, textoCorpo: e.target.value })}
+                />
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label>Assinatura</Label>
+                  <Input value={template.assinatura} onChange={(e) => setTemplate({ ...template, assinatura: e.target.value })} />
+                </div>
+                <div>
+                  <Label>Cargo / Instituição</Label>
+                  <Input value={template.cargo} onChange={(e) => setTemplate({ ...template, cargo: e.target.value })} />
+                </div>
+              </div>
+            </div>
+
+            {/* Live Preview */}
+            <div className="space-y-2 lg:sticky lg:top-0 lg:self-start">
+              <Label className="flex items-center justify-between">
+                <span>Prévia em tempo real</span>
+                <span className="text-xs font-normal text-muted-foreground">A4 paisagem</span>
+              </Label>
+              <CertificatePreview template={template} />
+              <p className="text-xs text-muted-foreground">
+                Nome de exemplo: <strong>Maria da Silva</strong>. Ao emitir, será substituído pelo nome real do inscrito.
+              </p>
             </div>
           </div>
+
           <DialogFooter className="gap-2">
             <Button
               variant="outline"
@@ -593,6 +610,39 @@ export default function Certificados() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+function CertificatePreview({ template }: { template: CertificateTemplate }) {
+  const dataUrl = useMemo(() => {
+    try {
+      const doc = generateCertificatePDF(
+        { nome: "Maria da Silva", cpf: "000.000.000-00" },
+        template
+      );
+      return doc.output("datauristring");
+    } catch (e) {
+      console.error("Preview error:", e);
+      return "";
+    }
+  }, [template]);
+
+  if (!dataUrl) {
+    return (
+      <div className="aspect-[1.414/1] w-full bg-muted rounded-md flex items-center justify-center text-sm text-muted-foreground border">
+        Não foi possível gerar a prévia.
+      </div>
+    );
+  }
+
+  return (
+    <div className="aspect-[1.414/1] w-full bg-muted rounded-md overflow-hidden border">
+      <iframe
+        title="Prévia do certificado"
+        src={`${dataUrl}#toolbar=0&navpanes=0&view=FitH`}
+        className="w-full h-full"
+      />
     </div>
   );
 }
