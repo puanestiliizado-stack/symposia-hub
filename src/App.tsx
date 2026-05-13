@@ -51,6 +51,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/noticias" element={<Noticias />} />
             <Route path="/checkout/:inscritoId" element={<Checkout />} />
+            <Route path="/verificar/:token" element={<VerificarCertificado />} />
             <Route path="/obrigado/:inscritoId" element={<Obrigado />} />
             <Route path="/pagamento/obrigado" element={<ObrigadoPagamento />} />
             <Route path="/pagamento/aprovado" element={<PagamentoAprovado />} />
