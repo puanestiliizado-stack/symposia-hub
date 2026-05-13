@@ -935,6 +935,38 @@ export default function Inscritos() {
         emptyDescription="Ajuste os filtros ou aguarde novas inscrições."
       />
 
+      {/* Confirm Payment Modal */}
+      <Dialog open={!!confirmPaymentTarget} onOpenChange={(open) => !open && setConfirmPaymentTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-green-600" />
+              Confirmar pagamento
+            </DialogTitle>
+            <DialogDescription>
+              Tem certeza que deseja confirmar o pagamento deste inscrito?
+              {confirmPaymentTarget && (
+                <span className="block mt-2 font-medium text-foreground">
+                  {confirmPaymentTarget.nome} — R$ {Number(confirmPaymentTarget.valor).toFixed(2).replace(".", ",")}
+                </span>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmPaymentTarget(null)} disabled={!!actionId}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => confirmPaymentTarget && handleConfirmPayment(confirmPaymentTarget)}
+              disabled={!!actionId}
+              className="bg-green-600 hover:bg-green-700 text-white"
+            >
+              {actionId ? "Confirmando..." : "Sim, confirmar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Refund Confirmation Modal */}
       <Dialog open={!!refundTarget} onOpenChange={() => setRefundTarget(null)}>
         <DialogContent>
