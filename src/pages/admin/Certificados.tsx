@@ -613,3 +613,36 @@ export default function Certificados() {
     </div>
   );
 }
+
+function CertificatePreview({ template }: { template: CertificateTemplate }) {
+  const dataUrl = useMemo(() => {
+    try {
+      const doc = generateCertificatePDF(
+        { nome: "Maria da Silva", cpf: "000.000.000-00" },
+        template
+      );
+      return doc.output("datauristring");
+    } catch (e) {
+      console.error("Preview error:", e);
+      return "";
+    }
+  }, [template]);
+
+  if (!dataUrl) {
+    return (
+      <div className="aspect-[1.414/1] w-full bg-muted rounded-md flex items-center justify-center text-sm text-muted-foreground border">
+        Não foi possível gerar a prévia.
+      </div>
+    );
+  }
+
+  return (
+    <div className="aspect-[1.414/1] w-full bg-muted rounded-md overflow-hidden border">
+      <iframe
+        title="Prévia do certificado"
+        src={`${dataUrl}#toolbar=0&navpanes=0&view=FitH`}
+        className="w-full h-full"
+      />
+    </div>
+  );
+}
