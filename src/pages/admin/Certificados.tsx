@@ -747,23 +747,30 @@ export default function Certificados() {
 }
 
 function CertificatePreview({ template }: { template: CertificateTemplate }) {
-  const dataUrl = useMemo(() => {
-    try {
-      const doc = generateCertificatePDF(
-        { nome: "Maria da Silva", cpf: "000.000.000-00" },
-        template
-      );
-      return doc.output("datauristring");
-    } catch (e) {
-      console.error("Preview error:", e);
-      return "";
-    }
+  const [dataUrl, setDataUrl] = useState<string>("");
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const doc = await generateCertificatePDF(
+          { nome: "Maria da Silva", cpf: "000.000.000-00", token: "PREVIEW-TOKEN" },
+          template
+        );
+        if (!cancelled) setDataUrl(doc.output("datauristring"));
+      } catch (e) {
+        console.error("Preview error:", e);
+        if (!cancelled) setDataUrl("");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [template]);
 
   if (!dataUrl) {
     return (
       <div className="aspect-[1.414/1] w-full bg-muted rounded-md flex items-center justify-center text-sm text-muted-foreground border">
-        Não foi possível gerar a prévia.
+        Gerando prévia...
       </div>
     );
   }
