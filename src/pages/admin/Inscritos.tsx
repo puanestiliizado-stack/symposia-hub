@@ -272,7 +272,7 @@ export default function Inscritos() {
       setConfirmPaymentTarget(null);
 
       // Re-fetch para garantir consistência com o banco
-      fetchData();
+      fetchInscritos();
     } catch (err: any) {
       console.error("Erro ao confirmar pagamento:", err);
       toast.error(
