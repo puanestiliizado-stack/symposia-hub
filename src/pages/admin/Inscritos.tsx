@@ -70,6 +70,9 @@ export default function Inscritos() {
   // Refund confirmation
   const [refundTarget, setRefundTarget] = useState<Inscrito | null>(null);
 
+  // Confirm payment confirmation
+  const [confirmPaymentTarget, setConfirmPaymentTarget] = useState<Inscrito | null>(null);
+
   // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<Inscrito | null>(null);
 
