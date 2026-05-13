@@ -7,6 +7,8 @@ export interface CertificateData {
   ingresso?: string;
 }
 
+export type CertificateFont = "helvetica" | "times" | "courier";
+
 export interface CertificateTemplate {
   eventoTitulo: string;
   eventoSubtitulo: string;
@@ -15,6 +17,11 @@ export interface CertificateTemplate {
   textoCorpo: string; // use {{nome}} placeholder
   assinatura: string;
   cargo: string;
+  // New layout controls
+  fonte: CertificateFont;
+  escala: number; // 0.6 - 1.6 — multiplies all font sizes
+  margemH: number; // mm — horizontal margin (left/right border inset)
+  margemV: number; // mm — vertical margin (top/bottom border inset)
 }
 
 export const DEFAULT_TEMPLATE: CertificateTemplate = {
@@ -26,6 +33,10 @@ export const DEFAULT_TEMPLATE: CertificateTemplate = {
     "Certificamos que {{nome}} participou do II Simpósio Piauiense de TEA & TDAH, com carga horária total de {{cargaHoraria}}, abordando temas de aprendizado, orientação, troca de experiências e reflexões importantes para pais, educadores, estudantes e profissionais.",
   assinatura: "Comissão Organizadora",
   cargo: "Simpósio Piauiense TEA & TDAH",
+  fonte: "helvetica",
+  escala: 1,
+  margemH: 8,
+  margemV: 8,
 };
 
 export function generateCertificatePDF(
@@ -36,6 +47,12 @@ export function generateCertificatePDF(
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
 
+  const font = template.fonte || "helvetica";
+  const scale = template.escala || 1;
+  const mH = Math.max(2, Math.min(40, template.margemH ?? 8));
+  const mV = Math.max(2, Math.min(40, template.margemV ?? 8));
+  const fs = (n: number) => Math.max(6, Math.round(n * scale));
+
   // Background
   doc.setFillColor(248, 250, 252);
   doc.rect(0, 0, pageW, pageH, "F");
@@ -43,71 +60,76 @@ export function generateCertificatePDF(
   // Outer border (dark blue)
   doc.setDrawColor(15, 42, 92);
   doc.setLineWidth(2);
-  doc.rect(8, 8, pageW - 16, pageH - 16);
+  doc.rect(mH, mV, pageW - mH * 2, pageH - mV * 2);
 
   // Inner border (soft green)
   doc.setDrawColor(99, 179, 130);
   doc.setLineWidth(0.4);
-  doc.rect(12, 12, pageW - 24, pageH - 24);
+  doc.rect(mH + 4, mV + 4, pageW - (mH + 4) * 2, pageH - (mV + 4) * 2);
+
+  // Vertical anchor positions scale with margins
+  const top = mV + 30;
+  const bottom = pageH - mV - 7;
 
   // Title
   doc.setTextColor(15, 42, 92);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(28);
-  doc.text(template.eventoTitulo, pageW / 2, 38, { align: "center" });
+  doc.setFont(font, "bold");
+  doc.setFontSize(fs(28));
+  doc.text(template.eventoTitulo, pageW / 2, top, { align: "center" });
 
-  doc.setFontSize(16);
-  doc.setFont("helvetica", "normal");
+  doc.setFontSize(fs(16));
+  doc.setFont(font, "normal");
   doc.setTextColor(99, 179, 130);
-  doc.text(template.eventoSubtitulo.toUpperCase(), pageW / 2, 50, { align: "center" });
+  doc.text(template.eventoSubtitulo.toUpperCase(), pageW / 2, top + 12, { align: "center" });
 
   // Name
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(34);
+  doc.setFont(font, "bold");
+  doc.setFontSize(fs(34));
   doc.setTextColor(15, 42, 92);
-  doc.text(inscrito.nome, pageW / 2, 80, { align: "center" });
+  const nameY = top + 42;
+  doc.text(inscrito.nome, pageW / 2, nameY, { align: "center" });
 
   // Underline name
   doc.setDrawColor(15, 42, 92);
   doc.setLineWidth(0.5);
   const nameWidth = doc.getTextWidth(inscrito.nome);
-  doc.line(pageW / 2 - nameWidth / 2 - 5, 84, pageW / 2 + nameWidth / 2 + 5, 84);
+  doc.line(pageW / 2 - nameWidth / 2 - 5, nameY + 4, pageW / 2 + nameWidth / 2 + 5, nameY + 4);
 
   // Body
   const body = template.textoCorpo
     .replace(/{{nome}}/g, inscrito.nome)
     .replace(/{{cargaHoraria}}/g, template.cargaHoraria);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(13);
+  doc.setFont(font, "normal");
+  doc.setFontSize(fs(13));
   doc.setTextColor(40, 40, 40);
-  const bodyLines = doc.splitTextToSize(body, pageW - 60);
-  doc.text(bodyLines, pageW / 2, 105, { align: "center" });
+  const bodyLines = doc.splitTextToSize(body, pageW - (mH + 22) * 2);
+  doc.text(bodyLines, pageW / 2, nameY + 25, { align: "center" });
 
   // Footer details
-  doc.setFontSize(11);
+  doc.setFontSize(fs(11));
   doc.setTextColor(80, 80, 80);
-  doc.text(template.cidadeData, pageW / 2, pageH - 50, { align: "center" });
+  doc.text(template.cidadeData, pageW / 2, bottom - 43, { align: "center" });
 
   // Signature
   doc.setDrawColor(40, 40, 40);
   doc.setLineWidth(0.3);
-  doc.line(pageW / 2 - 50, pageH - 35, pageW / 2 + 50, pageH - 35);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(12);
+  doc.line(pageW / 2 - 50, bottom - 28, pageW / 2 + 50, bottom - 28);
+  doc.setFont(font, "bold");
+  doc.setFontSize(fs(12));
   doc.setTextColor(15, 42, 92);
-  doc.text(template.assinatura, pageW / 2, pageH - 30, { align: "center" });
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
+  doc.text(template.assinatura, pageW / 2, bottom - 23, { align: "center" });
+  doc.setFont(font, "normal");
+  doc.setFontSize(fs(10));
   doc.setTextColor(80, 80, 80);
-  doc.text(template.cargo, pageW / 2, pageH - 25, { align: "center" });
+  doc.text(template.cargo, pageW / 2, bottom - 18, { align: "center" });
 
   // Verification footer
-  doc.setFontSize(8);
+  doc.setFontSize(fs(8));
   doc.setTextColor(120, 120, 120);
   const verif = inscrito.cpf
     ? `Documento: CPF ${inscrito.cpf}`
     : "Certificado emitido pela organização do evento";
-  doc.text(verif, pageW / 2, pageH - 15, { align: "center" });
+  doc.text(verif, pageW / 2, bottom - 8, { align: "center" });
 
   return doc;
 }
