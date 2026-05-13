@@ -74,10 +74,13 @@ export type Database = {
       inscritos: {
         Row: {
           access_token: string | null
+          aprovado_manual: boolean
+          aprovado_por: string | null
           carteirinha_url: string | null
           cpf: string | null
           created_at: string
           cupom_codigo: string | null
+          data_confirmacao_pagamento: string | null
           email: string
           email_enviado: boolean
           id: string
@@ -93,10 +96,13 @@ export type Database = {
         }
         Insert: {
           access_token?: string | null
+          aprovado_manual?: boolean
+          aprovado_por?: string | null
           carteirinha_url?: string | null
           cpf?: string | null
           created_at?: string
           cupom_codigo?: string | null
+          data_confirmacao_pagamento?: string | null
           email: string
           email_enviado?: boolean
           id?: string
@@ -112,10 +118,13 @@ export type Database = {
         }
         Update: {
           access_token?: string | null
+          aprovado_manual?: boolean
+          aprovado_por?: string | null
           carteirinha_url?: string | null
           cpf?: string | null
           created_at?: string
           cupom_codigo?: string | null
+          data_confirmacao_pagamento?: string | null
           email?: string
           email_enviado?: boolean
           id?: string
@@ -266,6 +275,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      confirmar_pagamento_inscrito: {
+        Args: { p_inscrito_id: string }
+        Returns: Json
+      }
       get_inscrito_by_token: { Args: { p_token: string }; Returns: Json }
       has_role: {
         Args: {
