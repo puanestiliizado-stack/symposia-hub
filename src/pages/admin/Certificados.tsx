@@ -561,9 +561,82 @@ export default function Certificados() {
                   <Input value={template.cargo} onChange={(e) => setTemplate({ ...template, cargo: e.target.value })} />
                 </div>
               </div>
-            </div>
 
-            {/* Live Preview */}
+              {/* Layout controls */}
+              <div className="pt-3 border-t space-y-3">
+                <p className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">
+                  Layout & Tipografia
+                </p>
+                <div>
+                  <Label>Fonte</Label>
+                  <Select
+                    value={template.fonte}
+                    onValueChange={(v) => setTemplate({ ...template, fonte: v as any })}
+                  >
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent position="popper">
+                      <SelectItem value="helvetica">Helvetica (sans-serif)</SelectItem>
+                      <SelectItem value="times">Times (serifa clássica)</SelectItem>
+                      <SelectItem value="courier">Courier (monoespaçada)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label className="flex justify-between">
+                    <span>Escala da fonte</span>
+                    <span className="text-muted-foreground text-xs">{template.escala.toFixed(2)}x</span>
+                  </Label>
+                  <input
+                    type="range"
+                    min={0.6}
+                    max={1.6}
+                    step={0.05}
+                    value={template.escala}
+                    onChange={(e) => setTemplate({ ...template, escala: parseFloat(e.target.value) })}
+                    className="w-full accent-primary"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label className="flex justify-between">
+                      <span>Margem horizontal</span>
+                      <span className="text-muted-foreground text-xs">{template.margemH}mm</span>
+                    </Label>
+                    <input
+                      type="range"
+                      min={4}
+                      max={30}
+                      step={1}
+                      value={template.margemH}
+                      onChange={(e) => setTemplate({ ...template, margemH: parseInt(e.target.value) })}
+                      className="w-full accent-primary"
+                    />
+                  </div>
+                  <div>
+                    <Label className="flex justify-between">
+                      <span>Margem vertical</span>
+                      <span className="text-muted-foreground text-xs">{template.margemV}mm</span>
+                    </Label>
+                    <input
+                      type="range"
+                      min={4}
+                      max={30}
+                      step={1}
+                      value={template.margemV}
+                      onChange={(e) => setTemplate({ ...template, margemV: parseInt(e.target.value) })}
+                      className="w-full accent-primary"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTemplate({ ...template, fonte: "helvetica", escala: 1, margemH: 8, margemV: 8 })}
+                  className="text-xs text-primary underline"
+                >
+                  Resetar layout
+                </button>
+              </div>
+            </div>
             <div className="space-y-2 lg:sticky lg:top-0 lg:self-start">
               <Label className="flex items-center justify-between">
                 <span>Prévia em tempo real</span>
