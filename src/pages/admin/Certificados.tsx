@@ -247,17 +247,18 @@ export default function Certificados() {
   };
 
   // Single PDF
-  const handleDownloadSingle = (item: Inscrito) => {
+  const handleDownloadSingle = async (item: Inscrito) => {
     if (!isEligible(item)) {
       toast.error(`Não elegível: ${eligibilityIssues(item).join(", ")}`);
       return;
     }
-    downloadCertificate(
+    await downloadCertificate(
       {
         nome: item.nome,
         cpf: item.cpf,
         perfil: PERFIL_LABELS[item.perfil as keyof typeof PERFIL_LABELS],
         ingresso: TICKET_TYPES[item.tipo_ingresso as keyof typeof TICKET_TYPES]?.name,
+        token: item.access_token,
       },
       template
     );
@@ -275,12 +276,13 @@ export default function Certificados() {
     try {
       const zip = new JSZip();
       for (const item of items) {
-        const doc = generateCertificatePDF(
+        const doc = await generateCertificatePDF(
           {
             nome: item.nome,
             cpf: item.cpf,
             perfil: PERFIL_LABELS[item.perfil as keyof typeof PERFIL_LABELS],
             ingresso: TICKET_TYPES[item.tipo_ingresso as keyof typeof TICKET_TYPES]?.name,
+            token: item.access_token,
           },
           template
         );
@@ -711,7 +713,7 @@ export default function Certificados() {
               variant="outline"
               onClick={() =>
                 downloadCertificate(
-                  { nome: "Maria da Silva (prévia)", cpf: "000.000.000-00" },
+                  { nome: "Maria da Silva (prévia)", cpf: "000.000.000-00", token: "PREVIEW-TOKEN" },
                   template
                 )
               }
@@ -745,23 +747,30 @@ export default function Certificados() {
 }
 
 function CertificatePreview({ template }: { template: CertificateTemplate }) {
-  const dataUrl = useMemo(() => {
-    try {
-      const doc = generateCertificatePDF(
-        { nome: "Maria da Silva", cpf: "000.000.000-00" },
-        template
-      );
-      return doc.output("datauristring");
-    } catch (e) {
-      console.error("Preview error:", e);
-      return "";
-    }
+  const [dataUrl, setDataUrl] = useState<string>("");
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const doc = await generateCertificatePDF(
+          { nome: "Maria da Silva", cpf: "000.000.000-00", token: "PREVIEW-TOKEN" },
+          template
+        );
+        if (!cancelled) setDataUrl(doc.output("datauristring"));
+      } catch (e) {
+        console.error("Preview error:", e);
+        if (!cancelled) setDataUrl("");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [template]);
 
   if (!dataUrl) {
     return (
       <div className="aspect-[1.414/1] w-full bg-muted rounded-md flex items-center justify-center text-sm text-muted-foreground border">
-        Não foi possível gerar a prévia.
+        Gerando prévia...
       </div>
     );
   }

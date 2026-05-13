@@ -293,6 +293,7 @@ export type Database = {
         Args: { p_codigo: string; p_tipo_ingresso: string }
         Returns: Json
       }
+      verificar_certificado: { Args: { p_token: string }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user"

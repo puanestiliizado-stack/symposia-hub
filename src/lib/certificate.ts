@@ -1,10 +1,13 @@
 import jsPDF from "jspdf";
+import QRCode from "qrcode";
 
 export interface CertificateData {
   nome: string;
   cpf?: string | null;
   perfil?: string;
   ingresso?: string;
+  /** access_token used to build the public verification URL */
+  token?: string | null;
 }
 
 export type CertificateFont = "helvetica" | "times" | "courier";
@@ -17,11 +20,10 @@ export interface CertificateTemplate {
   textoCorpo: string; // use {{nome}} placeholder
   assinatura: string;
   cargo: string;
-  // New layout controls
   fonte: CertificateFont;
-  escala: number; // 0.6 - 1.6 — multiplies all font sizes
-  margemH: number; // mm — horizontal margin (left/right border inset)
-  margemV: number; // mm — vertical margin (top/bottom border inset)
+  escala: number;
+  margemH: number;
+  margemV: number;
 }
 
 export const DEFAULT_TEMPLATE: CertificateTemplate = {
@@ -39,10 +41,19 @@ export const DEFAULT_TEMPLATE: CertificateTemplate = {
   margemV: 8,
 };
 
-export function generateCertificatePDF(
+export function buildVerificationUrl(token?: string | null): string | null {
+  if (!token) return null;
+  const origin =
+    typeof window !== "undefined" && window.location?.origin
+      ? window.location.origin
+      : "https://simposio-piteaetdah.com.br";
+  return `${origin}/verificar/${encodeURIComponent(token)}`;
+}
+
+export async function generateCertificatePDF(
   inscrito: CertificateData,
   template: CertificateTemplate = DEFAULT_TEMPLATE
-): jsPDF {
+): Promise<jsPDF> {
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -57,17 +68,14 @@ export function generateCertificatePDF(
   doc.setFillColor(248, 250, 252);
   doc.rect(0, 0, pageW, pageH, "F");
 
-  // Outer border (dark blue)
+  // Borders
   doc.setDrawColor(15, 42, 92);
   doc.setLineWidth(2);
   doc.rect(mH, mV, pageW - mH * 2, pageH - mV * 2);
-
-  // Inner border (soft green)
   doc.setDrawColor(99, 179, 130);
   doc.setLineWidth(0.4);
   doc.rect(mH + 4, mV + 4, pageW - (mH + 4) * 2, pageH - (mV + 4) * 2);
 
-  // Vertical anchor positions scale with margins
   const top = mV + 30;
   const bottom = pageH - mV - 7;
 
@@ -89,7 +97,6 @@ export function generateCertificatePDF(
   const nameY = top + 42;
   doc.text(inscrito.nome, pageW / 2, nameY, { align: "center" });
 
-  // Underline name
   doc.setDrawColor(15, 42, 92);
   doc.setLineWidth(0.5);
   const nameWidth = doc.getTextWidth(inscrito.nome);
@@ -105,12 +112,11 @@ export function generateCertificatePDF(
   const bodyLines = doc.splitTextToSize(body, pageW - (mH + 22) * 2);
   doc.text(bodyLines, pageW / 2, nameY + 25, { align: "center" });
 
-  // Footer details
+  // Footer
   doc.setFontSize(fs(11));
   doc.setTextColor(80, 80, 80);
   doc.text(template.cidadeData, pageW / 2, bottom - 43, { align: "center" });
 
-  // Signature
   doc.setDrawColor(40, 40, 40);
   doc.setLineWidth(0.3);
   doc.line(pageW / 2 - 50, bottom - 28, pageW / 2 + 50, bottom - 28);
@@ -123,7 +129,6 @@ export function generateCertificatePDF(
   doc.setTextColor(80, 80, 80);
   doc.text(template.cargo, pageW / 2, bottom - 18, { align: "center" });
 
-  // Verification footer
   doc.setFontSize(fs(8));
   doc.setTextColor(120, 120, 120);
   const verif = inscrito.cpf
@@ -131,11 +136,40 @@ export function generateCertificatePDF(
     : "Certificado emitido pela organização do evento";
   doc.text(verif, pageW / 2, bottom - 8, { align: "center" });
 
+  // QR code (bottom-right) for public verification
+  const verifyUrl = buildVerificationUrl(inscrito.token);
+  if (verifyUrl) {
+    try {
+      const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
+        margin: 0,
+        width: 256,
+        errorCorrectionLevel: "M",
+        color: { dark: "#0f2a5c", light: "#f8fafc" },
+      });
+      const qrSize = 28; // mm
+      const qrX = pageW - mH - 6 - qrSize;
+      const qrY = pageH - mV - 6 - qrSize;
+      doc.addImage(qrDataUrl, "PNG", qrX, qrY, qrSize, qrSize, undefined, "FAST");
+      doc.setFontSize(fs(7));
+      doc.setTextColor(80, 80, 80);
+      doc.text("Verifique a autenticidade", qrX + qrSize / 2, qrY - 1.5, { align: "center" });
+      doc.setFontSize(fs(6));
+      doc.setTextColor(120, 120, 120);
+      const shortToken = (inscrito.token || "").slice(0, 8);
+      doc.text(`ID: ${shortToken}`, qrX + qrSize / 2, qrY + qrSize + 3, { align: "center" });
+    } catch (e) {
+      console.warn("QR generation failed", e);
+    }
+  }
+
   return doc;
 }
 
-export function downloadCertificate(inscrito: CertificateData, template?: CertificateTemplate) {
-  const doc = generateCertificatePDF(inscrito, template);
+export async function downloadCertificate(
+  inscrito: CertificateData,
+  template?: CertificateTemplate
+): Promise<void> {
+  const doc = await generateCertificatePDF(inscrito, template);
   const safe = inscrito.nome.replace(/[^a-z0-9]+/gi, "_").toLowerCase();
   doc.save(`certificado_${safe}.pdf`);
 }
