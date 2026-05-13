@@ -247,17 +247,18 @@ export default function Certificados() {
   };
 
   // Single PDF
-  const handleDownloadSingle = (item: Inscrito) => {
+  const handleDownloadSingle = async (item: Inscrito) => {
     if (!isEligible(item)) {
       toast.error(`Não elegível: ${eligibilityIssues(item).join(", ")}`);
       return;
     }
-    downloadCertificate(
+    await downloadCertificate(
       {
         nome: item.nome,
         cpf: item.cpf,
         perfil: PERFIL_LABELS[item.perfil as keyof typeof PERFIL_LABELS],
         ingresso: TICKET_TYPES[item.tipo_ingresso as keyof typeof TICKET_TYPES]?.name,
+        token: item.access_token,
       },
       template
     );
@@ -275,12 +276,13 @@ export default function Certificados() {
     try {
       const zip = new JSZip();
       for (const item of items) {
-        const doc = generateCertificatePDF(
+        const doc = await generateCertificatePDF(
           {
             nome: item.nome,
             cpf: item.cpf,
             perfil: PERFIL_LABELS[item.perfil as keyof typeof PERFIL_LABELS],
             ingresso: TICKET_TYPES[item.tipo_ingresso as keyof typeof TICKET_TYPES]?.name,
+            token: item.access_token,
           },
           template
         );
