@@ -70,8 +70,9 @@ const STATUS_OPTIONS = [
 ];
 
 const TEMPLATE_KEY = "certificate_template_v1";
+const TEMPLATE_NAME = "default";
 
-function loadTemplate(): CertificateTemplate {
+function loadLocalTemplate(): CertificateTemplate {
   try {
     const raw = localStorage.getItem(TEMPLATE_KEY);
     if (raw) return { ...DEFAULT_TEMPLATE, ...JSON.parse(raw) };
@@ -79,8 +80,28 @@ function loadTemplate(): CertificateTemplate {
   return DEFAULT_TEMPLATE;
 }
 
-function saveTemplate(t: CertificateTemplate) {
-  localStorage.setItem(TEMPLATE_KEY, JSON.stringify(t));
+function cacheLocalTemplate(t: CertificateTemplate) {
+  try { localStorage.setItem(TEMPLATE_KEY, JSON.stringify(t)); } catch {}
+}
+
+async function loadRemoteTemplate(): Promise<CertificateTemplate | null> {
+  const { data, error } = await supabase
+    .from("certificate_templates")
+    .select("template")
+    .eq("nome", TEMPLATE_NAME)
+    .maybeSingle();
+  if (error || !data) return null;
+  return { ...DEFAULT_TEMPLATE, ...(data.template as Partial<CertificateTemplate>) };
+}
+
+async function saveRemoteTemplate(t: CertificateTemplate): Promise<void> {
+  const { error } = await supabase
+    .from("certificate_templates")
+    .upsert(
+      { nome: TEMPLATE_NAME, template: t as any },
+      { onConflict: "nome" }
+    );
+  if (error) throw error;
 }
 
 function isEligible(i: Inscrito): boolean {
@@ -107,9 +128,25 @@ export default function Certificados() {
 
   const [templateOpen, setTemplateOpen] = useState(false);
   const [template, setTemplate] = useState<CertificateTemplate>(DEFAULT_TEMPLATE);
+  const [savingTemplate, setSavingTemplate] = useState(false);
+  const [templateLoaded, setTemplateLoaded] = useState(false);
 
   useEffect(() => {
-    setTemplate(loadTemplate());
+    // Optimistic load from cache, then sync from DB
+    setTemplate(loadLocalTemplate());
+    (async () => {
+      try {
+        const remote = await loadRemoteTemplate();
+        if (remote) {
+          setTemplate(remote);
+          cacheLocalTemplate(remote);
+        }
+      } catch (e) {
+        console.warn("Falha ao carregar modelo remoto", e);
+      } finally {
+        setTemplateLoaded(true);
+      }
+    })();
   }, []);
 
   const fetchData = async () => {
@@ -652,10 +689,20 @@ export default function Certificados() {
           <DialogFooter className="gap-2">
             <Button
               variant="outline"
-              onClick={() => {
-                setTemplate(DEFAULT_TEMPLATE);
-                saveTemplate(DEFAULT_TEMPLATE);
-                toast.success("Modelo restaurado");
+              disabled={savingTemplate}
+              onClick={async () => {
+                setSavingTemplate(true);
+                try {
+                  await saveRemoteTemplate(DEFAULT_TEMPLATE);
+                  cacheLocalTemplate(DEFAULT_TEMPLATE);
+                  setTemplate(DEFAULT_TEMPLATE);
+                  toast.success("Modelo restaurado e salvo");
+                } catch (e) {
+                  console.error(e);
+                  toast.error("Erro ao restaurar modelo no banco");
+                } finally {
+                  setSavingTemplate(false);
+                }
               }}
             >
               Restaurar padrão
@@ -672,13 +719,23 @@ export default function Certificados() {
               Baixar prévia
             </Button>
             <Button
-              onClick={() => {
-                saveTemplate(template);
-                setTemplateOpen(false);
-                toast.success("Modelo salvo");
+              disabled={savingTemplate || !templateLoaded}
+              onClick={async () => {
+                setSavingTemplate(true);
+                try {
+                  await saveRemoteTemplate(template);
+                  cacheLocalTemplate(template);
+                  setTemplateOpen(false);
+                  toast.success("Modelo salvo no banco");
+                } catch (e) {
+                  console.error(e);
+                  toast.error("Erro ao salvar modelo");
+                } finally {
+                  setSavingTemplate(false);
+                }
               }}
             >
-              Salvar modelo
+              {savingTemplate ? "Salvando..." : "Salvar modelo"}
             </Button>
           </DialogFooter>
         </DialogContent>

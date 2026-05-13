@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      certificate_templates: {
+        Row: {
+          created_at: string
+          id: string
+          nome: string
+          template: Json
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          nome?: string
+          template: Json
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nome?: string
+          template?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       cupons: {
         Row: {
           ativo: boolean
