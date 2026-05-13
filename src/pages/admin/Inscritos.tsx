@@ -693,11 +693,11 @@ export default function Inscritos() {
                 variant="outline"
                 size="sm"
                 disabled={isProcessing}
-                onClick={() => handleApprove(item)}
+                onClick={() => setConfirmPaymentTarget(item)}
                 className="text-green-600 border-green-500/30 hover:bg-green-500/10"
               >
                 <CheckCircle className="w-4 h-4 mr-1" />
-                {isProcessing ? "..." : "Aprovar"}
+                {isProcessing ? "..." : "Confirmar pagamento"}
               </Button>
               <Button
                 variant="outline"
