@@ -689,10 +689,20 @@ export default function Certificados() {
           <DialogFooter className="gap-2">
             <Button
               variant="outline"
-              onClick={() => {
-                setTemplate(DEFAULT_TEMPLATE);
-                saveTemplate(DEFAULT_TEMPLATE);
-                toast.success("Modelo restaurado");
+              disabled={savingTemplate}
+              onClick={async () => {
+                setSavingTemplate(true);
+                try {
+                  await saveRemoteTemplate(DEFAULT_TEMPLATE);
+                  cacheLocalTemplate(DEFAULT_TEMPLATE);
+                  setTemplate(DEFAULT_TEMPLATE);
+                  toast.success("Modelo restaurado e salvo");
+                } catch (e) {
+                  console.error(e);
+                  toast.error("Erro ao restaurar modelo no banco");
+                } finally {
+                  setSavingTemplate(false);
+                }
               }}
             >
               Restaurar padrão
@@ -709,13 +719,23 @@ export default function Certificados() {
               Baixar prévia
             </Button>
             <Button
-              onClick={() => {
-                saveTemplate(template);
-                setTemplateOpen(false);
-                toast.success("Modelo salvo");
+              disabled={savingTemplate || !templateLoaded}
+              onClick={async () => {
+                setSavingTemplate(true);
+                try {
+                  await saveRemoteTemplate(template);
+                  cacheLocalTemplate(template);
+                  setTemplateOpen(false);
+                  toast.success("Modelo salvo no banco");
+                } catch (e) {
+                  console.error(e);
+                  toast.error("Erro ao salvar modelo");
+                } finally {
+                  setSavingTemplate(false);
+                }
               }}
             >
-              Salvar modelo
+              {savingTemplate ? "Salvando..." : "Salvar modelo"}
             </Button>
           </DialogFooter>
         </DialogContent>
