@@ -263,7 +263,13 @@ export default function Inscritos() {
         supabase.functions
           .invoke("send-confirmation-email", {
             headers: { Authorization: `Bearer ${session.access_token}` },
-            body: { inscrito_id: item.id },
+            body: {
+              to: item.email,
+              nome: item.nome,
+              tipo: "pagamento_aprovado",
+              tipo_ingresso: (item as any).tipo_ingresso,
+              valor: (item as any).valor,
+            },
           })
           .catch((e) => console.error("Email send failed:", e));
       }
