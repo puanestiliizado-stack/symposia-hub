@@ -562,8 +562,8 @@ export default function Certificados() {
 
       <Card>
         <CardContent className="p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
-          <Input placeholder="Buscar por nome..." value={searchNome} onChange={(e) => setSearchNome(e.target.value)} />
-          <Input placeholder="Buscar por CPF..." value={searchCpf} onChange={(e) => setSearchCpf(e.target.value)} />
+          <Input placeholder="Buscar por nome, e-mail, WhatsApp ou CPF..." value={searchNome} onChange={(e) => setSearchNome(e.target.value)} />
+          <Input placeholder="Filtrar por CPF..." value={searchCpf} onChange={(e) => setSearchCpf(e.target.value)} />
           <Select value={perfilFilter} onValueChange={setPerfilFilter}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent position="popper">
