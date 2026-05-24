@@ -513,6 +513,8 @@ export default function Certificados() {
           </Button>
         </div>
       </div>
+      <CertificateTemplateManager />
+
 
       {bulkStats && (
         <Card>
