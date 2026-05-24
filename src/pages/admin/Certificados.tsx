@@ -127,8 +127,19 @@ export default function Certificados() {
 
     if (perfilFilter !== "todos") list = list.filter((i) => i.perfil === perfilFilter);
     if (searchNome.trim()) {
-      const q = searchNome.toLowerCase();
-      list = list.filter((i) => i.nome.toLowerCase().includes(q));
+      const q = searchNome.toLowerCase().trim();
+      const qDigits = q.replace(/\D/g, "");
+      list = list.filter((i) => {
+        const nome = (i.nome || "").toLowerCase();
+        const email = (i.email || "").toLowerCase();
+        const wpp = (i.whatsapp || "").replace(/\D/g, "");
+        const cpf = (i.cpf || "").replace(/\D/g, "");
+        return (
+          nome.includes(q) ||
+          email.includes(q) ||
+          (qDigits.length > 0 && (wpp.includes(qDigits) || cpf.includes(qDigits)))
+        );
+      });
     }
     if (searchCpf.trim()) {
       const q = searchCpf.replace(/\D/g, "");
@@ -551,8 +562,8 @@ export default function Certificados() {
 
       <Card>
         <CardContent className="p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
-          <Input placeholder="Buscar por nome..." value={searchNome} onChange={(e) => setSearchNome(e.target.value)} />
-          <Input placeholder="Buscar por CPF..." value={searchCpf} onChange={(e) => setSearchCpf(e.target.value)} />
+          <Input placeholder="Buscar por nome, e-mail, WhatsApp ou CPF..." value={searchNome} onChange={(e) => setSearchNome(e.target.value)} />
+          <Input placeholder="Filtrar por CPF..." value={searchCpf} onChange={(e) => setSearchCpf(e.target.value)} />
           <Select value={perfilFilter} onValueChange={setPerfilFilter}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent position="popper">
