@@ -42,19 +42,54 @@ function buildVerifyUrl(token: string): string {
   return `${origin}/verificar/${encodeURIComponent(token)}`;
 }
 
-let cachedTemplate: string | null = null;
-async function loadTemplateDataUrl(): Promise<string> {
-  if (cachedTemplate) return cachedTemplate;
-  const res = await fetch("/certificados/modelo-certificado.png");
-  if (!res.ok) throw new Error("Falha ao carregar modelo do certificado");
-  const blob = await res.blob();
-  const dataUrl: string = await new Promise((resolve, reject) => {
+import { supabase } from "@/integrations/supabase/client";
+
+const TEMPLATE_BUCKET = "certificate-template";
+const TEMPLATE_PATH = "modelo-certificado.png";
+const FALLBACK_URL = "/certificados/modelo-certificado.png";
+
+let cachedTemplate: { url: string; dataUrl: string } | null = null;
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
     const fr = new FileReader();
     fr.onloadend = () => resolve(String(fr.result));
     fr.onerror = () => reject(fr.error);
     fr.readAsDataURL(blob);
   });
-  cachedTemplate = dataUrl;
+}
+
+export function clearCertificateTemplateCache(): void {
+  cachedTemplate = null;
+}
+
+async function loadTemplateDataUrl(): Promise<string> {
+  try {
+    const { data: files } = await supabase.storage
+      .from(TEMPLATE_BUCKET)
+      .list("", { search: TEMPLATE_PATH });
+    const found = files?.find((f) => f.name === TEMPLATE_PATH);
+    if (found) {
+      const { data: pub } = supabase.storage.from(TEMPLATE_BUCKET).getPublicUrl(TEMPLATE_PATH);
+      const version = found.updated_at || found.created_at || "";
+      const url = `${pub.publicUrl}?v=${encodeURIComponent(version)}`;
+      if (cachedTemplate?.url === url) return cachedTemplate.dataUrl;
+      const res = await fetch(url, { cache: "no-cache" });
+      if (res.ok) {
+        const dataUrl = await blobToDataUrl(await res.blob());
+        cachedTemplate = { url, dataUrl };
+        return dataUrl;
+      }
+    }
+  } catch (e) {
+    console.warn("Falha ao carregar template do Storage, usando fallback", e);
+  }
+
+  if (cachedTemplate?.url === FALLBACK_URL) return cachedTemplate.dataUrl;
+  const res = await fetch(FALLBACK_URL);
+  if (!res.ok) throw new Error("Falha ao carregar modelo do certificado");
+  const dataUrl = await blobToDataUrl(await res.blob());
+  cachedTemplate = { url: FALLBACK_URL, dataUrl };
   return dataUrl;
 }
 
