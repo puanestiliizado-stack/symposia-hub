@@ -15,7 +15,8 @@ type VerifyResult =
       status_pagamento: string;
       presente: boolean;
       data_inscricao: string;
-      data_confirmacao: string | null;
+      data_emissao: string | null;
+      fonte: "oficial" | "legado";
     }
   | { valid: false; reason: string; nome?: string };
 
@@ -86,6 +87,11 @@ export default function VerificarCertificado() {
                     Participante
                   </p>
                   <p className="text-2xl font-bold">{result.nome}</p>
+                  <div className="mt-2 flex justify-center">
+                    <Badge variant="outline" className="text-[10px]">
+                      Token {token?.slice(0, 8).toUpperCase()} · {result.fonte === "oficial" ? "emissão oficial" : "registro legado"}
+                    </Badge>
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <Info label="Perfil" value={PERFIL_LABELS[result.perfil] || result.perfil} />
@@ -110,10 +116,10 @@ export default function VerificarCertificado() {
                     label="Inscrito em"
                     value={new Date(result.data_inscricao).toLocaleDateString("pt-BR")}
                   />
-                  {result.data_confirmacao && (
+                  {result.data_emissao && (
                     <Info
-                      label="Confirmado em"
-                      value={new Date(result.data_confirmacao).toLocaleDateString("pt-BR")}
+                      label="Emitido em"
+                      value={new Date(result.data_emissao).toLocaleDateString("pt-BR")}
                     />
                   )}
                 </div>
