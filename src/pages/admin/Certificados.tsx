@@ -30,6 +30,7 @@ import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
 import { generateOfficialCertificateBlob } from "@/lib/certificateOfficial";
+import { CertificateTemplateManager } from "@/components/admin/CertificateTemplateManager";
 
 type Inscrito = Tables<"inscritos">;
 type Certificado = Tables<"certificados_emitidos">;
