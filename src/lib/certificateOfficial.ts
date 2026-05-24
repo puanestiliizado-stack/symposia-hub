@@ -151,8 +151,16 @@ export async function generateOfficialCertificatePdf(
     baseline: "alphabetic",
   });
 
+  // Data de emissão — abaixo do CPF
+  const dateLine = pxToMm(220, 660);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(12);
+  doc.setTextColor(40, 40, 60);
+  doc.text(`Teresina (PI), ${formatDateBR(data.dataEmissao)}.`, dateLine.x, dateLine.y, {
+    baseline: "alphabetic",
+  });
+
   // QR Code de autenticidade — área livre acima dos logos, à direita
-  // Px alvo: x≈1430, y≈720 (logo abaixo da linha "Teresina (PI)...")
   const verifyUrl = buildVerifyUrl(data.certificateToken);
   try {
     const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
