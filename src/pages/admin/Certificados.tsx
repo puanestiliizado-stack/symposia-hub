@@ -196,6 +196,7 @@ export default function Certificados() {
       nome: item.nome,
       cpf: item.cpf,
       certificateToken: row.certificate_token,
+      dataEmissao: row.emitido_em ?? new Date(),
     });
 
     // 3) Upload Storage (privado)
