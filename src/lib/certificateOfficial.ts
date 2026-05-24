@@ -5,6 +5,13 @@ export interface OfficialCertificateData {
   nome: string;
   cpf?: string | null;
   certificateToken: string;
+  dataEmissao?: Date | string;
+}
+
+function formatDateBR(d?: Date | string): string {
+  const date = d ? (typeof d === "string" ? new Date(d) : d) : new Date();
+  if (isNaN(date.getTime())) return new Date().toLocaleDateString("pt-BR");
+  return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
 }
 
 // Dimensões da imagem original (px)
