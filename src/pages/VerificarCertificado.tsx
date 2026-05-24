@@ -15,7 +15,8 @@ type VerifyResult =
       status_pagamento: string;
       presente: boolean;
       data_inscricao: string;
-      data_confirmacao: string | null;
+      data_emissao: string | null;
+      fonte: "oficial" | "legado";
     }
   | { valid: false; reason: string; nome?: string };
 
