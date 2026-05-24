@@ -4,8 +4,6 @@ import { DataTable } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -15,43 +13,26 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import {
   Download,
   Award,
   RefreshCw,
   FileDown,
-  Settings,
-  AlertCircle,
+  Mail,
+  Send,
   CheckCircle2,
-  FileArchive,
+  AlertCircle,
+  Loader2,
 } from "lucide-react";
 import { PERFIL_LABELS, TICKET_TYPES } from "@/lib/constants";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
-import {
-  DEFAULT_TEMPLATE,
-  downloadCertificate,
-  generateCertificatePDF,
-  type CertificateTemplate,
-} from "@/lib/certificate";
-import JSZip from "jszip";
+import { generateOfficialCertificateBlob } from "@/lib/certificateOfficial";
 
 type Inscrito = Tables<"inscritos">;
+type Certificado = Tables<"certificados_emitidos">;
 
 const PERFIL_OPTIONS = [
   { value: "todos", label: "Todos os perfis" },
@@ -62,123 +43,86 @@ const PERFIL_OPTIONS = [
 ];
 
 const STATUS_OPTIONS = [
-  { value: "elegivel", label: "Elegíveis (aprovado + presente)" },
-  { value: "aprovado", label: "Aprovado (sem presença)" },
-  { value: "presente", label: "Presente (qualquer status)" },
-  { value: "pendente", label: "Pendente" },
+  { value: "aprovado", label: "Aprovados (elegíveis)" },
+  { value: "aprovado_presente", label: "Aprovados + presença confirmada" },
+  { value: "ja_emitidos", label: "Já emitidos" },
+  { value: "ja_enviados", label: "Já enviados por e-mail" },
   { value: "todos", label: "Todos (exceto cancelados)" },
 ];
 
-const TEMPLATE_KEY = "certificate_template_v1";
-const TEMPLATE_NAME = "default";
-
-function loadLocalTemplate(): CertificateTemplate {
-  try {
-    const raw = localStorage.getItem(TEMPLATE_KEY);
-    if (raw) return { ...DEFAULT_TEMPLATE, ...JSON.parse(raw) };
-  } catch {}
-  return DEFAULT_TEMPLATE;
-}
-
-function cacheLocalTemplate(t: CertificateTemplate) {
-  try { localStorage.setItem(TEMPLATE_KEY, JSON.stringify(t)); } catch {}
-}
-
-async function loadRemoteTemplate(): Promise<CertificateTemplate | null> {
-  const { data, error } = await supabase
-    .from("certificate_templates")
-    .select("template")
-    .eq("nome", TEMPLATE_NAME)
-    .maybeSingle();
-  if (error || !data) return null;
-  return { ...DEFAULT_TEMPLATE, ...(data.template as Partial<CertificateTemplate>) };
-}
-
-async function saveRemoteTemplate(t: CertificateTemplate): Promise<void> {
-  const { error } = await supabase
-    .from("certificate_templates")
-    .upsert(
-      { nome: TEMPLATE_NAME, template: t as any },
-      { onConflict: "nome" }
-    );
-  if (error) throw error;
-}
-
 function isEligible(i: Inscrito): boolean {
-  return i.status_pagamento === "aprovado" && (i as any).presente === true;
+  return i.status_pagamento === "aprovado";
 }
 
-function eligibilityIssues(i: Inscrito): string[] {
-  const issues: string[] = [];
-  if (i.status_pagamento !== "aprovado") issues.push("pagamento não aprovado");
-  if (!(i as any).presente) issues.push("presença não confirmada");
-  return issues;
+function formatCpf(cpf: string | null) {
+  if (!cpf) return "—";
+  const d = cpf.replace(/\D/g, "");
+  if (d.length !== 11) return cpf;
+  return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
+}
+
+function safeFileName(name: string) {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9]+/g, "_")
+    .toLowerCase();
 }
 
 export default function Certificados() {
-  const [data, setData] = useState<Inscrito[]>([]);
+  const [inscritos, setInscritos] = useState<Inscrito[]>([]);
+  const [certs, setCerts] = useState<Record<string, Certificado>>({});
   const [loading, setLoading] = useState(true);
   const [searchNome, setSearchNome] = useState("");
   const [searchCpf, setSearchCpf] = useState("");
   const [perfilFilter, setPerfilFilter] = useState("todos");
-  const [statusFilter, setStatusFilter] = useState("elegivel");
+  const [statusFilter, setStatusFilter] = useState("aprovado");
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [updating, setUpdating] = useState<string | null>(null);
+  const [working, setWorking] = useState<string | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkStats, setBulkStats] = useState<{
+    total: number;
+    done: number;
+    sent: number;
+    skipped: number;
+    errors: number;
+  } | null>(null);
 
-  const [templateOpen, setTemplateOpen] = useState(false);
-  const [template, setTemplate] = useState<CertificateTemplate>(DEFAULT_TEMPLATE);
-  const [savingTemplate, setSavingTemplate] = useState(false);
-  const [templateLoaded, setTemplateLoaded] = useState(false);
-
-  useEffect(() => {
-    // Optimistic load from cache, then sync from DB
-    setTemplate(loadLocalTemplate());
-    (async () => {
-      try {
-        const remote = await loadRemoteTemplate();
-        if (remote) {
-          setTemplate(remote);
-          cacheLocalTemplate(remote);
-        }
-      } catch (e) {
-        console.warn("Falha ao carregar modelo remoto", e);
-      } finally {
-        setTemplateLoaded(true);
-      }
-    })();
-  }, []);
-
-  const fetchData = async () => {
+  const fetchAll = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
-        .from("inscritos")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      setData(data || []);
+      const [{ data: ins, error: e1 }, { data: cs, error: e2 }] = await Promise.all([
+        supabase.from("inscritos").select("*").order("created_at", { ascending: false }),
+        supabase.from("certificados_emitidos").select("*"),
+      ]);
+      if (e1) throw e1;
+      if (e2) throw e2;
+      setInscritos(ins || []);
+      const map: Record<string, Certificado> = {};
+      (cs || []).forEach((c) => {
+        map[c.inscrito_id] = c;
+      });
+      setCerts(map);
     } catch (e) {
       console.error(e);
-      toast.error("Erro ao carregar inscritos");
+      toast.error("Erro ao carregar dados");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
+    fetchAll();
   }, []);
 
   const filtered = useMemo(() => {
-    let list = data.filter((i) => i.status_pagamento !== "cancelado");
-    if (statusFilter === "elegivel") list = list.filter(isEligible);
-    else if (statusFilter === "aprovado")
-      list = list.filter((i) => i.status_pagamento === "aprovado");
-    else if (statusFilter === "presente")
-      list = list.filter((i) => (i as any).presente === true);
-    else if (statusFilter === "pendente")
-      list = list.filter((i) => i.status_pagamento === "pendente");
+    let list = inscritos.filter((i) => i.status_pagamento !== "cancelado");
+    if (statusFilter === "aprovado") list = list.filter(isEligible);
+    else if (statusFilter === "aprovado_presente")
+      list = list.filter((i) => isEligible(i) && (i as any).presente === true);
+    else if (statusFilter === "ja_emitidos") list = list.filter((i) => certs[i.id]);
+    else if (statusFilter === "ja_enviados")
+      list = list.filter((i) => certs[i.id]?.status_envio === "enviado");
 
     if (perfilFilter !== "todos") list = list.filter((i) => i.perfil === perfilFilter);
     if (searchNome.trim()) {
@@ -190,34 +134,145 @@ export default function Certificados() {
       list = list.filter((i) => (i.cpf || "").replace(/\D/g, "").includes(q));
     }
     return list;
-  }, [data, statusFilter, perfilFilter, searchNome, searchCpf]);
+  }, [inscritos, statusFilter, perfilFilter, searchNome, searchCpf, certs]);
 
   const stats = useMemo(() => {
-    const total = data.filter((i) => i.status_pagamento !== "cancelado").length;
-    const elegiveis = data.filter(isEligible).length;
-    const presentes = data.filter((i) => (i as any).presente === true).length;
-    const aprovados = data.filter((i) => i.status_pagamento === "aprovado").length;
-    return { total, elegiveis, presentes, aprovados };
-  }, [data]);
+    const total = inscritos.filter((i) => i.status_pagamento !== "cancelado").length;
+    const aprovados = inscritos.filter(isEligible).length;
+    const emitidos = Object.keys(certs).length;
+    const enviados = Object.values(certs).filter((c) => c.status_envio === "enviado").length;
+    return { total, aprovados, emitidos, enviados };
+  }, [inscritos, certs]);
 
-  // Toggle presença
   const togglePresente = async (item: Inscrito, value: boolean) => {
-    setUpdating(item.id);
+    setWorking(item.id);
     try {
       const { error } = await supabase
         .from("inscritos")
         .update({ presente: value } as any)
         .eq("id", item.id);
       if (error) throw error;
-      setData((prev) =>
+      setInscritos((prev) =>
         prev.map((i) => (i.id === item.id ? ({ ...i, presente: value } as any) : i))
       );
-      toast.success(`Presença de ${item.nome} ${value ? "confirmada" : "removida"}`);
     } catch (e) {
       console.error(e);
       toast.error("Erro ao atualizar presença");
     } finally {
-      setUpdating(null);
+      setWorking(null);
+    }
+  };
+
+  // Emite o certificado: gera PDF, sobe no Storage, cria/atualiza registro.
+  // Retorna o registro atualizado.
+  async function emitirCertificado(item: Inscrito, force = false): Promise<Certificado> {
+    if (!isEligible(item)) {
+      throw new Error("Pagamento não aprovado");
+    }
+    const existing = certs[item.id];
+    if (existing && !force && existing.pdf_path) return existing;
+
+    // 1) Upsert do registro para garantir certificate_token único
+    let row = existing;
+    if (!row) {
+      const { data: ins, error: insErr } = await supabase
+        .from("certificados_emitidos")
+        .insert({
+          inscrito_id: item.id,
+          nome: item.nome,
+          cpf: item.cpf,
+          email: item.email,
+          status_envio: "pendente",
+        })
+        .select()
+        .single();
+      if (insErr) throw insErr;
+      row = ins as Certificado;
+    }
+
+    // 2) Gerar PDF
+    const blob = await generateOfficialCertificateBlob({
+      nome: item.nome,
+      cpf: item.cpf,
+      certificateToken: row.certificate_token,
+    });
+
+    // 3) Upload Storage (privado)
+    const path = `${item.id}/${row.certificate_token}.pdf`;
+    const { error: upErr } = await supabase.storage
+      .from("certificados")
+      .upload(path, blob, { upsert: true, contentType: "application/pdf" });
+    if (upErr) throw upErr;
+
+    // 4) Atualizar registro com caminho do PDF
+    const { data: updated, error: updErr } = await supabase
+      .from("certificados_emitidos")
+      .update({
+        pdf_path: path,
+        pdf_url: path, // mantido por compat; consumir via signed URL
+        emitido_em: new Date().toISOString(),
+      })
+      .eq("id", row.id)
+      .select()
+      .single();
+    if (updErr) throw updErr;
+
+    setCerts((prev) => ({ ...prev, [item.id]: updated as Certificado }));
+    return updated as Certificado;
+  }
+
+  async function enviarEmail(certId: string): Promise<void> {
+    const { data, error } = await supabase.functions.invoke("send-certificate-email", {
+      body: { certificado_id: certId },
+    });
+    if (error) throw error;
+    if (data && (data as any).error) throw new Error((data as any).error);
+  }
+
+  // Baixa o PDF localmente (gera + opcionalmente salva no Storage também)
+  const handleBaixar = async (item: Inscrito) => {
+    if (!isEligible(item)) {
+      toast.error("Pagamento não aprovado");
+      return;
+    }
+    setWorking(item.id);
+    try {
+      const cert = await emitirCertificado(item);
+      const { data: signed, error } = await supabase.storage
+        .from("certificados")
+        .createSignedUrl(cert.pdf_path!, 60 * 5);
+      if (error || !signed?.signedUrl) throw error || new Error("URL assinada falhou");
+      const a = document.createElement("a");
+      a.href = signed.signedUrl;
+      a.download = `certificado_${safeFileName(item.nome)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast.success("Certificado emitido");
+    } catch (e) {
+      console.error(e);
+      toast.error(e instanceof Error ? e.message : "Erro ao gerar certificado");
+    } finally {
+      setWorking(null);
+    }
+  };
+
+  const handleEnviar = async (item: Inscrito) => {
+    if (!isEligible(item)) {
+      toast.error("Pagamento não aprovado");
+      return;
+    }
+    setWorking(item.id);
+    try {
+      const cert = await emitirCertificado(item);
+      await enviarEmail(cert.id);
+      await fetchAll();
+      toast.success(`Certificado enviado para ${item.email}`);
+    } catch (e) {
+      console.error(e);
+      toast.error(e instanceof Error ? e.message : "Erro ao enviar");
+    } finally {
+      setWorking(null);
     }
   };
 
@@ -230,79 +285,57 @@ export default function Certificados() {
     });
   };
   const toggleSelectAll = () => {
-    const eligibleVisible = filtered.filter(isEligible).map((i) => i.id);
-    if (eligibleVisible.every((id) => selected.has(id)) && eligibleVisible.length > 0) {
+    const ids = filtered.filter(isEligible).map((i) => i.id);
+    if (ids.length > 0 && ids.every((id) => selected.has(id))) {
       setSelected((prev) => {
         const n = new Set(prev);
-        eligibleVisible.forEach((id) => n.delete(id));
+        ids.forEach((id) => n.delete(id));
         return n;
       });
     } else {
       setSelected((prev) => {
         const n = new Set(prev);
-        eligibleVisible.forEach((id) => n.add(id));
+        ids.forEach((id) => n.add(id));
         return n;
       });
     }
   };
 
-  // Single PDF
-  const handleDownloadSingle = async (item: Inscrito) => {
-    if (!isEligible(item)) {
-      toast.error(`Não elegível: ${eligibilityIssues(item).join(", ")}`);
-      return;
-    }
-    await downloadCertificate(
-      {
-        nome: item.nome,
-        cpf: item.cpf,
-        perfil: PERFIL_LABELS[item.perfil as keyof typeof PERFIL_LABELS],
-        ingresso: TICKET_TYPES[item.tipo_ingresso as keyof typeof TICKET_TYPES]?.name,
-        token: item.access_token,
-      },
-      template
-    );
-    toast.success("Certificado gerado");
-  };
-
-  // Bulk ZIP
-  const handleDownloadBulk = async () => {
-    const items = data.filter((i) => selected.has(i.id) && isEligible(i));
+  const handleEnvioMassa = async (skipSent: boolean) => {
+    const items = inscritos.filter((i) => selected.has(i.id) && isEligible(i));
     if (items.length === 0) {
       toast.error("Selecione ao menos um inscrito elegível");
       return;
     }
     setBulkBusy(true);
-    try {
-      const zip = new JSZip();
-      for (const item of items) {
-        const doc = await generateCertificatePDF(
-          {
-            nome: item.nome,
-            cpf: item.cpf,
-            perfil: PERFIL_LABELS[item.perfil as keyof typeof PERFIL_LABELS],
-            ingresso: TICKET_TYPES[item.tipo_ingresso as keyof typeof TICKET_TYPES]?.name,
-            token: item.access_token,
-          },
-          template
-        );
-        const safe = item.nome.replace(/[^a-z0-9]+/gi, "_").toLowerCase();
-        zip.file(`certificado_${safe}.pdf`, doc.output("blob"));
+    setBulkStats({ total: items.length, done: 0, sent: 0, skipped: 0, errors: 0 });
+    let sent = 0,
+      skipped = 0,
+      errors = 0,
+      done = 0;
+    for (const item of items) {
+      try {
+        const existing = certs[item.id];
+        if (skipSent && existing?.status_envio === "enviado") {
+          skipped++;
+        } else {
+          const cert = await emitirCertificado(item);
+          await enviarEmail(cert.id);
+          sent++;
+        }
+      } catch (e) {
+        console.error("Falha em massa", item.id, e);
+        errors++;
+      } finally {
+        done++;
+        setBulkStats({ total: items.length, done, sent, skipped, errors });
       }
-      const blob = await zip.generateAsync({ type: "blob" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `certificados_${new Date().toISOString().split("T")[0]}.zip`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast.success(`${items.length} certificado(s) gerado(s)`);
-    } catch (e) {
-      console.error(e);
-      toast.error("Erro ao gerar certificados em lote");
-    } finally {
-      setBulkBusy(false);
     }
+    await fetchAll();
+    setBulkBusy(false);
+    toast.success(
+      `Concluído. Enviados: ${sent} · Pulados: ${skipped} · Erros: ${errors}`
+    );
   };
 
   const exportCSV = () => {
@@ -310,19 +343,31 @@ export default function Certificados() {
       toast.error("Nenhum inscrito para exportar");
       return;
     }
-    const headers = ["nome", "cpf", "email", "whatsapp", "perfil", "ingresso", "status_pagamento", "presente"];
-    const escape = (v: string) => `"${(v || "").replace(/"/g, '""')}"`;
-    const rows = filtered.map((i) => [
-      escape(i.nome),
-      escape(i.cpf || ""),
-      escape(i.email),
-      escape(i.whatsapp),
-      escape(PERFIL_LABELS[i.perfil as keyof typeof PERFIL_LABELS] || i.perfil),
-      escape(TICKET_TYPES[i.tipo_ingresso as keyof typeof TICKET_TYPES]?.name || i.tipo_ingresso),
-      escape(i.status_pagamento),
-      (i as any).presente ? "sim" : "não",
-    ]);
-    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const headers = [
+      "nome",
+      "cpf",
+      "email",
+      "perfil",
+      "status_pagamento",
+      "presente",
+      "certificado_emitido",
+      "status_envio",
+    ];
+    const esc = (v: string) => `"${(v || "").replace(/"/g, '""')}"`;
+    const rows = filtered.map((i) => {
+      const c = certs[i.id];
+      return [
+        esc(i.nome),
+        esc(formatCpf(i.cpf)),
+        esc(i.email),
+        esc(PERFIL_LABELS[i.perfil as keyof typeof PERFIL_LABELS] || i.perfil),
+        esc(i.status_pagamento),
+        (i as any).presente ? "sim" : "não",
+        c ? "sim" : "não",
+        esc(c?.status_envio || ""),
+      ].join(",");
+    });
+    const csv = [headers.join(","), ...rows].join("\n");
     const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -330,14 +375,6 @@ export default function Certificados() {
     a.download = `certificados_${new Date().toISOString().split("T")[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success(`${filtered.length} registro(s) exportado(s)`);
-  };
-
-  const formatCpf = (cpf: string | null) => {
-    if (!cpf) return "—";
-    const d = cpf.replace(/\D/g, "");
-    if (d.length !== 11) return cpf;
-    return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
   };
 
   const eligibleVisibleIds = filtered.filter(isEligible).map((i) => i.id);
@@ -354,22 +391,17 @@ export default function Certificados() {
           aria-label="Selecionar todos elegíveis"
         />
       ) as any,
-      render: (i: Inscrito) => {
-        const eligible = isEligible(i);
-        return (
-          <Checkbox
-            checked={selected.has(i.id)}
-            disabled={!eligible}
-            onCheckedChange={() => toggleSelect(i.id)}
-            aria-label={`Selecionar ${i.nome}`}
-          />
-        );
-      },
+      render: (i: Inscrito) => (
+        <Checkbox
+          checked={selected.has(i.id)}
+          disabled={!isEligible(i)}
+          onCheckedChange={() => toggleSelect(i.id)}
+        />
+      ),
     },
     {
       key: "nome",
-      header: "Nome completo",
-      searchable: true,
+      header: "Nome",
       render: (i: Inscrito) => <span className="font-medium">{i.nome}</span>,
     },
     {
@@ -378,17 +410,6 @@ export default function Certificados() {
       render: (i: Inscrito) => <span className="font-mono text-xs">{formatCpf(i.cpf)}</span>,
     },
     { key: "email", header: "E-mail", render: (i: Inscrito) => <span className="text-sm">{i.email}</span> },
-    { key: "whatsapp", header: "WhatsApp", render: (i: Inscrito) => <span className="text-sm">{i.whatsapp}</span> },
-    {
-      key: "perfil",
-      header: "Perfil",
-      render: (i: Inscrito) => PERFIL_LABELS[i.perfil as keyof typeof PERFIL_LABELS] || i.perfil,
-    },
-    {
-      key: "tipo_ingresso",
-      header: "Ingresso",
-      render: (i: Inscrito) => TICKET_TYPES[i.tipo_ingresso as keyof typeof TICKET_TYPES]?.name || i.tipo_ingresso,
-    },
     {
       key: "status_pagamento",
       header: "Pagamento",
@@ -404,51 +425,58 @@ export default function Certificados() {
       render: (i: Inscrito) => (
         <Switch
           checked={(i as any).presente === true}
-          disabled={updating === i.id}
+          disabled={working === i.id}
           onCheckedChange={(v) => togglePresente(i, v)}
         />
       ),
     },
     {
-      key: "created_at",
-      header: "Cadastro",
-      render: (i: Inscrito) => new Date(i.created_at).toLocaleDateString("pt-BR"),
+      key: "certificado",
+      header: "Certificado",
+      render: (i: Inscrito) => {
+        const c = certs[i.id];
+        if (!c) return <span className="text-xs text-muted-foreground">não emitido</span>;
+        if (c.status_envio === "enviado")
+          return (
+            <Badge variant="default" className="bg-emerald-600 gap-1">
+              <CheckCircle2 className="w-3 h-3" /> enviado
+            </Badge>
+          );
+        if (c.status_envio === "erro")
+          return (
+            <Badge variant="destructive" className="gap-1">
+              <AlertCircle className="w-3 h-3" /> erro
+            </Badge>
+          );
+        return <Badge variant="secondary">emitido</Badge>;
+      },
     },
     {
       key: "acoes",
-      header: "Certificado",
+      header: "Ações",
       render: (i: Inscrito) => {
         const eligible = isEligible(i);
-        const issues = eligibilityIssues(i);
+        const busy = working === i.id;
         return (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span>
-                  <Button
-                    size="sm"
-                    variant={eligible ? "default" : "outline"}
-                    disabled={!eligible}
-                    onClick={() => handleDownloadSingle(i)}
-                  >
-                    <FileDown className="w-4 h-4 mr-1" />
-                    PDF
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>
-                {eligible ? (
-                  <span className="flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" /> Pronto para emissão
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> Falta: {issues.join(", ")}
-                  </span>
-                )}
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <div className="flex gap-1">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!eligible || busy}
+              onClick={() => handleBaixar(i)}
+              title="Emitir e baixar PDF"
+            >
+              {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <FileDown className="w-3 h-3" />}
+            </Button>
+            <Button
+              size="sm"
+              disabled={!eligible || busy}
+              onClick={() => handleEnviar(i)}
+              title="Emitir e enviar por e-mail"
+            >
+              {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Mail className="w-3 h-3" />}
+            </Button>
+          </div>
         );
       },
     },
@@ -460,18 +488,14 @@ export default function Certificados() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <Award className="w-6 h-6 text-primary" />
-            Certificados
+            Certificados Oficiais
           </h1>
           <p className="text-sm text-muted-foreground">
-            Elegíveis: pagamento <strong>aprovado</strong> e <strong>presença confirmada</strong>.
+            Elegíveis: pagamento <strong>aprovado</strong>. Presença é apenas filtro opcional.
           </p>
         </div>
         <div className="flex gap-2 flex-wrap">
-          <Button variant="outline" onClick={() => setTemplateOpen(true)}>
-            <Settings className="w-4 h-4 mr-2" />
-            Modelo
-          </Button>
-          <Button variant="outline" onClick={fetchData} disabled={loading}>
+          <Button variant="outline" onClick={fetchAll} disabled={loading}>
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
             Atualizar
           </Button>
@@ -479,19 +503,38 @@ export default function Certificados() {
             <Download className="w-4 h-4 mr-2" />
             CSV
           </Button>
-          <Button onClick={handleDownloadBulk} disabled={bulkBusy || selected.size === 0}>
-            <FileArchive className="w-4 h-4 mr-2" />
-            {bulkBusy ? "Gerando..." : `Emitir em lote (${selected.size})`}
+          <Button
+            onClick={() => handleEnvioMassa(true)}
+            disabled={bulkBusy || selected.size === 0}
+          >
+            <Send className="w-4 h-4 mr-2" />
+            {bulkBusy ? "Enviando..." : `Enviar em massa (${selected.size})`}
           </Button>
         </div>
       </div>
 
+      {bulkStats && (
+        <Card>
+          <CardContent className="p-4 space-y-2">
+            <div className="flex justify-between text-sm">
+              <span>
+                Progresso: <strong>{bulkStats.done}</strong> / {bulkStats.total}
+              </span>
+              <span className="text-muted-foreground">
+                ✓ {bulkStats.sent} enviados · ↷ {bulkStats.skipped} pulados · ✕ {bulkStats.errors} erros
+              </span>
+            </div>
+            <Progress value={(bulkStats.done / bulkStats.total) * 100} />
+          </CardContent>
+        </Card>
+      )}
+
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
           { label: "Total ativo", value: stats.total },
-          { label: "Pagamento aprovado", value: stats.aprovados },
-          { label: "Presença confirmada", value: stats.presentes },
-          { label: "Elegíveis ao certificado", value: stats.elegiveis, highlight: true },
+          { label: "Elegíveis (aprovados)", value: stats.aprovados, highlight: true },
+          { label: "Certificados emitidos", value: stats.emitidos },
+          { label: "Enviados por e-mail", value: stats.enviados },
         ].map((s) => (
           <Card key={s.label}>
             <CardContent className="p-4">
@@ -507,9 +550,7 @@ export default function Certificados() {
           <Input placeholder="Buscar por nome..." value={searchNome} onChange={(e) => setSearchNome(e.target.value)} />
           <Input placeholder="Buscar por CPF..." value={searchCpf} onChange={(e) => setSearchCpf(e.target.value)} />
           <Select value={perfilFilter} onValueChange={setPerfilFilter}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent position="popper">
               {PERFIL_OPTIONS.map((o) => (
                 <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
@@ -517,9 +558,7 @@ export default function Certificados() {
             </SelectContent>
           </Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
+            <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent position="popper">
               {STATUS_OPTIONS.map((o) => (
                 <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
@@ -532,10 +571,7 @@ export default function Certificados() {
       <div className="text-sm text-muted-foreground flex items-center justify-between flex-wrap gap-2">
         <span>{filtered.length} registro(s) na visão atual</span>
         {selected.size > 0 && (
-          <button
-            className="text-primary underline"
-            onClick={() => setSelected(new Set())}
-          >
+          <button className="text-primary underline" onClick={() => setSelected(new Set())}>
             Limpar seleção ({selected.size})
           </button>
         )}
@@ -547,240 +583,8 @@ export default function Certificados() {
         loading={loading}
         searchPlaceholder="Busca rápida..."
         emptyMessage="Nenhum inscrito encontrado"
-        emptyDescription="Ajuste os filtros ou marque presença para emitir certificados."
+        emptyDescription="Ajuste os filtros para visualizar inscritos aprovados."
         itemsPerPage={20}
-      />
-
-      {/* Template Editor + Live Preview */}
-      <Dialog open={templateOpen} onOpenChange={setTemplateOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
-          <DialogHeader>
-            <DialogTitle>Modelo do Certificado</DialogTitle>
-            <DialogDescription>
-              Personalize o conteúdo. Use <code>{"{{nome}}"}</code> e <code>{"{{cargaHoraria}}"}</code> no corpo. A prévia atualiza em tempo real.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 py-2">
-            {/* Editor */}
-            <div className="space-y-3">
-              <div>
-                <Label>Título do evento</Label>
-                <Input value={template.eventoTitulo} onChange={(e) => setTemplate({ ...template, eventoTitulo: e.target.value })} />
-              </div>
-              <div>
-                <Label>Subtítulo</Label>
-                <Input value={template.eventoSubtitulo} onChange={(e) => setTemplate({ ...template, eventoSubtitulo: e.target.value })} />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <Label>Cidade / Data</Label>
-                  <Input value={template.cidadeData} onChange={(e) => setTemplate({ ...template, cidadeData: e.target.value })} />
-                </div>
-                <div>
-                  <Label>Carga horária</Label>
-                  <Input value={template.cargaHoraria} onChange={(e) => setTemplate({ ...template, cargaHoraria: e.target.value })} />
-                </div>
-              </div>
-              <div>
-                <Label>Texto do corpo</Label>
-                <Textarea
-                  rows={5}
-                  value={template.textoCorpo}
-                  onChange={(e) => setTemplate({ ...template, textoCorpo: e.target.value })}
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <Label>Assinatura</Label>
-                  <Input value={template.assinatura} onChange={(e) => setTemplate({ ...template, assinatura: e.target.value })} />
-                </div>
-                <div>
-                  <Label>Cargo / Instituição</Label>
-                  <Input value={template.cargo} onChange={(e) => setTemplate({ ...template, cargo: e.target.value })} />
-                </div>
-              </div>
-
-              {/* Layout controls */}
-              <div className="pt-3 border-t space-y-3">
-                <p className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">
-                  Layout & Tipografia
-                </p>
-                <div>
-                  <Label>Fonte</Label>
-                  <Select
-                    value={template.fonte}
-                    onValueChange={(v) => setTemplate({ ...template, fonte: v as any })}
-                  >
-                    <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent position="popper">
-                      <SelectItem value="helvetica">Helvetica (sans-serif)</SelectItem>
-                      <SelectItem value="times">Times (serifa clássica)</SelectItem>
-                      <SelectItem value="courier">Courier (monoespaçada)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label className="flex justify-between">
-                    <span>Escala da fonte</span>
-                    <span className="text-muted-foreground text-xs">{template.escala.toFixed(2)}x</span>
-                  </Label>
-                  <input
-                    type="range"
-                    min={0.6}
-                    max={1.6}
-                    step={0.05}
-                    value={template.escala}
-                    onChange={(e) => setTemplate({ ...template, escala: parseFloat(e.target.value) })}
-                    className="w-full accent-primary"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label className="flex justify-between">
-                      <span>Margem horizontal</span>
-                      <span className="text-muted-foreground text-xs">{template.margemH}mm</span>
-                    </Label>
-                    <input
-                      type="range"
-                      min={4}
-                      max={30}
-                      step={1}
-                      value={template.margemH}
-                      onChange={(e) => setTemplate({ ...template, margemH: parseInt(e.target.value) })}
-                      className="w-full accent-primary"
-                    />
-                  </div>
-                  <div>
-                    <Label className="flex justify-between">
-                      <span>Margem vertical</span>
-                      <span className="text-muted-foreground text-xs">{template.margemV}mm</span>
-                    </Label>
-                    <input
-                      type="range"
-                      min={4}
-                      max={30}
-                      step={1}
-                      value={template.margemV}
-                      onChange={(e) => setTemplate({ ...template, margemV: parseInt(e.target.value) })}
-                      className="w-full accent-primary"
-                    />
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setTemplate({ ...template, fonte: "helvetica", escala: 1, margemH: 8, margemV: 8 })}
-                  className="text-xs text-primary underline"
-                >
-                  Resetar layout
-                </button>
-              </div>
-            </div>
-            <div className="space-y-2 lg:sticky lg:top-0 lg:self-start">
-              <Label className="flex items-center justify-between">
-                <span>Prévia em tempo real</span>
-                <span className="text-xs font-normal text-muted-foreground">A4 paisagem</span>
-              </Label>
-              <CertificatePreview template={template} />
-              <p className="text-xs text-muted-foreground">
-                Nome de exemplo: <strong>Maria da Silva</strong>. Ao emitir, será substituído pelo nome real do inscrito.
-              </p>
-            </div>
-          </div>
-
-          <DialogFooter className="gap-2">
-            <Button
-              variant="outline"
-              disabled={savingTemplate}
-              onClick={async () => {
-                setSavingTemplate(true);
-                try {
-                  await saveRemoteTemplate(DEFAULT_TEMPLATE);
-                  cacheLocalTemplate(DEFAULT_TEMPLATE);
-                  setTemplate(DEFAULT_TEMPLATE);
-                  toast.success("Modelo restaurado e salvo");
-                } catch (e) {
-                  console.error(e);
-                  toast.error("Erro ao restaurar modelo no banco");
-                } finally {
-                  setSavingTemplate(false);
-                }
-              }}
-            >
-              Restaurar padrão
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() =>
-                downloadCertificate(
-                  { nome: "Maria da Silva (prévia)", cpf: "000.000.000-00", token: "PREVIEW-TOKEN" },
-                  template
-                )
-              }
-            >
-              Baixar prévia
-            </Button>
-            <Button
-              disabled={savingTemplate || !templateLoaded}
-              onClick={async () => {
-                setSavingTemplate(true);
-                try {
-                  await saveRemoteTemplate(template);
-                  cacheLocalTemplate(template);
-                  setTemplateOpen(false);
-                  toast.success("Modelo salvo no banco");
-                } catch (e) {
-                  console.error(e);
-                  toast.error("Erro ao salvar modelo");
-                } finally {
-                  setSavingTemplate(false);
-                }
-              }}
-            >
-              {savingTemplate ? "Salvando..." : "Salvar modelo"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
-
-function CertificatePreview({ template }: { template: CertificateTemplate }) {
-  const [dataUrl, setDataUrl] = useState<string>("");
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const doc = await generateCertificatePDF(
-          { nome: "Maria da Silva", cpf: "000.000.000-00", token: "PREVIEW-TOKEN" },
-          template
-        );
-        if (!cancelled) setDataUrl(doc.output("datauristring"));
-      } catch (e) {
-        console.error("Preview error:", e);
-        if (!cancelled) setDataUrl("");
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [template]);
-
-  if (!dataUrl) {
-    return (
-      <div className="aspect-[1.414/1] w-full bg-muted rounded-md flex items-center justify-center text-sm text-muted-foreground border">
-        Gerando prévia...
-      </div>
-    );
-  }
-
-  return (
-    <div className="aspect-[1.414/1] w-full bg-muted rounded-md overflow-hidden border">
-      <iframe
-        title="Prévia do certificado"
-        src={`${dataUrl}#toolbar=0&navpanes=0&view=FitH`}
-        className="w-full h-full"
       />
     </div>
   );

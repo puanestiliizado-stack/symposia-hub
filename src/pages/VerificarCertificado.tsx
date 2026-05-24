@@ -39,7 +39,7 @@ export default function VerificarCertificado() {
         return;
       }
       try {
-        const { data, error } = await supabase.rpc("verificar_certificado", {
+        const { data, error } = await supabase.rpc("verificar_certificado_oficial", {
           p_token: token,
         });
         if (error) throw error;

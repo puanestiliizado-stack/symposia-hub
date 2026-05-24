@@ -14,6 +14,68 @@ export type Database = {
   }
   public: {
     Tables: {
+      certificados_emitidos: {
+        Row: {
+          certificate_token: string
+          cpf: string | null
+          created_at: string
+          email: string
+          emitido_em: string
+          emitido_por: string | null
+          enviado_email_em: string | null
+          erro_envio: string | null
+          id: string
+          inscrito_id: string
+          nome: string
+          pdf_path: string | null
+          pdf_url: string | null
+          status_envio: string
+          updated_at: string
+        }
+        Insert: {
+          certificate_token?: string
+          cpf?: string | null
+          created_at?: string
+          email: string
+          emitido_em?: string
+          emitido_por?: string | null
+          enviado_email_em?: string | null
+          erro_envio?: string | null
+          id?: string
+          inscrito_id: string
+          nome: string
+          pdf_path?: string | null
+          pdf_url?: string | null
+          status_envio?: string
+          updated_at?: string
+        }
+        Update: {
+          certificate_token?: string
+          cpf?: string | null
+          created_at?: string
+          email?: string
+          emitido_em?: string
+          emitido_por?: string | null
+          enviado_email_em?: string | null
+          erro_envio?: string | null
+          id?: string
+          inscrito_id?: string
+          nome?: string
+          pdf_path?: string | null
+          pdf_url?: string | null
+          status_envio?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certificados_emitidos_inscrito_id_fkey"
+            columns: ["inscrito_id"]
+            isOneToOne: false
+            referencedRelation: "inscritos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       certificate_templates: {
         Row: {
           created_at: string
@@ -294,6 +356,10 @@ export type Database = {
         Returns: Json
       }
       verificar_certificado: { Args: { p_token: string }; Returns: Json }
+      verificar_certificado_oficial: {
+        Args: { p_token: string }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "user"
