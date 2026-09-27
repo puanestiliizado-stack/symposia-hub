@@ -1,0 +1,38 @@
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+    fbq?: (...args: unknown[]) => void;
+  }
+}
+
+const sentConversions = new Set<string>();
+
+export type PrelaunchEvent =
+  | "prelaunch_primary_cta_click"
+  | "prelaunch_interest_start"
+  | "prelaunch_interest_saved"
+  | "prelaunch_suggestion_saved"
+  | "prelaunch_support_click"
+  | "prelaunch_partnership_click";
+
+export function trackPrelaunchEvent(event: PrelaunchEvent, once = false) {
+  if (once && sentConversions.has(event)) return;
+  if (once) sentConversions.add(event);
+
+  window.gtag?.("event", event, {
+    event_category: "prelaunch",
+    event_label: event,
+  });
+}
+
+export function getUtmData() {
+  const params = new URLSearchParams(window.location.search);
+  const value = (key: string) => params.get(key)?.slice(0, 200) || null;
+  return {
+    utm_source: value("utm_source"),
+    utm_medium: value("utm_medium"),
+    utm_campaign: value("utm_campaign"),
+    utm_content: value("utm_content"),
+    utm_term: value("utm_term"),
+  };
+}
