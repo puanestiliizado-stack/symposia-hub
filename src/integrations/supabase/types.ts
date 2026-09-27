@@ -287,6 +287,114 @@ export type Database = {
           },
         ]
       }
+      prelaunch_interessados: {
+        Row: {
+          canal: string
+          cancelado_em: string | null
+          cidade_uf: string | null
+          comunicacoes_ativas: boolean
+          consentimento: boolean
+          consentimento_em: string | null
+          consentimento_versao: string
+          created_at: string
+          email: string | null
+          id: string
+          primeiro_nome: string
+          updated_at: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          canal: string
+          cancelado_em?: string | null
+          cidade_uf?: string | null
+          comunicacoes_ativas?: boolean
+          consentimento?: boolean
+          consentimento_em?: string | null
+          consentimento_versao: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          primeiro_nome: string
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          canal?: string
+          cancelado_em?: string | null
+          cidade_uf?: string | null
+          comunicacoes_ativas?: boolean
+          consentimento?: boolean
+          consentimento_em?: string | null
+          consentimento_versao?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          primeiro_nome?: string
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      prelaunch_sugestoes: {
+        Row: {
+          categoria: string
+          created_at: string
+          id: string
+          nome: string | null
+          status: string
+          sugestao: string
+          updated_at: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        Insert: {
+          categoria: string
+          created_at?: string
+          id?: string
+          nome?: string | null
+          status?: string
+          sugestao: string
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          categoria?: string
+          created_at?: string
+          id?: string
+          nome?: string | null
+          status?: string
+          sugestao?: string
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
