@@ -1,9 +1,8 @@
-# Roadmap — Pré-lançamento III Simpósio
+# Roadmap — Rodada frontend do pré-lançamento
 
-- [ ] Criar estruturas seguras para interessados e sugestões
-- [ ] Criar funções públicas validadas e com proteção antispam
-- [ ] Adaptar a página inicial ao pré-lançamento
-- [ ] Adicionar gestão de interessados e sugestões ao painel
-- [ ] Atualizar SEO e mensuração sem dados pessoais
-- [ ] Validar formulários, autorização, desktop, mobile e build
+- [x] Adaptar a página inicial ao pré-lançamento
+- [x] Reutilizar os formulários existentes sem alterar integrações
+- [x] Preparar vídeo, galeria, piano e contagem regressiva configuráveis
+- [x] Atualizar SEO sem data, local ou oferta fictícios
+- [ ] Validar desktop, mobile e resposta real dos formulários
 - [ ] Registrar pendências reais sem publicar
