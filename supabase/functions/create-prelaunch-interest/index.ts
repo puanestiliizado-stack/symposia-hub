@@ -12,9 +12,9 @@ const utm = z.string().trim().max(200).nullable().optional();
 const schema = z.object({
   primeiro_nome: z.string().trim().min(2).max(80),
   canal: z.enum(["whatsapp", "email"]),
-  email: z.string().trim().email().max(255).nullable().optional(),
-  whatsapp: z.string().transform((value) => value.replace(/\D/g, "")).nullable().optional(),
-  cidade_uf: z.string().trim().max(120).nullable().optional(),
+  email: z.string().trim().email().max(255),
+  whatsapp: z.string().transform((value) => value.replace(/\D/g, "")),
+  cidade_uf: z.string().trim().min(2).max(120),
   consentimento: z.literal(true),
   consentimento_versao: z.string().trim().min(3).max(80),
   website: z.string().max(0).optional(),
@@ -24,8 +24,7 @@ const schema = z.object({
   utm_content: utm,
   utm_term: utm,
 }).superRefine((data, ctx) => {
-  if (data.canal === "email" && !data.email) ctx.addIssue({ code: "custom", path: ["email"], message: "E-mail obrigatório" });
-  if (data.canal === "whatsapp" && (!data.whatsapp || data.whatsapp.length < 10 || data.whatsapp.length > 13)) {
+  if (data.whatsapp.length < 10 || data.whatsapp.length > 13) {
     ctx.addIssue({ code: "custom", path: ["whatsapp"], message: "WhatsApp inválido" });
   }
 });
@@ -54,19 +53,17 @@ serve(async (req) => {
     if (parsed.data.website) return new Response(JSON.stringify({ success: true }), { status: 201, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
     const { website: _website, ...input } = parsed.data;
-    const contactFilter = input.canal === "email" ? { email: input.email?.toLowerCase() } : { whatsapp: input.whatsapp };
+    const email = input.email.toLowerCase();
     const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const query = client.from("prelaunch_interessados").select("id");
-    const existing = input.canal === "email"
-      ? await query.ilike("email", contactFilter.email || "").maybeSingle()
-      : await query.eq("whatsapp", contactFilter.whatsapp || "").maybeSingle();
+    const byEmail = await client.from("prelaunch_interessados").select("id").ilike("email", email).limit(1).maybeSingle();
+    const existing = byEmail.data?.id ? byEmail : await client.from("prelaunch_interessados").select("id").eq("whatsapp", input.whatsapp).limit(1).maybeSingle();
 
     const payload = {
       primeiro_nome: input.primeiro_nome,
       canal: input.canal,
-      email: input.canal === "email" ? input.email?.toLowerCase() : null,
-      whatsapp: input.canal === "whatsapp" ? input.whatsapp : null,
-      cidade_uf: input.cidade_uf || null,
+      email,
+      whatsapp: input.whatsapp,
+      cidade_uf: input.cidade_uf,
       consentimento: true,
       consentimento_em: new Date().toISOString(),
       consentimento_versao: input.consentimento_versao,
