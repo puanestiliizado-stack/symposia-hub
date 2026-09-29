@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import { EDITION_II_ID } from "@/config/editions";
 import { supabase } from "@/integrations/supabase/client";
 import { DataTable } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
@@ -127,7 +128,7 @@ export default function Inscritos() {
     try {
       const { data, error } = await supabase
         .from("inscritos")
-        .select("*")
+        .select("*").eq("edition_id", EDITION_II_ID)
         .order("created_at", { ascending: false });
       if (error) throw error;
       setAllInscritos(data || []);
