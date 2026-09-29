@@ -64,7 +64,7 @@ export function PrelaunchLanding() {
       <main id="inicio">
          <section className="bg-muted" aria-label="Capa do III Simpósio Piauiense de TEA e TDAH">
            <div className="mx-auto flex aspect-video w-full max-w-[1920px] items-center justify-center overflow-hidden bg-muted">
-             <img src={PRELAUNCH_CONFIG.heroCoverSrc} alt="Capa provisória do Simpósio Piauiense de TEA e TDAH" className="size-full object-contain" fetchPriority="high" />
+             <img src={PRELAUNCH_CONFIG.heroCoverSrc} alt="Capa oficial do III Simpósio Piauiense de TEA &amp; TDAH: logo do cérebro colorido, lema Conhecimento, inclusão e participação social, participantes da edição anterior e marcas Lado B e XBrasil" width={1600} height={900} className="size-full object-contain" fetchPriority="high" />
            </div>
         </section>
 

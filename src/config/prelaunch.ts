@@ -5,7 +5,7 @@ export const PRELAUNCH_CONFIG = {
   edition: "3ª edição",
   date: "20 de junho de 2027",
   location: "Teresina – PI",
-  heroCoverSrc: "/images/aftermovie-cover.jpg",
+  heroCoverSrc: "/__l5e/assets-v1/e68a7992-a985-406c-bc29-b265a5664647/capa-oficial-iii-simposio.jpg",
   heroVideoSrc: "",
   heroVideoPoster: "",
   gallery: [] as Array<{ src: string; alt: string; caption: string }>,
