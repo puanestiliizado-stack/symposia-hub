@@ -133,6 +133,36 @@ export type Database = {
         }
         Relationships: []
       }
+      event_editions: {
+        Row: {
+          ano: number | null
+          created_at: string
+          edicao: number
+          id: string
+          nome: string
+          slug: string
+          status: string
+        }
+        Insert: {
+          ano?: number | null
+          created_at?: string
+          edicao: number
+          id?: string
+          nome: string
+          slug: string
+          status?: string
+        }
+        Update: {
+          ano?: number | null
+          created_at?: string
+          edicao?: number
+          id?: string
+          nome?: string
+          slug?: string
+          status?: string
+        }
+        Relationships: []
+      }
       inscritos: {
         Row: {
           access_token: string | null
@@ -143,6 +173,7 @@ export type Database = {
           created_at: string
           cupom_codigo: string | null
           data_confirmacao_pagamento: string | null
+          edition_id: string | null
           email: string
           email_enviado: boolean
           id: string
@@ -165,6 +196,7 @@ export type Database = {
           created_at?: string
           cupom_codigo?: string | null
           data_confirmacao_pagamento?: string | null
+          edition_id?: string | null
           email: string
           email_enviado?: boolean
           id?: string
@@ -187,6 +219,7 @@ export type Database = {
           created_at?: string
           cupom_codigo?: string | null
           data_confirmacao_pagamento?: string | null
+          edition_id?: string | null
           email?: string
           email_enviado?: boolean
           id?: string
@@ -200,11 +233,20 @@ export type Database = {
           valor?: number
           whatsapp?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "inscritos_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "event_editions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       leads: {
         Row: {
           created_at: string
+          edition_id: string | null
           email: string | null
           id: string
           inscrito_id: string | null
@@ -215,6 +257,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          edition_id?: string | null
           email?: string | null
           id?: string
           inscrito_id?: string | null
@@ -225,6 +268,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          edition_id?: string | null
           email?: string | null
           id?: string
           inscrito_id?: string | null
@@ -234,6 +278,13 @@ export type Database = {
           whatsapp?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "leads_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "event_editions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "leads_inscrito_id_fkey"
             columns: ["inscrito_id"]
@@ -297,6 +348,7 @@ export type Database = {
           consentimento_em: string | null
           consentimento_versao: string
           created_at: string
+          edition_id: string | null
           email: string | null
           id: string
           primeiro_nome: string
@@ -317,6 +369,7 @@ export type Database = {
           consentimento_em?: string | null
           consentimento_versao: string
           created_at?: string
+          edition_id?: string | null
           email?: string | null
           id?: string
           primeiro_nome: string
@@ -337,6 +390,7 @@ export type Database = {
           consentimento_em?: string | null
           consentimento_versao?: string
           created_at?: string
+          edition_id?: string | null
           email?: string | null
           id?: string
           primeiro_nome?: string
@@ -348,12 +402,21 @@ export type Database = {
           utm_term?: string | null
           whatsapp?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "prelaunch_interessados_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "event_editions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       prelaunch_sugestoes: {
         Row: {
           categoria: string
           created_at: string
+          edition_id: string | null
           id: string
           nome: string | null
           status: string
@@ -368,6 +431,7 @@ export type Database = {
         Insert: {
           categoria: string
           created_at?: string
+          edition_id?: string | null
           id?: string
           nome?: string | null
           status?: string
@@ -382,6 +446,7 @@ export type Database = {
         Update: {
           categoria?: string
           created_at?: string
+          edition_id?: string | null
           id?: string
           nome?: string | null
           status?: string
@@ -393,7 +458,15 @@ export type Database = {
           utm_source?: string | null
           utm_term?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "prelaunch_sugestoes_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "event_editions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
