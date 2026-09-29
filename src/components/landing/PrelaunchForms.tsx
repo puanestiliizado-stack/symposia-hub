@@ -20,8 +20,6 @@ const interestSchema = z.object({
   cidade_uf: z.string().trim().min(2, "Informe sua cidade/UF.").max(120),
   consentimento: z.literal(true, { errorMap: () => ({ message: "Marque o consentimento para continuar." }) }),
 });
-  if (data.canal === "whatsapp" && data.whatsapp.replace(/\D/g, "").length < 10) ctx.addIssue({ code: "custom", path: ["whatsapp"], message: "Informe um WhatsApp válido com DDD." });
-});
 
 export function InterestForm() {
   const [form, setForm] = useState({ primeiro_nome: "", canal: "whatsapp" as "whatsapp" | "email", email: "", whatsapp: "", cidade_uf: "", consentimento: false, website: "" });
