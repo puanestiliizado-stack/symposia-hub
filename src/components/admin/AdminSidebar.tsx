@@ -86,6 +86,7 @@ export function AdminSidebar({ onLogout, onClose, isOpen }: AdminSidebarProps) {
                 {item.label}
               </Link>
             );
+          })}
             </div>
           ))}
         </nav>
