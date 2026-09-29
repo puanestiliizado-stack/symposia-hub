@@ -56,7 +56,7 @@ export function InterestForm() {
     } finally { setLoading(false); }
   };
 
-  if (success) return <div role="status" className="rounded-md border border-success/30 bg-success/10 p-6 text-success"><CheckCircle2 className="mb-3 size-7" /><p className="font-semibold">Pronto! Seu interesse foi registrado.</p><p className="mt-1 text-sm">Você receberá o aviso pelo canal escolhido quando a organização divulgar a abertura.</p></div>;
+  if (success) return <div role="status" className="rounded-md border border-success/30 bg-success/10 p-6 text-success"><CheckCircle2 className="mb-3 size-7" /><p className="font-semibold">Pronto! Sua pré-inscrição foi registrada.</p><p className="mt-1 text-sm">Você receberá o aviso pelo canal escolhido quando a organização divulgar a abertura.</p></div>;
 
   return (
     <form onSubmit={submit} onFocus={markStarted} className="space-y-5" noValidate>
@@ -67,8 +67,8 @@ export function InterestForm() {
       <div><Label htmlFor="interest-city">Cidade/UF <span className="text-muted-foreground">(opcional)</span></Label><Input id="interest-city" className="mt-2" placeholder="Teresina/PI" value={form.cidade_uf} onChange={(e) => setForm({ ...form, cidade_uf: e.target.value })} maxLength={120} /></div>
       <div className="flex items-start gap-3"><Checkbox id="interest-consent" checked={form.consentimento} onCheckedChange={(checked) => setForm({ ...form, consentimento: checked === true })} aria-invalid={!!errors.consentimento} /><div><Label htmlFor="interest-consent" className="leading-relaxed">Quero receber novidades do III Simpósio Piauiense de TEA e TDAH pelo canal escolhido. Posso cancelar a qualquer momento.</Label>{errors.consentimento && <p className="mt-1 text-sm text-destructive">{errors.consentimento}</p>}</div></div>
       {errors.form && <p role="alert" className="text-sm text-destructive">{errors.form}</p>}
-      <Button type="submit" className="min-h-12 w-full" disabled={loading}>{loading && <Loader2 className="size-4 animate-spin" />}Quero receber o aviso</Button>
-      <p className="text-xs leading-relaxed text-muted-foreground">Este cadastro é uma manifestação de interesse. Não é inscrição nem reserva de vaga.</p>
+      <Button type="submit" className="min-h-12 w-full" disabled={loading}>{loading && <Loader2 className="size-4 animate-spin" />}Quero fazer minha pré-inscrição</Button>
+      <p className="text-xs leading-relaxed text-muted-foreground">A pré-inscrição registra seu interesse para receber o aviso de abertura. Não é ingresso confirmado nem reserva de vaga.</p>
     </form>
   );
 }
