@@ -88,4 +88,5 @@ export function AdminSidebar({ onLogout, onClose, isOpen }: AdminSidebarProps) {
             );
           })}
             </div>
+          ))}            </div>
           ))}
