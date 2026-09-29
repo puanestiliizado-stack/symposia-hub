@@ -23,6 +23,9 @@ const AdminLogin = lazy(() => import("./pages/admin/Login"));
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
 const Inscritos = lazy(() => import("./pages/admin/Inscritos"));
 const PreInscritos = lazy(() => import("./pages/admin/PreInscritos"));
+const EdicaoIII = lazy(() => import("./pages/admin/EdicaoIII"));
+const InscritosIII = lazy(() => import("./pages/admin/InscritosIII"));
+const RelatoriosEdicao = lazy(() => import("./pages/admin/RelatoriosEdicao"));
 const Leads = lazy(() => import("./pages/admin/Leads"));
 const Pagamentos = lazy(() => import("./pages/admin/Pagamentos"));
 const Cupons = lazy(() => import("./pages/admin/Cupons"));
@@ -65,7 +68,12 @@ const App = () => (
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />}>
               <Route path="inscritos" element={<Inscritos />} />
-              <Route path="pre-inscritos" element={<PreInscritos />} />
+              <Route path="pre-inscritos" element={<Navigate to="/admin/iii/pre-inscritos" replace />} />
+              <Route path="iii" element={<EdicaoIII />} />
+              <Route path="iii/pre-inscritos" element={<PreInscritos />} />
+              <Route path="iii/inscritos" element={<InscritosIII />} />
+              <Route path="iii/relatorios" element={<RelatoriosEdicao edicao="iii" />} />
+              <Route path="ii/relatorios" element={<RelatoriosEdicao edicao="ii" />} />
               <Route path="leads" element={<Leads />} />
               <Route path="pagamentos" element={<Pagamentos />} />
               <Route path="cupons" element={<Cupons />} />
