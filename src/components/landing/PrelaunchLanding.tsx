@@ -43,7 +43,7 @@ export function PrelaunchLanding() {
   const [menuOpen, setMenuOpen] = useState(false);
   const scrollToWaitlist = () => {
     trackPrelaunchEvent("prelaunch_primary_cta_click");
-    document.querySelector("#lista-de-espera")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.querySelector("#pre-inscricao")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const closeMenu = () => setMenuOpen(false);
 
@@ -53,35 +53,32 @@ export function PrelaunchLanding() {
         <div className="container-custom flex h-16 items-center justify-between px-4 sm:px-6">
           <a href="#inicio" className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="III Simpósio Piauiense de TEA e TDAH — início"><BrandMark /><span className="hidden text-sm font-semibold leading-tight sm:block">III Simpósio Piauiense<br />de TEA e TDAH</span></a>
           <nav className="hidden items-center gap-6 lg:flex" aria-label="Navegação principal">
-            <a href="#sobre" className="text-sm font-medium hover:text-primary">O encontro</a><a href="#publico" className="text-sm font-medium hover:text-primary">Para quem é</a><a href="#sugestoes" className="text-sm font-medium hover:text-primary">Sua sugestão</a><a href="#faq" className="text-sm font-medium hover:text-primary">Dúvidas</a>
-            <Button type="button" size="sm" onClick={scrollToWaitlist}>Receber novidades</Button>
+             <a href="#sobre" className="text-sm font-medium hover:text-primary">O Simpósio</a><a href="#publico" className="text-sm font-medium hover:text-primary">Para quem é</a><a href="#sugestoes" className="text-sm font-medium hover:text-primary">Sugira um tema</a><a href="#faq" className="text-sm font-medium hover:text-primary">FAQ</a>
+             <Button type="button" size="sm" onClick={scrollToWaitlist}>PRÉ-INSCRIÇÃO</Button>
           </nav>
           <Button type="button" variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}>{menuOpen ? <X /> : <Menu />}</Button>
         </div>
-        {menuOpen && <nav id="mobile-menu" className="border-t bg-background px-4 py-4 lg:hidden" aria-label="Navegação móvel"><div className="container-custom flex flex-col gap-1"><a href="#sobre" onClick={closeMenu} className="rounded-md px-3 py-3 font-medium hover:bg-muted">O encontro</a><a href="#publico" onClick={closeMenu} className="rounded-md px-3 py-3 font-medium hover:bg-muted">Para quem é</a><a href="#sugestoes" onClick={closeMenu} className="rounded-md px-3 py-3 font-medium hover:bg-muted">Sua sugestão</a><a href="#faq" onClick={closeMenu} className="rounded-md px-3 py-3 font-medium hover:bg-muted">Dúvidas</a><Button type="button" className="mt-3" onClick={() => { closeMenu(); scrollToWaitlist(); }}>Receber novidades</Button></div></nav>}
+         {menuOpen && <nav id="mobile-menu" className="border-t bg-background px-4 py-4 lg:hidden" aria-label="Navegação móvel"><div className="container-custom flex flex-col gap-1"><a href="#sobre" onClick={closeMenu} className="rounded-md px-3 py-3 font-medium hover:bg-muted">O Simpósio</a><a href="#publico" onClick={closeMenu} className="rounded-md px-3 py-3 font-medium hover:bg-muted">Para quem é</a><a href="#sugestoes" onClick={closeMenu} className="rounded-md px-3 py-3 font-medium hover:bg-muted">Sugira um tema</a><a href="#faq" onClick={closeMenu} className="rounded-md px-3 py-3 font-medium hover:bg-muted">FAQ</a><Button type="button" className="mt-3" onClick={() => { closeMenu(); scrollToWaitlist(); }}>PRÉ-INSCRIÇÃO</Button></div></nav>}
       </header>
 
       <main id="inicio">
-        <section className="relative min-h-[58vh] overflow-hidden bg-primary text-primary-foreground sm:min-h-[68vh]">
-          {PRELAUNCH_CONFIG.heroVideoSrc ? (
-            <video className="absolute inset-0 size-full object-cover" src={PRELAUNCH_CONFIG.heroVideoSrc} poster={PRELAUNCH_CONFIG.heroVideoPoster || undefined} controls muted playsInline preload="metadata" aria-label="Vídeo do II Simpósio Piauiense de TEA e TDAH" />
-          ) : (
-            <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "linear-gradient(135deg, hsl(var(--primary-foreground) / 0.16) 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
-          )}
-          {!PRELAUNCH_CONFIG.heroVideoSrc && <div className="container-custom relative flex min-h-[58vh] items-center justify-center px-5 py-14 text-center sm:min-h-[68vh]"><div className="max-w-3xl"><div className="mx-auto mb-7 h-28 w-28 overflow-hidden rounded-md bg-card shadow-xl sm:h-36 sm:w-36"><img src={heroLogo} alt="Símbolo colorido do Simpósio Piauiense de TEA e TDAH" className="h-full w-full object-cover object-top" /></div><p className="text-sm font-semibold uppercase tracking-widest text-primary-foreground/75">Uma nova edição está sendo preparada</p><p className="mt-5 text-3xl font-semibold leading-tight sm:text-5xl">O próximo encontro começa com a sua voz.</p><p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-primary-foreground/80 sm:text-lg">Conhecimento, experiências e novas conexões para aproximar pessoas, famílias e profissionais.</p></div></div>}
+         <section className="bg-muted" aria-label="Capa do III Simpósio Piauiense de TEA e TDAH">
+           <div className="mx-auto flex aspect-video w-full max-w-[1920px] items-center justify-center overflow-hidden bg-muted">
+             <img src={PRELAUNCH_CONFIG.heroCoverSrc} alt="Capa provisória do Simpósio Piauiense de TEA e TDAH" className="size-full object-contain" fetchPriority="high" />
+           </div>
         </section>
 
         <section className="border-b bg-card px-4 py-12 sm:px-6 sm:py-16">
-          <div className="container-custom grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div><span className="inline-flex rounded-full bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground">{PRELAUNCH_CONFIG.status}</span><h1 className="mt-6 max-w-4xl text-4xl font-semibold leading-[1.08] sm:text-6xl">III Simpósio Piauiense de TEA e TDAH</h1><p className="mt-5 text-xl font-medium text-primary sm:text-2xl">Conhecimento que aproxima. Experiências que transformam.</p><div className="mt-7 flex flex-wrap gap-x-8 gap-y-2 text-base"><strong>{PRELAUNCH_CONFIG.date}</strong><span className="text-muted-foreground">{PRELAUNCH_CONFIG.location}</span></div></div>
-            <Button type="button" size="lg" onClick={scrollToWaitlist}>Quero receber o aviso <ArrowRight /></Button>
+           <div className="container-custom grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+             <div><h1 className="max-w-4xl text-4xl font-semibold leading-[1.08] sm:text-6xl">III Simpósio Piauiense de TEA &amp; TDAH</h1><p className="mt-5 text-lg font-semibold text-primary sm:text-2xl">{PRELAUNCH_CONFIG.date} • {PRELAUNCH_CONFIG.location}</p></div>
+             <Button type="button" size="lg" onClick={scrollToWaitlist}>QUERO FAZER MINHA PRÉ-INSCRIÇÃO <ArrowRight /></Button>
           </div>
         </section>
 
         <section className="border-b px-4 py-9 sm:px-6"><div className="container-custom flex min-h-24 items-center"><EventCountdown targetIso={PRELAUNCH_CONFIG.countdownTargetIso} timezone={PRELAUNCH_CONFIG.timezone} /></div></section>
 
-        <section id="lista-de-espera" className="scroll-mt-20 bg-muted px-4 py-16 sm:px-6 sm:py-24">
-          <div className="container-custom grid gap-10 lg:grid-cols-[1fr_520px] lg:items-start"><div className="max-w-xl pt-4"><p className="text-xs font-bold uppercase tracking-widest text-primary">Lista de espera</p><h2 className="mt-3 text-3xl font-semibold leading-tight sm:text-5xl">Receba o aviso de abertura das inscrições.</h2><p className="mt-5 text-lg leading-8 text-muted-foreground">Escolha como quer saber quando as inscrições e as vendas de ingressos começarem.</p><div className="mt-8 space-y-3 text-sm"><p className="flex gap-3"><Check className="mt-0.5 size-5 text-success" /> Aviso pelo canal que você escolher</p><p className="flex gap-3"><Check className="mt-0.5 size-5 text-success" /> Consentimento claro e cancelável</p><p className="flex gap-3"><Check className="mt-0.5 size-5 text-success" /> Nenhuma mensagem será disparada agora</p></div></div><div className="rounded-md border bg-card p-5 shadow-lg sm:p-8"><InterestForm /></div></div>
+         <section id="pre-inscricao" className="scroll-mt-20 bg-muted px-4 py-16 sm:px-6 sm:py-24">
+           <div className="container-custom grid gap-10 lg:grid-cols-[1fr_520px] lg:items-start"><div className="max-w-xl pt-4"><p className="text-xs font-bold uppercase tracking-widest text-primary">Pré-inscrição</p><h2 className="mt-3 text-3xl font-semibold leading-tight sm:text-5xl">Receba o aviso de abertura das inscrições.</h2><p className="mt-5 text-lg leading-8 text-muted-foreground">Faça sua pré-inscrição para receber o aviso quando as inscrições forem abertas.</p><div className="mt-8 space-y-3 text-sm"><p className="flex gap-3"><Check className="mt-0.5 size-5 text-success" /> Aviso pelo canal que você escolher</p><p className="flex gap-3"><Check className="mt-0.5 size-5 text-success" /> Consentimento claro e cancelável</p><p className="flex gap-3"><Check className="mt-0.5 size-5 text-success" /> Pré-inscrição não é ingresso confirmado</p></div></div><div className="rounded-md border bg-card p-5 shadow-lg sm:p-8"><InterestForm /></div></div>
         </section>
 
         <section id="sobre" className="scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24"><div className="container-custom"><SectionHeading eyebrow="O encontro" title="Um encontro para aprender, compartilhar e ampliar possibilidades." copy="O III Simpósio Piauiense de TEA e TDAH aproxima conhecimento e experiências da vida real em um espaço de diálogo entre pessoas neurodivergentes, famílias, profissionais, estudantes e instituições comprometidas com a inclusão." /><div className="mt-12 grid gap-6 md:grid-cols-3">{[[BookOpen,"Conhecimento","Debates e conteúdos sobre TEA e TDAH."],[Network,"Conexões","Troca de experiências entre diferentes pessoas e áreas."],[HeartHandshake,"Compromisso social","Valorização da inclusão e das redes de apoio."]].map(([Icon,title,copy]) => <article key={String(title)} className="border-t-2 border-primary/25 pt-6"><Icon className="size-7 text-primary" /><h3 className="mt-5 text-xl font-semibold">{String(title)}</h3><p className="mt-2 leading-7 text-muted-foreground">{String(copy)}</p></article>)}</div></div></section>
