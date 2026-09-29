@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { EDITION_II_ID } from "@/config/editions";
 import { supabase } from "@/integrations/supabase/client";
 import { DataTable } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,7 @@ export default function Leads() {
     try {
       let query = supabase
         .from("leads")
-        .select("*")
+        .select("*").eq("edition_id", EDITION_II_ID)
         .order("created_at", { ascending: false });
 
       if (statusFilter !== "todos") {

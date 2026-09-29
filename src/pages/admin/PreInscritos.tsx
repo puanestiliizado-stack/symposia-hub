@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { EDITION_III_ID } from "@/config/editions";
 import { Download, Mail, MessageCircle, RefreshCw, Search, UserPlus, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -23,7 +24,7 @@ export default function PreInscritos() {
     try {
       const { data, error } = await supabase
         .from("prelaunch_interessados")
-        .select("*")
+        .select("*").eq("edition_id", EDITION_III_ID)
         .order("created_at", { ascending: false });
       if (error) throw error;
       setRecords(data ?? []);

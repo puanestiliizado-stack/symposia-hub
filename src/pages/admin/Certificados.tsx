@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { EDITION_II_ID } from "@/config/editions";
 import { supabase } from "@/integrations/supabase/client";
 import { DataTable } from "@/components/admin/DataTable";
 import { Button } from "@/components/ui/button";
@@ -93,7 +94,7 @@ export default function Certificados() {
     setLoading(true);
     try {
       const [{ data: ins, error: e1 }, { data: cs, error: e2 }] = await Promise.all([
-        supabase.from("inscritos").select("*").order("created_at", { ascending: false }),
+        supabase.from("inscritos").select("*").eq("edition_id", EDITION_II_ID).order("created_at", { ascending: false }),
         supabase.from("certificados_emitidos").select("*"),
       ]);
       if (e1) throw e1;

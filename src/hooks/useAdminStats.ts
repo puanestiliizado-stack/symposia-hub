@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { EDITION_II_ID } from "@/config/editions";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface DailyData {
@@ -64,25 +65,25 @@ export function useAdminStats(): UseAdminStatsReturn {
         leadsDailyRes,
       ] = await Promise.all([
         // Total inscritos (ALL statuses)
-        supabase.from("inscritos").select("*", { count: "exact", head: true }),
+        supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("edition_id", EDITION_II_ID),
         // Aprovados
-        supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("status_pagamento", "aprovado"),
+        supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("edition_id", EDITION_II_ID).eq("status_pagamento", "aprovado"),
         // Pendentes
-        supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("status_pagamento", "pendente"),
+        supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("edition_id", EDITION_II_ID).eq("status_pagamento", "pendente"),
         // Cancelados
-        supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("status_pagamento", "cancelado"),
+        supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("edition_id", EDITION_II_ID).eq("status_pagamento", "cancelado"),
         // Leads
-        supabase.from("leads").select("*", { count: "exact", head: true }),
+        supabase.from("leads").select("*", { count: "exact", head: true }).eq("edition_id", EDITION_II_ID),
         // Revenue: sum only approved inscritos' values
-        supabase.from("inscritos").select("valor").eq("status_pagamento", "aprovado"),
+        supabase.from("inscritos").select("valor").eq("edition_id", EDITION_II_ID).eq("status_pagamento", "aprovado"),
         // Inscrições hoje (all statuses)
-        supabase.from("inscritos").select("*", { count: "exact", head: true }).gte("created_at", today),
+        supabase.from("inscritos").select("*", { count: "exact", head: true }).eq("edition_id", EDITION_II_ID).gte("created_at", today),
         // Leads hoje
-        supabase.from("leads").select("*", { count: "exact", head: true }).gte("created_at", today),
+        supabase.from("leads").select("*", { count: "exact", head: true }).eq("edition_id", EDITION_II_ID).gte("created_at", today),
         // Daily evolution (all inscritos)
-        supabase.from("inscritos").select("created_at").gte("created_at", thirtyDaysAgoStr),
+        supabase.from("inscritos").select("created_at").eq("edition_id", EDITION_II_ID).gte("created_at", thirtyDaysAgoStr),
         // Daily leads
-        supabase.from("leads").select("created_at").gte("created_at", thirtyDaysAgoStr),
+        supabase.from("leads").select("created_at").eq("edition_id", EDITION_II_ID).gte("created_at", thirtyDaysAgoStr),
       ]);
 
       // Build daily evolution map

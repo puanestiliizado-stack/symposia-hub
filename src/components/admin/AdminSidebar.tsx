@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, UserPlus, ClipboardList, CreditCard, Tag, LogOut, X, Zap, Award } from "lucide-react";
+import { LayoutDashboard, Users, UserPlus, ClipboardList, CreditCard, Tag, LogOut, X, Zap, Award, BarChart3 } from "lucide-react";
 
 interface AdminSidebarProps {
   onLogout: () => void;
@@ -8,15 +8,31 @@ interface AdminSidebarProps {
   isOpen?: boolean;
 }
 
-const menuItems = [
-  { path: "/admin", icon: LayoutDashboard, label: "Dashboard" },
-  { path: "/admin/inscritos", icon: Users, label: "Inscritos" },
-  { path: "/admin/pre-inscritos", icon: ClipboardList, label: "Pré-inscritos" },
-  { path: "/admin/leads", icon: UserPlus, label: "Leads" },
-  { path: "/admin/pagamentos", icon: CreditCard, label: "Pagamentos" },
-  { path: "/admin/cupons", icon: Tag, label: "Cupons" },
-  { path: "/admin/oferta-relampago", icon: Zap, label: "Oferta-relâmpago" },
-  { path: "/admin/certificados", icon: Award, label: "Certificados" },
+const menuGroups = [
+  {
+    title: "III Simpósio",
+    badge: "Ativa",
+    items: [
+      { path: "/admin/iii", icon: LayoutDashboard, label: "Dashboard" },
+      { path: "/admin/iii/pre-inscritos", icon: ClipboardList, label: "Pré-inscritos" },
+      { path: "/admin/iii/inscritos", icon: Users, label: "Inscritos" },
+      { path: "/admin/iii/relatorios", icon: BarChart3, label: "Relatórios" },
+    ],
+  },
+  {
+    title: "II Simpósio",
+    badge: "Histórico",
+    items: [
+      { path: "/admin", icon: LayoutDashboard, label: "Dashboard" },
+      { path: "/admin/inscritos", icon: Users, label: "Inscritos" },
+      { path: "/admin/leads", icon: UserPlus, label: "Leads" },
+      { path: "/admin/pagamentos", icon: CreditCard, label: "Pagamentos" },
+      { path: "/admin/cupons", icon: Tag, label: "Cupons" },
+      { path: "/admin/oferta-relampago", icon: Zap, label: "Oferta-relâmpago" },
+      { path: "/admin/certificados", icon: Award, label: "Certificados" },
+      { path: "/admin/ii/relatorios", icon: BarChart3, label: "Relatórios" },
+    ],
+  },
 ];
 
 export function AdminSidebar({ onLogout, onClose, isOpen }: AdminSidebarProps) {
@@ -46,8 +62,14 @@ export function AdminSidebar({ onLogout, onClose, isOpen }: AdminSidebarProps) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 p-4 space-y-1">
-          {menuItems.map((item) => {
+        <nav className="flex-1 overflow-y-auto p-4">
+          {menuGroups.map((group) => (
+            <div key={group.title} className="space-y-1 pb-3">
+              <div className="flex items-center justify-between px-3 pb-1 pt-2">
+                <span className="text-xs font-semibold uppercase tracking-wide text-sidebar-foreground/70">{group.title}</span>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${group.badge === "Ativa" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{group.badge}</span>
+              </div>
+          {group.items.map((item) => {
             const isActive = location.pathname === item.path;
             return (
               <Link
@@ -65,6 +87,8 @@ export function AdminSidebar({ onLogout, onClose, isOpen }: AdminSidebarProps) {
               </Link>
             );
           })}
+            </div>
+          ))}
         </nav>
 
         {/* Footer */}
