@@ -26,6 +26,7 @@ const PreInscritos = lazy(() => import("./pages/admin/PreInscritos"));
 const EdicaoIII = lazy(() => import("./pages/admin/EdicaoIII"));
 const InscritosIII = lazy(() => import("./pages/admin/InscritosIII"));
 const RelatoriosEdicao = lazy(() => import("./pages/admin/RelatoriosEdicao"));
+const SugestoesIII = lazy(() => import("./pages/admin/SugestoesIII"));
 const Leads = lazy(() => import("./pages/admin/Leads"));
 const Pagamentos = lazy(() => import("./pages/admin/Pagamentos"));
 const Cupons = lazy(() => import("./pages/admin/Cupons"));
@@ -71,6 +72,7 @@ const App = () => (
               <Route path="pre-inscritos" element={<Navigate to="/admin/iii/pre-inscritos" replace />} />
               <Route path="iii" element={<EdicaoIII />} />
               <Route path="iii/pre-inscritos" element={<PreInscritos />} />
+              <Route path="iii/sugestoes" element={<SugestoesIII />} />
               <Route path="iii/inscritos" element={<InscritosIII />} />
               <Route path="iii/relatorios" element={<RelatoriosEdicao edicao="iii" />} />
               <Route path="ii/relatorios" element={<RelatoriosEdicao edicao="ii" />} />
