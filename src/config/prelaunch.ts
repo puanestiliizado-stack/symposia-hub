@@ -15,6 +15,8 @@ export const PRELAUNCH_CONFIG = {
   supportWhatsapp: "https://wa.me/5586999077363",
   institutionalPhone: "(86) 9 8193-7107",
   institutionalWhatsapp: "https://wa.me/5586981937107",
+  partnershipPhone: "(86) 99504-0587",
+  partnershipWhatsapp: "https://wa.me/5586995040587",
   instagram: "https://www.instagram.com/simposio_tea_tdah/",
   privacyHref: "#privacidade",
   consentVersion: "prelancamento-v1-2026-09",
