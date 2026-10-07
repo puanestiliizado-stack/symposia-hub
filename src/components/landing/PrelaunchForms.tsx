@@ -44,6 +44,7 @@ export function BenefitNotice({ remaining, failed }: { remaining: number | null;
 export function InterestForm() {
   const benefit = useBenefitRemaining();
   const [result, setResult] = useState<"created" | "duplicate" | null>(null);
+  const [granted, setGranted] = useState<boolean | null>(null);
   const [form, setForm] = useState({ primeiro_nome: "", canal: "whatsapp" as "whatsapp" | "email", email: "", whatsapp: "", cidade_uf: "", consentimento: false, website: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -74,7 +75,7 @@ export function InterestForm() {
       if (error || data?.error) throw new Error(data?.error || "Não foi possível registrar sua pré-inscrição agora. Seus dados continuam no formulário; tente novamente.");
       if (data?.status === "duplicate") { setResult("duplicate"); setSuccess(true); return; }
       if (data?.status !== "created") throw new Error("Não foi possível confirmar sua pré-inscrição. Tente novamente.");
-      setResult("created"); setSuccess(true);
+      setGranted(typeof data?.beneficio === "boolean" ? data.beneficio : null); setResult("created"); setSuccess(true);
       trackPrelaunchEvent("prelaunch_interest_saved", true);
       benefit.refresh();
     } catch (error) {
@@ -83,7 +84,7 @@ export function InterestForm() {
   };
 
   if (success && result === "duplicate") return <div role="status" className="rounded-md border bg-muted p-6"><p className="font-semibold">Recebemos seu envio.</p><p className="mt-1 text-sm text-muted-foreground">Se estes contatos já constarem na pré-inscrição, nenhum dado foi alterado. Em caso de dúvida, fale com o suporte pelo WhatsApp.</p></div>;
-  if (success) return <div role="status" className="space-y-3 rounded-md border border-success/30 bg-success/10 p-6 text-success"><CheckCircle2 className="size-7" /><p className="font-semibold">Pronto! Sua pré-inscrição foi registrada.</p><p className="text-sm">Você receberá o aviso pelo canal escolhido quando a organização divulgar a abertura.</p><BenefitNotice {...benefit} /></div>;
+  if (success) return <div role="status" className="space-y-3 rounded-md border border-success/30 bg-success/10 p-6 text-success"><CheckCircle2 className="size-7" /><p className="font-semibold">Pronto! Sua pré-inscrição foi registrada.</p><p className="text-sm">Você receberá o aviso pelo canal escolhido quando a organização divulgar a abertura.</p>{granted === true && <p className="rounded-md border border-primary/30 bg-primary/5 p-3 text-sm font-medium text-foreground">Seu cadastro está entre os 100 primeiros: benefício de 15% registrado para o lançamento das inscrições.</p>}{granted === false && <p className="text-sm text-muted-foreground">Os 100 benefícios de 15% já foram atribuídos. Você receberá normalmente o aviso de abertura.</p>}</div>;
 
   return (
     <form onSubmit={submit} onFocus={markStarted} className="space-y-5" noValidate aria-busy={loading}>
