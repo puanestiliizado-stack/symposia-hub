@@ -15,6 +15,13 @@
       "when": 1790724221135,
       "tag": "0001_event_editions_separar_ii_iii",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791352765230,
+      "tag": "0002_prelaunch_both_contacts_and_benefit",
+      "breakpoints": true
     }
   ]
 }
