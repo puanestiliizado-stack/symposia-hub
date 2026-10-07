@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
-type PreInscrito = Tables<"prelaunch_interessados"> & { prelaunch_beneficio_ledger?: { posicao: number; desconto_percentual: number }[] | null };
-const benefitLabel = (r: PreInscrito) => { const b = r.prelaunch_beneficio_ledger?.[0]; return b ? `#${b.posicao} • ${Number(b.desconto_percentual)}%` : "Sem benefício"; };
+type PreInscrito = Tables<"prelaunch_interessados"> & { prelaunch_beneficio_ledger?: { posicao: number; desconto_percentual: number } | { posicao: number; desconto_percentual: number }[] | null };
+const benefitLabel = (r: PreInscrito) => { const raw = r.prelaunch_beneficio_ledger; const b = Array.isArray(raw) ? raw[0] : raw; return b ? `#${b.posicao} • ${Number(b.desconto_percentual)}%` : "Sem benefício"; };
 type CanalFilter = "todos" | "whatsapp" | "email";
 
 const csvCell = (value: string | null) => `"${(value ?? "").replace(/"/g, '""')}"`;
@@ -28,7 +28,7 @@ export default function PreInscritos() {
         .select("*, prelaunch_beneficio_ledger(posicao, desconto_percentual)").eq("edition_id", EDITION_III_ID)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      setRecords((data ?? []) as PreInscrito[]);
+      setRecords((data ?? []) as unknown as PreInscrito[]);
     } catch (error) {
       console.error("Erro ao carregar pré-inscritos:", error);
       toast.error("Não foi possível carregar os pré-inscritos.");
