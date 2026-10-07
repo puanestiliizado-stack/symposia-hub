@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
-type PreInscrito = Tables<"prelaunch_interessados">;
+type PreInscrito = Tables<"prelaunch_interessados"> & { prelaunch_beneficio_ledger?: { posicao: number; desconto_percentual: number } | { posicao: number; desconto_percentual: number }[] | null };
+const benefitLabel = (r: PreInscrito) => { const raw = r.prelaunch_beneficio_ledger; const b = Array.isArray(raw) ? raw[0] : raw; return b ? `#${b.posicao} • ${Number(b.desconto_percentual)}%` : "Sem benefício"; };
 type CanalFilter = "todos" | "whatsapp" | "email";
 
 const csvCell = (value: string | null) => `"${(value ?? "").replace(/"/g, '""')}"`;
@@ -24,10 +25,10 @@ export default function PreInscritos() {
     try {
       const { data, error } = await supabase
         .from("prelaunch_interessados")
-        .select("*").eq("edition_id", EDITION_III_ID)
+        .select("*, prelaunch_beneficio_ledger(posicao, desconto_percentual)").eq("edition_id", EDITION_III_ID)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      setRecords(data ?? []);
+      setRecords((data ?? []) as unknown as PreInscrito[]);
     } catch (error) {
       console.error("Erro ao carregar pré-inscritos:", error);
       toast.error("Não foi possível carregar os pré-inscritos.");
@@ -62,13 +63,13 @@ export default function PreInscritos() {
       toast.error("Nenhum pré-inscrito para exportar.");
       return;
     }
-    const headers = ["Primeiro nome", "Contato", "Canal", "Cidade/UF", "UTM Source", "UTM Campaign", "Data"];
+    const headers = ["Primeiro nome", "Contato", "Canal", "Cidade/UF", "UTM Source", "UTM Campaign", "Data", "Benefício"];
     const rows = filtered.map((record) => [
       csvCell(record.primeiro_nome),
       csvCell(record.canal === "whatsapp" ? record.whatsapp : record.email),
       csvCell(record.canal === "whatsapp" ? "WhatsApp" : "E-mail"),
       csvCell(record.cidade_uf), csvCell(record.utm_source), csvCell(record.utm_campaign),
-      csvCell(new Date(record.created_at).toLocaleString("pt-BR")),
+      csvCell(new Date(record.created_at).toLocaleString("pt-BR")), csvCell(benefitLabel(record)),
     ]);
     const blob = new Blob(["\ufeff" + [headers, ...rows].map((row) => row.join(";")).join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -107,9 +108,9 @@ export default function PreInscritos() {
 
         {loading ? <div className="py-12 text-center text-sm text-muted-foreground">Carregando pré-inscritos...</div> : filtered.length === 0 ? <div className="py-12 text-center"><p className="font-medium">Nenhum pré-inscrito encontrado</p><p className="mt-1 text-sm text-muted-foreground">Ajuste a busca ou o filtro para consultar outros registros.</p></div> : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[900px] text-sm">
-              <thead><tr className="border-b text-left text-muted-foreground">{["Primeiro nome", "Contato", "Canal", "Cidade/UF", "UTM source", "UTM campaign", "Data"].map((label) => <th key={label} className="px-3 py-3 font-medium">{label}</th>)}</tr></thead>
-              <tbody>{filtered.map((record) => { const contact = record.canal === "whatsapp" ? record.whatsapp : record.email; return <tr key={record.id} className="border-b last:border-0"><td className="px-3 py-3 font-medium">{record.primeiro_nome}</td><td className="px-3 py-3">{contact || "—"}</td><td className="px-3 py-3">{record.canal === "whatsapp" ? "WhatsApp" : "E-mail"}</td><td className="px-3 py-3">{record.cidade_uf || "—"}</td><td className="px-3 py-3">{record.utm_source || "—"}</td><td className="px-3 py-3">{record.utm_campaign || "—"}</td><td className="whitespace-nowrap px-3 py-3">{new Date(record.created_at).toLocaleString("pt-BR")}</td></tr>; })}</tbody>
+            <table className="w-full min-w-[1000px] text-sm">
+              <thead><tr className="border-b text-left text-muted-foreground">{["Primeiro nome", "Contato", "Canal", "Cidade/UF", "UTM source", "UTM campaign", "Data", "Benefício"].map((label) => <th key={label} className="px-3 py-3 font-medium">{label}</th>)}</tr></thead>
+              <tbody>{filtered.map((record) => { const contact = record.canal === "whatsapp" ? record.whatsapp : record.email; return <tr key={record.id} className="border-b last:border-0"><td className="px-3 py-3 font-medium">{record.primeiro_nome}</td><td className="px-3 py-3">{contact || "—"}</td><td className="px-3 py-3">{record.canal === "whatsapp" ? "WhatsApp" : "E-mail"}</td><td className="px-3 py-3">{record.cidade_uf || "—"}</td><td className="px-3 py-3">{record.utm_source || "—"}</td><td className="px-3 py-3">{record.utm_campaign || "—"}</td><td className="whitespace-nowrap px-3 py-3">{new Date(record.created_at).toLocaleString("pt-BR")}</td><td className="whitespace-nowrap px-3 py-3">{benefitLabel(record)}</td></tr>; })}</tbody>
             </table>
           </div>
         )}

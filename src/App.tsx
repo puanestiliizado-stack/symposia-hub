@@ -14,6 +14,7 @@ const ObrigadoPagamento = lazy(() => import("./pages/ObrigadoPagamento"));
 const PagamentoAprovado = lazy(() => import("./pages/PagamentoAprovado"));
 const PagamentoRecusado = lazy(() => import("./pages/PagamentoRecusado"));
 const Noticias = lazy(() => import("./pages/Noticias"));
+const Politicas = lazy(() => import("./pages/Politicas"));
 const AuthLogin = lazy(() => import("./pages/auth/Login"));
 const AuthCadastro = lazy(() => import("./pages/auth/Cadastro"));
 const EsqueciSenha = lazy(() => import("./pages/auth/EsqueciSenha"));
@@ -54,6 +55,7 @@ const App = () => (
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/politicas/:slug" element={<Politicas />} />
             <Route path="/noticias" element={<Noticias />} />
             <Route path="/checkout/:inscritoId" element={<Checkout />} />
             <Route path="/verificar/:token" element={<VerificarCertificado />} />

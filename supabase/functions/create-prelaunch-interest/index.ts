@@ -78,7 +78,7 @@ serve(async (req) => {
     if (result.status === "duplicate") {
       return new Response(JSON.stringify({ status: "duplicate" }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-    return new Response(JSON.stringify({ success: true, status: "created" }), { status: 201, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ success: true, status: "created", beneficio: result.beneficio === true }), { status: 201, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (error) {
     console.error("create-prelaunch-interest", error instanceof Error ? error.message : "unknown");
     return new Response(JSON.stringify({ error: "Não foi possível registrar seu interesse agora. Tente novamente." }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
