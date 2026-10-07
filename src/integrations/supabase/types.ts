@@ -338,6 +338,48 @@ export type Database = {
           },
         ]
       }
+      prelaunch_beneficio_ledger: {
+        Row: {
+          atribuido_em: string
+          desconto_percentual: number
+          edition_id: string
+          id: string
+          interessado_id: string
+          posicao: number
+        }
+        Insert: {
+          atribuido_em?: string
+          desconto_percentual?: number
+          edition_id: string
+          id?: string
+          interessado_id: string
+          posicao: number
+        }
+        Update: {
+          atribuido_em?: string
+          desconto_percentual?: number
+          edition_id?: string
+          id?: string
+          interessado_id?: string
+          posicao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prelaunch_beneficio_ledger_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "event_editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prelaunch_beneficio_ledger_interessado_id_fkey"
+            columns: ["interessado_id"]
+            isOneToOne: true
+            referencedRelation: "prelaunch_interessados"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       prelaunch_interessados: {
         Row: {
           canal: string
@@ -532,6 +574,27 @@ export type Database = {
       }
       increment_cupom_uso: { Args: { cupom_id: string }; Returns: undefined }
       is_admin: { Args: { _user_id?: string }; Returns: boolean }
+      prelaunch_beneficio_restante: {
+        Args: { p_edition_id: string }
+        Returns: number
+      }
+      register_prelaunch_interest: {
+        Args: {
+          p_canal: string
+          p_cidade_uf: string
+          p_consentimento_versao: string
+          p_edition_id: string
+          p_email: string
+          p_primeiro_nome: string
+          p_utm_campaign: string
+          p_utm_content: string
+          p_utm_medium: string
+          p_utm_source: string
+          p_utm_term: string
+          p_whatsapp: string
+        }
+        Returns: Json
+      }
       validate_cupom: {
         Args: { p_codigo: string; p_tipo_ingresso: string }
         Returns: Json
