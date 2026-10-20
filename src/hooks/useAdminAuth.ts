@@ -62,6 +62,7 @@ export function useAdminAuth(): UseAdminAuthReturn {
           navigate("/admin/login", { replace: true });
         } else {
           // Do not call auth methods inside the auth event callback.
+          verification++;
           setUser(null);
           setLoading(true);
           setTimeout(() => { if (active) void checkAuth(); }, 0);
