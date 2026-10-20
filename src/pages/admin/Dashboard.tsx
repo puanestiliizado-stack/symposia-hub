@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Outlet, useLocation, Link } from "react-router-dom";
+import { Outlet, useLocation, Link, Navigate } from "react-router-dom";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useAdminStats } from "@/hooks/useAdminStats";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
@@ -241,6 +241,8 @@ export default function AdminDashboard() {
 
   const isMainDashboard = location.pathname === "/admin";
 
+  if (!user) return <Navigate to="/admin/login" replace />;
+
   return (
     <div className="min-h-screen bg-muted/30 flex">
       <AdminSidebar
@@ -254,7 +256,7 @@ export default function AdminDashboard() {
           onMenuClick={() => setSidebarOpen(true)}
         />
         <main className="flex-1 p-4 md:p-6">
-          {isMainDashboard ? <DashboardContent /> : <Outlet />}
+          {isMainDashboard ? <DashboardContent /> : <Outlet context={{ user }} />}
         </main>
       </div>
       {sidebarOpen && (

@@ -1,5 +1,11 @@
 # Roadmap — Pré-lançamento e Pré-inscritos
 
+## Configurações administrativas
+- [ ] Confirmar RLS, privilégios reais e autoridade responsável: bloqueado pela indisponibilidade da conexão de consulta, após duas tentativas
+- [x] Adicionar Configurações protegida e reutilizar alteração de senha
+- [x] Validar redirecionamento e recarga de visitante em 390px/1280px, quatro testes de autorização e compilação automática
+- [ ] Validar Configurações com sessão administrativa e usuário comum reais: emissão da sessão bloqueada pela mesma indisponibilidade; teste visual isolado não concluído
+
 - [x] Adaptar a página inicial ao pré-lançamento
 - [x] Reutilizar os formulários existentes sem alterar integrações
 - [x] Preparar vídeo, galeria, piano e contagem regressiva configuráveis

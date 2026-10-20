@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, UserPlus, ClipboardList, CreditCard, Tag, LogOut, X, Zap, Award, BarChart3, Lightbulb } from "lucide-react";
+import { LayoutDashboard, Users, UserPlus, ClipboardList, CreditCard, Tag, LogOut, X, Zap, Award, BarChart3, Lightbulb, Settings } from "lucide-react";
 
 interface AdminSidebarProps {
   onLogout: () => void;
@@ -94,6 +94,12 @@ export function AdminSidebar({ onLogout, onClose, isOpen }: AdminSidebarProps) {
 
         {/* Footer */}
         <div className="p-4 border-t border-sidebar-border">
+          <Button variant="ghost" className={`w-full justify-start mb-1 ${location.pathname === "/admin/configuracoes" ? "bg-primary text-primary-foreground" : "text-sidebar-foreground"}`} asChild>
+            <Link to="/admin/configuracoes" onClick={onClose} aria-current={location.pathname === "/admin/configuracoes" ? "page" : undefined}>
+              <Settings className="w-5 h-5 mr-3" />
+              Configurações
+            </Link>
+          </Button>
           <Button
             variant="ghost"
             className="w-full justify-start text-sidebar-foreground hover:text-destructive hover:bg-destructive/10"
