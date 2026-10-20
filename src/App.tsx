@@ -22,6 +22,7 @@ const RedefinirSenha = lazy(() => import("./pages/auth/RedefinirSenha"));
 const MinhaArea = lazy(() => import("./pages/MinhaArea"));
 const AdminLogin = lazy(() => import("./pages/admin/Login"));
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
+const Configuracoes = lazy(() => import("./pages/admin/Configuracoes"));
 const Inscritos = lazy(() => import("./pages/admin/Inscritos"));
 const PreInscritos = lazy(() => import("./pages/admin/PreInscritos"));
 const EdicaoIII = lazy(() => import("./pages/admin/EdicaoIII"));
@@ -70,6 +71,7 @@ const App = () => (
             <Route path="/minha-area" element={<MinhaArea />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />}>
+              <Route path="configuracoes" element={<Configuracoes />} />
               <Route path="inscritos" element={<Inscritos />} />
               <Route path="pre-inscritos" element={<Navigate to="/admin/iii/pre-inscritos" replace />} />
               <Route path="iii" element={<EdicaoIII />} />

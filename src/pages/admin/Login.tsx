@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Loader2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { isAdminAccessGranted } from "@/lib/adminAccess";
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("");
@@ -20,14 +21,12 @@ export default function AdminLogin() {
   const { toast } = useToast();
 
   const checkAdminAndNavigate = async (userId: string) => {
-    const { data: roleData } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .single();
+    const { data: roleData, error: roleError } = await supabase.rpc("has_role", {
+      _user_id: userId,
+      _role: "admin",
+    });
 
-    if (!roleData) {
+    if (!isAdminAccessGranted(userId, roleData, roleError)) {
       await supabase.auth.signOut();
       throw new Error("Acesso não autorizado");
     }
