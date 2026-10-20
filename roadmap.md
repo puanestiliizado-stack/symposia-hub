@@ -1,5 +1,10 @@
 # Roadmap — Pré-lançamento e Pré-inscritos
 
+## Configurações administrativas
+- [ ] Auditar acesso e permissões reais (consulta atualmente indisponível)
+- [ ] Adicionar Configurações protegida e reutilizar alteração de senha
+- [ ] Validar rotas, bloqueio de visitantes e registrar limitações
+
 - [x] Adaptar a página inicial ao pré-lançamento
 - [x] Reutilizar os formulários existentes sem alterar integrações
 - [x] Preparar vídeo, galeria, piano e contagem regressiva configuráveis
