@@ -32,6 +32,13 @@ Deno.serve(makeHandler({
    if(inviteError||!data.user)throw new Error('O serviço de autenticação não aceitou o envio do convite. Nenhum acesso foi concedido.');
    return {id:`auth-invite:${data.user.id}`,newAccount:true};
   }
+  const {data:pendingAccount,error:accountError}=await db.rpc('admin_invite_account_pending',{p_email:email});
+  if(accountError)throw new Error('Não foi possível verificar a confirmação da conta.');
+  if(pendingAccount) {
+   const {data,error:inviteError}=await db.auth.admin.inviteUserByEmail(email,{redirectTo:link});
+   if(inviteError||!data.user)throw new Error('O serviço de autenticação não aceitou o reenvio. Nenhum acesso foi concedido.');
+   return {id:`auth-invite:${data.user.id}`,newAccount:true};
+  }
   const response=await fetch(`${base}/emails`,{method:'POST',headers:{...headers(),'Idempotency-Key':idempotency},body:JSON.stringify({from:'Simpósio Hub <contato@simposio-piteaetdah.com.br>',to:[email],subject:'Convite para administrar o Simpósio Hub',html:`<p>Você recebeu um convite para administrar as edições II e III do Simpósio Hub, incluindo dados de participantes, pagamentos e certificados.</p><p>O acesso só será concedido após sua aceitação explícita com o e-mail confirmado. O convite expira em sete dias.</p><p><a href="${link}">Revisar e aceitar convite</a></p><p>Se não reconhece este convite, ignore esta mensagem.</p>`})});
   const text=await response.text();
   if(!response.ok)throw new Error(`O Resend recusou o envio (${response.status}). Nenhum acesso foi concedido.`);
