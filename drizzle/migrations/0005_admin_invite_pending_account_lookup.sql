@@ -1,0 +1,3 @@
+CREATE OR REPLACE FUNCTION public.admin_invite_account_pending(p_email text) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=public,pg_temp AS $$ SELECT EXISTS(SELECT 1 FROM auth.users WHERE lower(email)=lower(btrim(p_email)) AND email_confirmed_at IS NULL AND invited_at IS NOT NULL); $$;
+REVOKE ALL ON FUNCTION public.admin_invite_account_pending(text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_invite_account_pending(text) TO service_role;

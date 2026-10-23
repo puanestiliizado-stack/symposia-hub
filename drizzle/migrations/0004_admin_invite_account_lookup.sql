@@ -1,0 +1,3 @@
+CREATE OR REPLACE FUNCTION public.admin_invite_account_exists(p_email text) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=public,pg_temp AS $$ SELECT EXISTS(SELECT 1 FROM auth.users WHERE lower(email)=lower(btrim(p_email))); $$;
+REVOKE ALL ON FUNCTION public.admin_invite_account_exists(text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_invite_account_exists(text) TO service_role;

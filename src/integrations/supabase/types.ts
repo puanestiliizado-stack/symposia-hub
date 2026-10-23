@@ -10,10 +10,97 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
+      admin_invitation_audit: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: Json
+          id: string
+          invitation_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details?: Json
+          id?: string
+          invitation_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          invitation_id?: string | null
+        }
+        Relationships: []
+      }
+      admin_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          attempts: number
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string
+          last_attempt_at: string
+          new_account: boolean
+          provider_id: string | null
+          status: string
+          token_hash: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          attempts?: number
+          created_at?: string
+          email: string
+          expires_at?: string
+          id: string
+          invited_by: string
+          last_attempt_at?: string
+          new_account?: boolean
+          provider_id?: string | null
+          status?: string
+          token_hash: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          attempts?: number
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string
+          last_attempt_at?: string
+          new_account?: boolean
+          provider_id?: string | null
+          status?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
+      admin_invite_mutex: {
+        Row: {
+          id: boolean
+        }
+        Insert: {
+          id?: boolean
+        }
+        Update: {
+          id?: boolean
+        }
+        Relationships: []
+      }
       certificados_emitidos: {
         Row: {
           certificate_token: string
@@ -560,6 +647,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_invite_account_exists: {
+        Args: { p_email: string }
+        Returns: boolean
+      }
+      admin_invite_account_pending: {
+        Args: { p_email: string }
+        Returns: boolean
+      }
+      admin_invite_command: {
+        Args: { p_action: string; p_actor: string; p_data?: Json }
+        Returns: Json
+      }
       confirmar_pagamento_inscrito: {
         Args: { p_inscrito_id: string }
         Returns: Json

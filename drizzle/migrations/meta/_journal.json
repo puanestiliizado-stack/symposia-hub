@@ -22,6 +22,34 @@
       "when": 1791352765230,
       "tag": "0002_prelaunch_both_contacts_and_benefit",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792776969770,
+      "tag": "0003_secure_admin_invitations",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792777017174,
+      "tag": "0004_admin_invite_account_lookup",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792777309671,
+      "tag": "0005_admin_invite_pending_account_lookup",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792777382248,
+      "tag": "0006_restrict_admin_invitation_grants",
+      "breakpoints": true
     }
   ]
 }

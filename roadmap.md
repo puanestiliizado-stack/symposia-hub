@@ -1,12 +1,21 @@
+## Convites seguros — rodada atual
+- [x] Auditar RLS/grants reais; domínio de retorno permitido; Resend retorna 401 restricted_api_key na consulta de domínios
+- [x] Implementar convites privados, aceitação e proteção serializada do último administrador; migrations 0003/0004/0005/0006 aplicadas; grants públicos removidos explicitamente
+- [x] Integrar Configurações e página de aceitação; função admin-invitations implantada
+- [x] Testar sem envio real: 14 testes Deno + 11 Bun aprovados; HTTP visitante 401 e usuário comum real 403; OPTIONS implantado 200 com CORS; mobile sem overflow e compilação automática OK
+- [ ] Desbloquear envio: credencial Resend atual permite somente envio e não verificação do domínio; conexão workspace existente sem acesso para este usuário
+- [ ] Validar aceitação/autenticação de conta nova e listagem com sessão admin real: sessão --self pertence a usuário comum; nenhum convite real enviado
+- [ ] Executar teste transacional/concorrência PostgreSQL: conexão sandbox_exec não possui acesso a auth nem à função privilegiada; modelo isolado passou, transação foi abortada/revertida
+
 # Roadmap — Pré-lançamento e Pré-inscritos
 
 ## Configurações administrativas
-- [x] Preparar e-mail indicado em Configurações sem convite ou atribuição e explicar os passos de desbloqueio seguro
-- [ ] Habilitar gestão por gestor existente: consulta e emissão de sessão indisponíveis; autorização, auditoria e proteção do último admin ainda não verificadas
-- [ ] Confirmar RLS, privilégios reais e autoridade responsável: bloqueado pela indisponibilidade da conexão de consulta, após duas tentativas
+- [x] Substituir e-mail fixo por campo editável vazio; nenhum convite ou atribuição nesta rodada
+- [x] Implementar gestão com autorização atual no servidor, auditoria e proteção do último admin; envio condicionado ao provedor verificado
+- [x] Confirmar RLS e privilégios reais: dois administradores preservados; mutação direta de roles e execução pública da função bloqueadas
 - [x] Adicionar Configurações protegida e reutilizar alteração de senha
 - [x] Validar redirecionamento e recarga de visitante em 390px/1280px, quatro testes de autorização e compilação automática
-- [ ] Validar Configurações com sessão administrativa e usuário comum reais: emissão da sessão bloqueada pela mesma indisponibilidade; teste visual isolado não concluído
+- [ ] Validar Configurações com sessão administrativa: usuário comum real negado; sessão administrativa não disponível nesta rodada
 
 - [x] Adaptar a página inicial ao pré-lançamento
 - [x] Reutilizar os formulários existentes sem alterar integrações

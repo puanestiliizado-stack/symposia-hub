@@ -1,13 +1,41 @@
 import { useOutletContext } from "react-router-dom";
+import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { ShieldCheck, LockKeyhole } from "lucide-react";
+import { ShieldCheck, RefreshCw, Mail, X } from "lucide-react";
 import { ChangePasswordButton } from "@/components/admin/ChangePasswordButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { invitationRequest, type InvitationList } from "@/lib/adminInvitations";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 
 export default function Configuracoes() {
   const { user } = useOutletContext<{ user: User }>();
+  const [list, setList] = useState<InvitationList | null>(null);
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [operation, setOperation] = useState<{action:"send"|"resend"|"cancel";email:string;id?:string;requestId?:string}|null>(null);
+  const refresh = async () => {
+    setLoading(true); setError(""); setList(null);
+    try { setList(await invitationRequest<InvitationList>({action:"list"})); }
+    catch(e) { setError(e instanceof Error ? e.message : "Não foi possível consultar os administradores."); }
+    finally { setLoading(false); }
+  };
+  useEffect(() => { void refresh(); }, []);
+  const execute = async () => {
+    if (!operation) return;
+    setLoading(true); setError("");
+    try {
+      const result = await invitationRequest<{sent?:boolean;status:string;idempotent?:boolean}>({...operation,confirmed:true});
+      if (result.sent) { toast.success("O provedor aceitou o envio. O acesso depende da aceitação do destinatário."); setEmail(""); }
+      else if (operation.action==="cancel") toast.success("Convite cancelado; nenhum acesso foi concedido.");
+      else toast.info("Solicitação já registrada. Confira o estado na lista; nenhum novo envio foi confirmado.");
+      setOperation(null); await refresh();
+    } catch(e) { setError(e instanceof Error ? e.message : "Não foi possível concluir."); setOperation(null); }
+    finally { setLoading(false); }
+  };
 
   return (
     <div className="max-w-4xl space-y-8">
@@ -27,50 +55,28 @@ export default function Configuracoes() {
       </section>
       <section aria-labelledby="administradores" className="space-y-4">
         <h3 id="administradores" className="text-lg font-semibold">Administradores</h3>
-        <div className="flex items-start gap-3 border-y py-4">
-          <ShieldCheck className="h-5 w-5 shrink-0 text-primary mt-0.5" />
-          <div className="min-w-0">
-            <p className="font-medium break-all">{user.email || "Sua conta"}</p>
-            <p className="text-sm text-muted-foreground">Seu acesso de administrador foi verificado nesta sessão.</p>
-          </div>
-        </div>
-        <div className="flex gap-3 bg-muted/50 p-4 rounded-md" role="status">
-          <LockKeyhole className="h-5 w-5 shrink-0 text-muted-foreground mt-0.5" />
-          <div className="space-y-2 text-sm">
-            <p className="font-semibold">Gestão de administradores aguardando configuração segura</p>
-            <p className="text-muted-foreground">A consulta às permissões está indisponível. Não foi possível verificar se o e-mail indicado já tem conta, se possui acesso administrativo ou quem está autorizado a concedê-lo.</p>
-            <p className="text-muted-foreground">Nenhum convite foi enviado e nenhum acesso foi concedido. Ser membro do workspace Lovable não comprova acesso de administrador ao Simpósio Hub.</p>
-          </div>
-        </div>
-        <div className="space-y-3 border-y py-4" aria-labelledby="adicionar-administrador">
-          <h4 id="adicionar-administrador" className="font-semibold">Adicionar administrador</h4>
-          <div className="space-y-2 max-w-md">
-            <Label htmlFor="novo-administrador-email">E-mail indicado</Label>
-            <Input
-              id="novo-administrador-email"
-              type="email"
-              value="irannunes98@gmail.com"
-              readOnly
-              autoComplete="off"
-              aria-describedby="gestao-admin-bloqueada"
-            />
-            <p id="gestao-admin-bloqueada" className="text-sm text-muted-foreground">O e-mail está apenas preenchido nesta tela; isso não cria conta nem atribui permissões.</p>
-          </div>
-          <Button disabled aria-describedby="gestao-admin-bloqueada">
-            <LockKeyhole className="h-4 w-4 mr-2" />
-            Atribuição de acesso indisponível
-          </Button>
-        </div>
-        <div className="space-y-3 text-sm">
-          <h4 className="font-semibold">Como concluir com segurança</h4>
-          <ol className="list-decimal pl-5 space-y-2 text-muted-foreground">
-            <li>Um administrador já autorizado no Simpósio Hub deve entrar pela página de login administrativo e acessar Configurações. Não use a conta do workspace como comprovação.</li>
-            <li>Com a conexão restabelecida, validar no servidor a sessão desse administrador e sua permissão real para conceder acesso. Essa verificação ainda está pendente.</li>
-            <li>Antes de habilitar a ação, confirmar a conta do destinatário e implementar registro de alterações, proteção do último administrador e confirmação explícita. Para conta inexistente, preparar um convite seguro sem criar senha.</li>
-            <li>Somente após essas verificações, o gestor autorizado poderá confirmar a concessão ao e-mail indicado. O botão permanecerá bloqueado até a implementação e validação desse fluxo.</li>
-          </ol>
-        </div>
+        <Button variant="outline" size="sm" onClick={()=>void refresh()} disabled={loading}><RefreshCw className="w-4 h-4 mr-2"/>Atualizar</Button>
+        {loading&&<p role="status">Consultando...</p>}
+        {error&&<p role="alert" className="text-destructive break-words">{error}</p>}
+        {list?.admins.map(admin=><div key={admin.id} className="flex gap-3 border-b py-3"><ShieldCheck className="h-5 w-5 text-primary shrink-0"/><p className="break-all min-w-0">{admin.email}{admin.id===user.id?" (você)":""}</p></div>)}
+        {list&&!list.mail.ready&&<p role="status" className="bg-muted p-4 rounded-md text-sm">{list.mail.reason} A consulta e o cancelamento permanecem disponíveis.</p>}
+        <form className="space-y-3 border-y py-4" onSubmit={e=>{e.preventDefault();setOperation({action:"send",email:email.trim().toLowerCase(),requestId:crypto.randomUUID()});}}>
+          <h4 className="font-semibold">Convidar administrador</h4>
+          <Label htmlFor="novo-administrador-email">E-mail do destinatário</Label>
+          <Input id="novo-administrador-email" type="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} autoComplete="off" className="max-w-md" aria-describedby="invite-help"/>
+          <p id="invite-help" className="text-sm text-muted-foreground">O envio não concede acesso. O destinatário deve confirmar o e-mail e aceitar o convite, válido por sete dias.</p>
+          <Button type="submit" disabled={loading||!list?.mail.ready}><Mail className="w-4 h-4 mr-2"/>Revisar convite</Button>
+        </form>
+        <h4 className="font-semibold">Convites</h4>
+        {list?.invitations.length===0&&<p className="text-muted-foreground">Nenhum convite registrado.</p>}
+        {list?.invitations.map(invite=><div key={invite.id} className="border-b py-4 flex flex-col sm:flex-row justify-between gap-3">
+          <div className="min-w-0"><p className="font-medium break-all">{invite.email}</p><p className="text-sm text-muted-foreground">{{pending:"Pendente",sending:"Envio em processamento",failed:"Falha no envio",cancelled:"Cancelado",accepted:"Aceito",expired:"Expirado"}[invite.status]||invite.status} • {invite.attempts} tentativa(s)</p><p className="text-sm text-muted-foreground">Validade: {new Date(invite.expires_at).toLocaleString("pt-BR")}</p><p className="text-sm text-muted-foreground break-all">Convidado por: {list.admins.find(a=>a.id===invite.invited_by)?.email||"Administrador registrado na auditoria"}</p></div>
+          <div className="flex gap-2 shrink-0">{["pending","failed"].includes(invite.status)&&<Button variant="outline" size="sm" disabled={loading||!list.mail.ready||invite.attempts>=5} onClick={()=>setOperation({action:"resend",id:invite.id,email:invite.email})}>Reenviar</Button>}{["pending","failed","sending"].includes(invite.status)&&<Button variant="outline" size="sm" disabled={loading} onClick={()=>setOperation({action:"cancel",id:invite.id,email:invite.email})}><X className="w-4 h-4 mr-1"/>Cancelar</Button>}</div>
+        </div>)}
       </section>
+      <AlertDialog open={Boolean(operation)} onOpenChange={open=>{if(!open&&!loading)setOperation(null);}}>
+        <AlertDialogContent className="max-h-[85vh] overflow-y-auto"><AlertDialogHeader><AlertDialogTitle>{operation?.action==="cancel"?"Cancelar convite?":"Confirmar convite administrativo?"}</AlertDialogTitle><AlertDialogDescription className="break-words">{operation?.email}. {operation?.action==="cancel"?"O link deixará de permitir a aceitação. Nenhum acesso atual será revogado.":"Após aceitar, esta pessoa terá acesso administrativo completo às edições II e III, dados de participantes, pagamentos e certificados, e poderá convidar outros administradores."}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={loading}>Voltar</AlertDialogCancel><AlertDialogAction disabled={loading} onClick={e=>{e.preventDefault();void execute();}}>{loading?"Processando...":operation?.action==="cancel"?"Confirmar cancelamento":"Confirmar envio"}</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
