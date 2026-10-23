@@ -4,7 +4,7 @@ import { makeHandler } from './handler.ts';
 const id='11111111-1111-4111-8111-111111111111';
 function setup(overrides:Partial<DeliveryOptions>={}){
  const calls:string[]=[];
- const adapter=deliveryAdapters({authConfigured:true,resendKey:'mock-sending-only',gateway:false,account:async()=>({exists:true,pending:false}),invite:async()=>{calls.push('auth');return {id:'synthetic'};},fetcher:async(url,options)=>{calls.push(`${options?.method} ${new URL(String(url)).pathname}`);return new Response(JSON.stringify({id:'mock-provider'}),{status:200});},...overrides});
+ const adapter=deliveryAdapters({authConfigured:true,resendKey:'mock-sending-only',gateway:false,account:async()=>({exists:true,pending:false}),invite:async()=>{calls.push('auth');return {id:'synthetic'};},fetcher:async(url,options)=>{const method=options&&'method' in options?options.method:undefined;calls.push(`${method} ${new URL(String(url)).pathname}`);return new Response(JSON.stringify({id:'mock-provider'}),{status:200});},...overrides});
  const commands:string[]=[];
  const handler=makeHandler({user:async()=>({id,email_confirmed_at:'2026-10-23'}),admin:async()=>true,command:async(_,action)=>{commands.push(action);return {email:'synthetic@example.invalid'};},...adapter});
  const send=async()=>{const r=await handler(new Request('https://example.invalid',{method:'POST',headers:{Authorization:'Bearer mock-session','Content-Type':'application/json'},body:JSON.stringify({action:'send',email:'synthetic@example.invalid',requestId:id,confirmed:true})}));return {status:r.status,body:await r.json()};};
