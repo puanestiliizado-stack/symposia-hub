@@ -1,0 +1,32 @@
+BEGIN;
+DO $$
+DECLARE actor uuid; target uuid; other uuid; iid uuid:=gen_random_uuid(); h text:=repeat('a',64); result jsonb; before_admins integer; e text;
+BEGIN
+ SELECT user_id INTO actor FROM public.user_roles WHERE role='admin' ORDER BY user_id LIMIT 1;
+ SELECT user_id INTO other FROM public.user_roles WHERE role='admin' AND user_id<>actor LIMIT 1;
+ SELECT id,email INTO target,e FROM auth.users WHERE email_confirmed_at IS NOT NULL AND NOT public.has_role(id,'admin') AND encrypted_password<>'' ORDER BY id LIMIT 1;
+ IF actor IS NULL OR target IS NULL OR other IS NULL THEN RAISE EXCEPTION 'Required test accounts unavailable'; END IF;
+ SELECT count(*) INTO before_admins FROM public.user_roles WHERE role='admin';
+ result:=public.admin_invite_command(actor,'prepare',jsonb_build_object('id',iid,'email',e,'hash',h));
+ result:=public.admin_invite_command(actor,'prepare',jsonb_build_object('id',iid,'email',e,'hash',h));
+ IF result->>'idempotent'<>'true' THEN RAISE EXCEPTION 'Idempotency failed'; END IF;
+ PERFORM public.admin_invite_command(actor,'failed',jsonb_build_object('id',iid,'hash',h));
+ IF public.has_role(target,'admin') THEN RAISE EXCEPTION 'Failed email granted access'; END IF;
+ UPDATE public.admin_invitations SET last_attempt_at=now()-interval '2 minutes' WHERE id=iid;
+ PERFORM public.admin_invite_command(actor,'resend',jsonb_build_object('id',iid,'hash',h));
+ PERFORM public.admin_invite_command(actor,'delivered',jsonb_build_object('id',iid,'hash',h,'provider_id','isolated-mock','new_account',false));
+ BEGIN PERFORM public.admin_invite_command(other,'accept',jsonb_build_object('hash',h)); RAISE EXCEPTION 'Mismatch test failed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ UPDATE public.admin_invitations SET expires_at=now()-interval '1 minute' WHERE id=iid;
+ BEGIN PERFORM public.admin_invite_command(target,'accept',jsonb_build_object('hash',h)); RAISE EXCEPTION 'Expiry test failed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ UPDATE public.admin_invitations SET expires_at=now()+interval '1 day',invited_by=target WHERE id=iid;
+ BEGIN PERFORM public.admin_invite_command(target,'accept',jsonb_build_object('hash',h)); RAISE EXCEPTION 'Revoked inviter test failed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ UPDATE public.admin_invitations SET invited_by=actor WHERE id=iid;
+ PERFORM public.admin_invite_command(target,'accept',jsonb_build_object('hash',h));
+ IF NOT public.has_role(target,'admin') THEN RAISE EXCEPTION 'Acceptance failed'; END IF;
+ BEGIN PERFORM public.admin_invite_command(target,'accept',jsonb_build_object('hash',h)); RAISE EXCEPTION 'Reuse test failed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ DELETE FROM public.user_roles WHERE role='admin' AND user_id<>actor;
+ BEGIN DELETE FROM public.user_roles WHERE role='admin' AND user_id=actor; RAISE EXCEPTION 'Last delete protection failed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ BEGIN UPDATE public.user_roles SET role='user' WHERE role='admin' AND user_id=actor; RAISE EXCEPTION 'Last update protection failed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+ RAISE NOTICE 'PASS: transactional idempotency, failed email, mismatch, expiry, revoked inviter, acceptance, reuse, last-admin DELETE and UPDATE; all rolled back';
+END $$;
+ROLLBACK;
