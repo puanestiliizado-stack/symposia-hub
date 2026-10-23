@@ -3,6 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <script>
+      window.__adminInvitePage = location.pathname === '/admin/aceitar-convite';
+      if (window.__adminInvitePage) {
+        var inviteQuery = new URLSearchParams(location.search);
+        var inviteCapability = inviteQuery.get('convite') || new URLSearchParams(location.hash.slice(1)).get('convite');
+        if (inviteCapability && /^[a-f0-9]{64}$/.test(inviteCapability)) sessionStorage.setItem('admin-invite-token', inviteCapability);
+        inviteQuery.delete('convite');
+        history.replaceState(null, '', location.pathname + (inviteQuery.size ? '?' + inviteQuery.toString() : '') + location.hash);
+      }
+    </script>
     <title>III Simpósio Piauiense de TEA e TDAH | Inscrições em breve</title>
     <meta name="description" content="Acompanhe as novidades do III Simpósio Piauiense de TEA e TDAH, envie sua sugestão e receba o aviso de abertura das inscrições." />
     <meta name="author" content="Lado B Criativo" />
@@ -24,11 +35,12 @@
 
     <script>
       window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
+      function gtag(){if(!window.__adminInvitePage && location.pathname !== '/admin/aceitar-convite') dataLayer.push(arguments);}
       gtag('js', new Date());
     </script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G1GHK3XNEF"></script>
+    <script>if (!window.__adminInvitePage) { var gaScript=document.createElement('script');gaScript.async=true;gaScript.src='https://www.googletagmanager.com/gtag/js?id=G-G1GHK3XNEF';document.head.appendChild(gaScript); }</script>
     <script>
+    if (!window.__adminInvitePage) {
       gtag('config', 'G-G1GHK3XNEF', {
         send_page_view: true,
         anonymize_ip: true
@@ -92,6 +104,7 @@
     'https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', '1573323887247761');
     fbq('track', 'PageView');
+    }
     </script>
 
   </head>

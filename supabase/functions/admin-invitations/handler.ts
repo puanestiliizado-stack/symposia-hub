@@ -49,7 +49,7 @@ export function makeHandler(d:Dependencies) {
    const prepared=await d.command(u.id,b.action==='send'?'prepare':'resend',{id,hash,...(b.action==='send'?{email:b.email.toLowerCase()}: {})});
    if(prepared.idempotent) return reply({status:prepared.status,idempotent:true});
    try {
-    const link=`${SITE}/admin/aceitar-convite#convite=${token}`;
+    const link=`${SITE}/admin/aceitar-convite?convite=${token}`;
     const sent=await d.deliver(prepared.email,link,`${id}:${hash}`);
     await d.command(u.id,'delivered',{id,hash,provider_id:sent.id,new_account:sent.newAccount});
     return reply({status:'pending',sent:true});

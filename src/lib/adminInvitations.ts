@@ -1,7 +1,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 export interface Invitation { id:string; email:string; status:string; expires_at:string; created_at:string; invited_by:string; attempts:number }
-export interface InvitationList { admins:{id:string,email:string}[]; invitations:Invitation[]; mail:{ready:boolean;reason?:string} }
+export interface InvitationList { admins:{id:string,email:string}[]; invitations:Invitation[]; mail:{ready:boolean;auth?:boolean;existing?:boolean;reason?:string} }
 export async function invitationRequest<T>(body:Record<string,unknown>):Promise<T> {
  const {data,error}=await supabase.functions.invoke('admin-invitations',{body});
  if(error) {
