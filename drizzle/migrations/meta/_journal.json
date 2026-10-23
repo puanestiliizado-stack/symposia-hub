@@ -36,6 +36,13 @@
       "when": 1792777017174,
       "tag": "0004_admin_invite_account_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792777309671,
+      "tag": "0005_admin_invite_pending_account_lookup",
+      "breakpoints": true
     }
   ]
 }

@@ -651,6 +651,10 @@ export type Database = {
         Args: { p_email: string }
         Returns: boolean
       }
+      admin_invite_account_pending: {
+        Args: { p_email: string }
+        Returns: boolean
+      }
       admin_invite_command: {
         Args: { p_action: string; p_actor: string; p_data?: Json }
         Returns: Json
