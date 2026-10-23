@@ -1,8 +1,8 @@
 ## Convites seguros — rodada atual
 - [x] Auditar RLS/grants reais; domínio de retorno permitido; Resend retorna 401 restricted_api_key na consulta de domínios
-- [x] Implementar convites privados, aceitação e proteção serializada do último administrador; migrations 0003/0004/0005 aplicadas
+- [x] Implementar convites privados, aceitação e proteção serializada do último administrador; migrations 0003/0004/0005/0006 aplicadas; grants públicos removidos explicitamente
 - [x] Integrar Configurações e página de aceitação; função admin-invitations implantada
-- [x] Testar sem envio real: 14 testes Deno + 11 Bun aprovados; HTTP visitante 401 e usuário comum real 403; mobile sem overflow e compilação automática OK
+- [x] Testar sem envio real: 14 testes Deno + 11 Bun aprovados; HTTP visitante 401 e usuário comum real 403; OPTIONS implantado 200 com CORS; mobile sem overflow e compilação automática OK
 - [ ] Desbloquear envio: credencial Resend atual permite somente envio e não verificação do domínio; conexão workspace existente sem acesso para este usuário
 - [ ] Validar aceitação/autenticação de conta nova e listagem com sessão admin real: sessão --self pertence a usuário comum; nenhum convite real enviado
 - [ ] Executar teste transacional/concorrência PostgreSQL: conexão sandbox_exec não possui acesso a auth nem à função privilegiada; modelo isolado passou, transação foi abortada/revertida
