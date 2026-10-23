@@ -647,6 +647,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_invite_account_exists: {
+        Args: { p_email: string }
+        Returns: boolean
+      }
       admin_invite_command: {
         Args: { p_action: string; p_actor: string; p_data?: Json }
         Returns: Json
