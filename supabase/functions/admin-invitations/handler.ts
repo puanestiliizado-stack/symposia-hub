@@ -40,6 +40,7 @@ export function makeHandler(d:Dependencies) {
    if(!await d.admin(u.id)) return reply({error:'Acesso reservado a administradores.'},403);
    if(b.action==='list') return reply({...await d.command(u.id,'list',{}),mail:await d.mailReady()});
    if(b.action==='cancel') return reply(await d.command(u.id,'cancel',{id:b.id}));
+   if(b.action!=='send'&&b.action!=='resend') return reply({error:'Operação inválida.'},400);
    const mail=await d.mailReady();
    if(!mail.ready) return reply({error:mail.reason||'Envio de convites indisponível.'},503);
    const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
