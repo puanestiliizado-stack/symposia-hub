@@ -1,3 +1,9 @@
+## Convites seguros — rodada atual
+- [ ] Auditar permissões e configuração de envio
+- [ ] Implementar convites privados, aceitação e proteção do último administrador
+- [ ] Integrar Configurações e página de aceitação
+- [ ] Testar sem envio real nem promoção persistente; registrar bloqueios
+
 # Roadmap — Pré-lançamento e Pré-inscritos
 
 ## Configurações administrativas
