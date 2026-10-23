@@ -1,5 +1,5 @@
 import { z } from 'npm:zod@3.25.76';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2.99.1/cors';
 export const SITE = 'https://simposio-piteaetdah.com.br';
 const Body = z.discriminatedUnion('action', [
  z.object({action:z.literal('list')}),
