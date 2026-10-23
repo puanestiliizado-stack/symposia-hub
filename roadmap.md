@@ -1,3 +1,9 @@
+## Ajuste mínimo de convites — prioridade atual
+- [ ] Remover gate GET domains; separar Auth e Resend e preservar privilégio mínimo
+- [ ] Corrigir retorno do convite, limpar capability e impedir telemetria/referrer
+- [ ] Testar adapters/handler sem envio; implantar função; não publicar frontend
+- [ ] Políticas aguardam nome legal, CNPJ, retenção e canal informados pelo proprietário
+
 ## Convites seguros — rodada atual
 - [x] Auditar RLS/grants reais; domínio de retorno permitido; Resend retorna 401 restricted_api_key na consulta de domínios
 - [x] Implementar convites privados, aceitação e proteção serializada do último administrador; migrations 0003/0004/0005/0006 aplicadas; grants públicos removidos explicitamente
