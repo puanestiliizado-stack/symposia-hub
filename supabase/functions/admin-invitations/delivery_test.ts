@@ -1,0 +1,22 @@
+import { assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
+import { deliveryAdapters, type DeliveryOptions } from './delivery.ts';
+import { makeHandler } from './handler.ts';
+const id='11111111-1111-4111-8111-111111111111';
+function setup(overrides:Partial<DeliveryOptions>={}){
+ const calls:string[]=[];
+ const adapter=deliveryAdapters({authConfigured:true,resendKey:'mock-sending-only',gateway:false,account:async()=>({exists:true,pending:false}),invite:async()=>{calls.push('auth');return {id:'synthetic'};},fetcher:async(url,options)=>{const method=options&&'method' in options?options.method:undefined;calls.push(`${method} ${new URL(String(url)).pathname}`);return new Response(JSON.stringify({id:'mock-provider'}),{status:200});},...overrides});
+ const commands:string[]=[];
+ const handler=makeHandler({user:async()=>({id,email_confirmed_at:'2026-10-23'}),admin:async()=>true,command:async(_,action)=>{commands.push(action);return {email:'synthetic@example.invalid'};},...adapter});
+ const send=async()=>{const r=await handler(new Request('https://example.invalid',{method:'POST',headers:{Authorization:'Bearer mock-session','Content-Type':'application/json'},body:JSON.stringify({action:'send',email:'synthetic@example.invalid',requestId:id,confirmed:true})}));return {status:r.status,body:await r.json()};};
+ return {adapter,send,calls,commands};
+}
+Deno.test('handler uses sending-only adapter POST emails without domains gate',async()=>{const f=setup();const r=await f.send();assertEquals(r.body.sent,true);assertEquals(f.calls,['POST /emails']);assertEquals(f.commands,['prepare','delivered']);});
+for(const exists of [false,true])Deno.test(`Auth independent of missing Resend for ${exists?'pending':'new'} account`,async()=>{const f=setup({resendKey:undefined,account:async()=>({exists,pending:exists})});assertEquals((await f.adapter.mailReady()).existing,false);assertEquals((await f.send()).body.sent,true);assertEquals(f.calls,['auth']);});
+Deno.test('missing Resend blocks existing account only and marks failed',async()=>{const f=setup({resendKey:undefined});const r=await f.send();assertEquals(r.status,502);assertEquals(f.commands,['prepare','failed']);assertEquals(f.calls,[]);});
+Deno.test('existing confirmed account never invokes native Auth',async()=>{const f=setup({invite:async()=>{throw new Error('Auth must not run');}});assertEquals((await f.send()).body.sent,true);});
+Deno.test('provider rejection safe error no capability and no delivered/accept',async()=>{const f=setup({fetcher:async()=>new Response(JSON.stringify({name:'validation_error',message:'secret invite URL'}),{status:403})});const r=await f.send();assertEquals(r.status,502);assertEquals(r.body.error,'Resend (403, validation_error): envio recusado; nenhum acesso foi concedido.');assertEquals(f.commands,['prepare','failed']);});
+Deno.test('HTTP success without provider id is not success',async()=>{const f=setup({fetcher:async()=>new Response('{}',{status:200})});assertEquals((await f.send()).status,502);assertEquals(f.commands,['prepare','failed']);});
+Deno.test('network failure no delivery confirmation',async()=>{const f=setup({fetcher:async()=>{throw new Error('network unavailable');}});assertEquals((await f.send()).status,502);assertEquals(f.commands,['prepare','failed']);});
+Deno.test('native Auth failure no delivery confirmation',async()=>{const f=setup({account:async()=>({exists:false,pending:false}),invite:async()=>({error:'429 over_email_send_rate_limit'})});assertEquals((await f.send()).status,502);assertEquals(f.commands,['prepare','failed']);});
+Deno.test('redirect query survives native Auth hash',async()=>{const f=setup({account:async()=>({exists:false,pending:false}),invite:async(_,link)=>{const callback=new URL(link);callback.hash='access_token=mock&type=invite';assertEquals(callback.searchParams.get('convite')?.length,64);assertEquals(callback.pathname,'/admin/aceitar-convite');return {id:'synthetic'};}});assertEquals((await f.send()).body.sent,true);});
+Deno.test('unconfigured native Auth adapter refuses without sending',async()=>{const f=setup({authConfigured:false,account:async()=>({exists:false,pending:false})});await assertRejects(()=>f.adapter.deliver('synthetic@example.invalid','https://example.invalid','mock'),Error,'autenticação');assertEquals(f.calls,[]);});

@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 type Details={email:string;new_account:boolean;expires_at:string};
 export default function AceitarConvite(){
  const navigate=useNavigate();
- const [token]=useState(()=>new URLSearchParams(window.location.hash.slice(1)).get('convite')||sessionStorage.getItem('admin-invite-token')||'');
+ const [token]=useState(()=>new URLSearchParams(window.location.search).get('convite')||new URLSearchParams(window.location.hash.slice(1)).get('convite')||sessionStorage.getItem('admin-invite-token')||'');
  const [details,setDetails]=useState<Details|null>(null);
  const [signedIn,setSignedIn]=useState(false);
  const [loading,setLoading]=useState(true);
@@ -19,10 +19,15 @@ export default function AceitarConvite(){
  useEffect(()=>{
   let active=true;
   if(token)sessionStorage.setItem('admin-invite-token',token);
+  const cleanQuery=new URLSearchParams(window.location.search);cleanQuery.delete('convite');
+  history.replaceState(null,'',window.location.pathname+(cleanQuery.size?'?'+cleanQuery.toString():'')+window.location.hash);
   const check=async()=>{
    try {
     if(!token)throw new Error('O link de convite está ausente ou inválido. Solicite um novo convite.');
+    // getSession awaits Auth initialization and callback consumption before querying the verified user.
+    await supabase.auth.getSession();
     const {data:{user},error:authError}=await supabase.auth.getUser();
+    history.replaceState(null,'',window.location.pathname);
     if(!active)return;
     setSignedIn(Boolean(user&&!authError));
     if(user&&!authError){const info=await invitationRequest<Details>({action:'inspect',token});if(active)setDetails(info);}
@@ -31,9 +36,7 @@ export default function AceitarConvite(){
   };
   void check();
   const {data:{subscription}}=supabase.auth.onAuthStateChange(()=>{setTimeout(()=>{if(active)void check();},0);});
-  // Remove capability from the address after the auth client has consumed its own callback.
-  const timer=setTimeout(()=>{if(window.location.hash.includes('convite='))history.replaceState(null,'',window.location.pathname);},1000);
-  return()=>{active=false;clearTimeout(timer);subscription.unsubscribe();};
+  return()=>{active=false;subscription.unsubscribe();};
  },[token]);
  const submit=async(e:React.FormEvent)=>{
   e.preventDefault();setLoading(true);setError('');

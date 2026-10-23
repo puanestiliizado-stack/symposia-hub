@@ -1,9 +1,15 @@
+## Ajuste mínimo de convites — prioridade atual
+- [x] Remover gate GET domains; separar Auth e Resend e preservar privilégio mínimo
+- [x] Corrigir retorno do convite, limpar capability e impedir telemetria/referrer
+- [x] 27 testes handler/adapters aprovados, função implantada, HTTP OPTIONS 200/visitante 401, página 390/1280 sem erro/telemetria; frontend não publicado
+- [ ] Políticas aguardam nome legal, CNPJ, retenção e canal informados pelo proprietário
+
 ## Convites seguros — rodada atual
 - [x] Auditar RLS/grants reais; domínio de retorno permitido; Resend retorna 401 restricted_api_key na consulta de domínios
 - [x] Implementar convites privados, aceitação e proteção serializada do último administrador; migrations 0003/0004/0005/0006 aplicadas; grants públicos removidos explicitamente
 - [x] Integrar Configurações e página de aceitação; função admin-invitations implantada
 - [x] Testar sem envio real: 14 testes Deno + 11 Bun aprovados; HTTP visitante 401 e usuário comum real 403; OPTIONS implantado 200 com CORS; mobile sem overflow e compilação automática OK
-- [ ] Desbloquear envio: credencial Resend atual permite somente envio e não verificação do domínio; conexão workspace existente sem acesso para este usuário
+- [x] Remover bloqueio artificial de leitura de domínio; credencial sending-only usada apenas no POST emails; aceite real do provedor ainda não exercitado, nenhum destinatário informado
 - [ ] Validar aceitação/autenticação de conta nova e listagem com sessão admin real: sessão --self pertence a usuário comum; nenhum convite real enviado
 - [ ] Executar teste transacional/concorrência PostgreSQL: conexão sandbox_exec não possui acesso a auth nem à função privilegiada; modelo isolado passou, transação foi abortada/revertida
 

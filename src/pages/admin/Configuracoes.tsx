@@ -60,6 +60,7 @@ export default function Configuracoes() {
         {error&&<p role="alert" className="text-destructive break-words">{error}</p>}
         {list?.admins.map(admin=><div key={admin.id} className="flex gap-3 border-b py-3"><ShieldCheck className="h-5 w-5 text-primary shrink-0"/><p className="break-all min-w-0">{admin.email}{admin.id===user.id?" (você)":""}</p></div>)}
         {list&&!list.mail.ready&&<p role="status" className="bg-muted p-4 rounded-md text-sm">{list.mail.reason} A consulta e o cancelamento permanecem disponíveis.</p>}
+        {list?.mail.ready&&<p className="text-sm text-muted-foreground">Contas novas: {list.mail.auth?"envio configurado na autenticação":"indisponível"}. Contas existentes: {list.mail.existing?"credencial de envio configurada":"indisponível"}. O envio só será confirmado após aceite do serviço responsável.</p>}
         <form className="space-y-3 border-y py-4" onSubmit={e=>{e.preventDefault();setOperation({action:"send",email:email.trim().toLowerCase(),requestId:crypto.randomUUID()});}}>
           <h4 className="font-semibold">Convidar administrador</h4>
           <Label htmlFor="novo-administrador-email">E-mail do destinatário</Label>
