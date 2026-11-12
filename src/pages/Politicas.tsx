@@ -10,7 +10,8 @@ const PAGES: Record<string, { title: string; sections: [string, string][] }> = {
       ["Para que usamos", "Para avisar sobre a abertura das inscrições e a venda de ingressos do III Simpósio e para registrar o benefício de 15% dos 100 primeiros pré-inscritos. As sugestões ajudam a organização a planejar a programação."],
       ["Quem acessa", "Somente a equipe da organização, em área administrativa protegida por login. Os dados não são exibidos publicamente nem vendidos. Ferramentas de análise do site não recebem seus dados pessoais."],
       ["Seus direitos", "Conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018), você pode pedir confirmação, acesso, correção, exclusão dos seus dados e cancelar o recebimento de comunicações a qualquer momento, pelo WhatsApp de suporte."],
-      ["Informações em atualização", "Os dados do responsável pelo tratamento e o prazo de guarda serão publicados pela organização nesta página."],
+      ["Responsável pelos dados", "O responsável pelo tratamento dos dados é J L empreendimento LTDS, CNPJ 52.027.649/0001-08. Para exercer seus direitos ou tirar dúvidas, fale pelo WhatsApp de suporte."],
+      ["Prazo de guarda", "Os dados da pré-inscrição e das sugestões são guardados por até 12 meses após a realização do evento, ou até você pedir a exclusão, o que ocorrer primeiro."],
     ],
   },
   cancelamento: {
