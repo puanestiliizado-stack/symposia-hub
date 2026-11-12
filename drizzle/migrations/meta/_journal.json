@@ -50,6 +50,13 @@
       "when": 1792777382248,
       "tag": "0006_restrict_admin_invitation_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794490347637,
+      "tag": "0007_drop_carteirinhas_unbound_update_policy",
+      "breakpoints": true
     }
   ]
 }
