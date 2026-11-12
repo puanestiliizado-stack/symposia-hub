@@ -132,6 +132,9 @@ export function Footer() {
           <p className="mt-4 text-background/30 text-[10px] sm:text-xs uppercase tracking-widest">
             Desenvolvido por Evolue Marketing
           </p>
+          <p className="text-background/45 text-[10px] sm:text-xs uppercase tracking-widest">
+            Tecnologia by REVORA IA
+          </p>
         </div>
       </div>
     </footer>
