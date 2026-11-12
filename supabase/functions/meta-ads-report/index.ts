@@ -2,8 +2,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 const ACCOUNT = 'act_997758755790711';
 const GATEWAY = 'https://connector-gateway.lovable.dev/meta_ads/v26.0';
 const PRESETS = new Set(['last_7d', 'last_30d', 'last_90d', 'this_month', 'maximum']);
-const CONV = ['omni_complete_registration', 'omni_purchase', 'lead'];
-const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
+const CONV = ['omni_complete_registration', 'omni_purchase'];
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req) => {
