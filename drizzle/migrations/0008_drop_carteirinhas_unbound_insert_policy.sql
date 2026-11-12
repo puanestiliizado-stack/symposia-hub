@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS carteirinhas_block_client_insert ON storage.objects;

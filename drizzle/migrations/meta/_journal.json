@@ -57,6 +57,13 @@
       "when": 1794490347637,
       "tag": "0007_drop_carteirinhas_unbound_update_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794490704795,
+      "tag": "0008_drop_carteirinhas_unbound_insert_policy",
+      "breakpoints": true
     }
   ]
 }
