@@ -4,7 +4,7 @@ import { CheckCircle2, Loader2 } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { PRELAUNCH_CONFIG, SUGGESTION_CATEGORIES } from "@/config/prelaunch";
-import { getUtmData, trackPrelaunchEvent } from "@/lib/prelaunchAnalytics";
+import { getUtmData, trackMetaRegistration, trackPrelaunchEvent } from "@/lib/prelaunchAnalytics";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -76,7 +76,7 @@ export function InterestForm() {
       if (data?.status === "duplicate") { setResult("duplicate"); setSuccess(true); return; }
       if (data?.status !== "created") throw new Error("Não foi possível confirmar sua pré-inscrição. Tente novamente.");
       setGranted(typeof data?.beneficio === "boolean" ? data.beneficio : null); setResult("created"); setSuccess(true);
-      trackPrelaunchEvent("prelaunch_interest_saved", true);
+      trackPrelaunchEvent("prelaunch_interest_saved", true); trackMetaRegistration();
       benefit.refresh();
     } catch (error) {
       setErrors({ form: error instanceof Error ? error.message : "Não foi possível registrar seu interesse. Tente novamente." });

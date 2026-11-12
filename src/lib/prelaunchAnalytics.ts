@@ -25,6 +25,20 @@ export function trackPrelaunchEvent(event: PrelaunchEvent, once = false) {
   });
 }
 
+/**
+ * Envia "CompleteRegistration" à Meta apenas após pré-inscrição confirmada pelo servidor.
+ * DESLIGADO até a regra antiga de "Cadastro concluído" ser desativada no Gerenciador de Eventos da Meta
+ * (ela hoje dispara em visitas comuns; ligar antes duplicaria a contagem).
+ */
+export const META_REGISTRATION_ENABLED = false;
+
+export function trackMetaRegistration() {
+  if (!META_REGISTRATION_ENABLED || sentConversions.has("meta_registration")) return;
+  sentConversions.add("meta_registration");
+  // Sem dados pessoais: apenas o evento e um ID para a Meta não contar repetido.
+  window.fbq?.("track", "CompleteRegistration", { content_name: "pre_inscricao_iii" }, { eventID: crypto.randomUUID() });
+}
+
 export function getUtmData() {
   const params = new URLSearchParams(window.location.search);
   const value = (key: string) => params.get(key)?.slice(0, 200) || null;
