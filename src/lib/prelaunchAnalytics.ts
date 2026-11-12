@@ -30,13 +30,13 @@ export function trackPrelaunchEvent(event: PrelaunchEvent, once = false) {
  * DESLIGADO até a regra antiga de "Cadastro concluído" ser desativada no Gerenciador de Eventos da Meta
  * (ela hoje dispara em visitas comuns; ligar antes duplicaria a contagem).
  */
-export const META_REGISTRATION_ENABLED = false;
+export const META_REGISTRATION_ENABLED = true;
 
 export function trackMetaRegistration() {
   if (!META_REGISTRATION_ENABLED || sentConversions.has("meta_registration")) return;
   sentConversions.add("meta_registration");
   // Sem dados pessoais: apenas o evento e um ID para a Meta não contar repetido.
-  window.fbq?.("track", "CompleteRegistration", { content_name: "pre_inscricao_iii" }, { eventID: crypto.randomUUID() });
+  window.fbq?.("track", "CompleteRegistration", { content_name: "pre_inscricao_iii", currency: "BRL", value: 0 }, { eventID: crypto.randomUUID() });
 }
 
 export function getUtmData() {
