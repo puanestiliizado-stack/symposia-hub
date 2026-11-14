@@ -217,8 +217,9 @@ export default function Checkout() {
   }
 
   const ticket = TICKET_TYPES[inscrito.tipo_ingresso as keyof typeof TICKET_TYPES] || TICKET_TYPES.vip;
-  const basePrice = isPriceUpdated
-    ? unifiedPrice
+  // The registered value is the server-defined price that will actually be charged
+  const basePrice = Number(inscrito.valor) > 0
+    ? Number(inscrito.valor)
     : (inscrito.tipo_ingresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice);
 
   // Flash offer detected by registered price (server-side gated in create-inscricao)
@@ -273,9 +274,9 @@ export default function Checkout() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="p-4 bg-muted rounded-lg">
-              <h3 className="font-semibold text-lg">{EVENT_DATA.name}</h3>
-              <p className="text-sm text-muted-foreground">{EVENT_DATA.date}</p>
-              <p className="text-sm text-muted-foreground">{EVENT_DATA.location}</p>
+              <h3 className="font-semibold text-lg">III Simpósio Piauiense de TEA & TDAH</h3>
+              <p className="text-sm text-muted-foreground">20 de junho de 2027</p>
+              <p className="text-sm text-muted-foreground">Teresina–PI • local completo a divulgar</p>
             </div>
 
             {/* Payment method selection */}
@@ -320,7 +321,7 @@ export default function Checkout() {
                   <div className="flex-1">
                     <span className="font-semibold">Cartão de Crédito</span>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Em até 6x • Crédito ou débito
+                      Em até 6x • juros das parcelas calculados pelo Mercado Pago
                     </p>
                   </div>
                   <div className="text-right shrink-0">
