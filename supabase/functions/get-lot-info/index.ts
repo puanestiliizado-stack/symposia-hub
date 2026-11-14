@@ -6,43 +6,21 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Lot configuration: 4 lots with cumulative thresholds
-// Lot 1: 100 ingressos, Lot 2: 120, Lot 3: 130, Lot 4: 90 = total 440
-const LOT_THRESHOLDS = [100, 220, 350, 440];
-const VIP_PRICES = [299.99, 349.99, 399.99, 449.99];
-const ESTUDANTE_PRICES = [199.99, 229.99, 259.99, 289.99];
+// III edition pricing - must match create-inscricao
+const EDITION_III_ID = "00000000-0000-0000-0000-000000000003";
+const TOTAL_CAPACITY = 440;
+const VIP_PRICE = 299.99;
+const ESTUDANTE_PRICE = 149.99;
 
 function getLotInfo(totalSold: number) {
-  let currentLot = 1;
-  for (let i = 0; i < LOT_THRESHOLDS.length; i++) {
-    if (totalSold < LOT_THRESHOLDS[i]) {
-      currentLot = i + 1;
-      break;
-    }
-    if (i === LOT_THRESHOLDS.length - 1) {
-      currentLot = LOT_THRESHOLDS.length;
-    }
-  }
-
-  const lotIndex = currentLot - 1;
-  const vipPrice = VIP_PRICES[lotIndex];
-  const estudantePrice = ESTUDANTE_PRICES[lotIndex];
-
-  const currentThreshold = LOT_THRESHOLDS[lotIndex];
-  const previousThreshold = currentLot > 1 ? LOT_THRESHOLDS[lotIndex - 1] : 0;
-  const lotCapacity = currentThreshold - previousThreshold;
-  const soldInCurrentLot = totalSold - previousThreshold;
-  const remainingInLot = Math.max(0, lotCapacity - soldInCurrentLot);
-  const soldOut = totalSold >= LOT_THRESHOLDS[LOT_THRESHOLDS.length - 1];
-
   return {
-    lot: currentLot,
-    vipPrice,
-    estudantePrice,
+    lot: 1,
+    vipPrice: VIP_PRICE,
+    estudantePrice: ESTUDANTE_PRICE,
     totalSold,
-    totalCapacity: LOT_THRESHOLDS[LOT_THRESHOLDS.length - 1],
-    remainingInLot,
-    soldOut,
+    totalCapacity: TOTAL_CAPACITY,
+    remainingInLot: Math.max(0, TOTAL_CAPACITY - totalSold),
+    soldOut: totalSold >= TOTAL_CAPACITY,
   };
 }
 
@@ -59,6 +37,7 @@ serve(async (req) => {
     const { count, error } = await supabase
       .from("inscritos")
       .select("id", { count: "exact", head: true })
+      .eq("edition_id", EDITION_III_ID)
       .eq("status_pagamento", "aprovado");
 
     if (error) {

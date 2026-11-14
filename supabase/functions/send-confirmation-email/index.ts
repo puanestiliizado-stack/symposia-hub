@@ -28,8 +28,8 @@ function buildEmailTemplate(
   const header = `
     <div style="background:linear-gradient(135deg, ${primaryColor} 0%, #16213e 100%);padding:32px 24px;text-align:center;border-radius:12px 12px 0 0;">
       <img src="${logoUrl}" alt="LADOB" width="80" height="80" style="border-radius:50%;margin-bottom:12px;border:3px solid rgba(255,255,255,0.2);" />
-      <h1 style="color:#ffffff;font-size:22px;margin:0;font-weight:700;letter-spacing:-0.5px;">II Simpósio TEA & TDAH</h1>
-      <p style="color:rgba(255,255,255,0.7);font-size:13px;margin:6px 0 0;">Piauí • 19 de Abril de 2026</p>
+      <h1 style="color:#ffffff;font-size:22px;margin:0;font-weight:700;letter-spacing:-0.5px;">III Simpósio TEA & TDAH</h1>
+      <p style="color:rgba(255,255,255,0.7);font-size:13px;margin:6px 0 0;">Teresina–PI • 20 de Junho de 2027</p>
     </div>
   `;
 
@@ -48,17 +48,17 @@ function buildEmailTemplate(
       <tr>
         <td style="padding:10px 12px;border-bottom:1px solid #f0f0f0;">
           <span style="color:#888;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">Data</span><br/>
-          <span style="color:${primaryColor};font-size:15px;font-weight:600;">19 de Abril de 2026</span>
+          <span style="color:${primaryColor};font-size:15px;font-weight:600;">20 de Junho de 2027</span>
         </td>
         <td style="padding:10px 12px;border-bottom:1px solid #f0f0f0;text-align:right;">
           <span style="color:#888;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">Horário</span><br/>
-          <span style="color:${primaryColor};font-size:15px;font-weight:600;">7h30 às 18h30</span>
+          <span style="color:${primaryColor};font-size:15px;font-weight:600;">A divulgar</span>
         </td>
       </tr>
       <tr>
         <td colspan="2" style="padding:10px 12px;">
           <span style="color:#888;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;">Local</span><br/>
-          <span style="color:${primaryColor};font-size:15px;font-weight:600;">Auditório Colégio Adventista — Teresina/PI</span>
+          <span style="color:${primaryColor};font-size:15px;font-weight:600;">Teresina–PI (local completo a divulgar)</span>
         </td>
       </tr>
     </table>
@@ -73,7 +73,7 @@ function buildEmailTemplate(
 
   if (tipo === "inscricao") {
     return {
-      subject: "📋 Inscrição Confirmada — II Simpósio TEA & TDAH",
+      subject: "📋 Inscrição Confirmada — III Simpósio TEA & TDAH",
       html: `
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
@@ -101,7 +101,7 @@ function buildEmailTemplate(
     };
   } else {
     return {
-      subject: "✅ Pagamento Aprovado — II Simpósio TEA & TDAH",
+      subject: "✅ Pagamento Aprovado — III Simpósio TEA & TDAH",
       html: `
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
@@ -169,7 +169,7 @@ serve(async (req) => {
 
     const { subject, html } = buildEmailTemplate(firstName, tipo, tipoLabel, valorFormatado);
 
-    const fromEmail = "II Simpósio TEA & TDAH <contato@simposio-piteaetdah.com.br>";
+    const fromEmail = "III Simpósio TEA & TDAH <contato@simposio-piteaetdah.com.br>";
 
     const { data, error } = await resend.emails.send({
       from: fromEmail,

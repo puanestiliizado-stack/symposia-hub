@@ -23,25 +23,12 @@ function isRateLimited(ip: string): boolean {
   return entry.count > RATE_LIMIT_MAX;
 }
 
-// Lot configuration - must match get-lot-info
-const LOT_THRESHOLDS = [100, 220, 350, 440];
-const VIP_PRICES = [299.99, 349.99, 399.99, 449.99];
-const ESTUDANTE_PRICES = [199.99, 229.99, 259.99, 289.99];
-
-function getServerPrice(totalSold: number, tipoIngresso: string): number {
-  let currentLot = 1;
-  for (let i = 0; i < LOT_THRESHOLDS.length; i++) {
-    if (totalSold < LOT_THRESHOLDS[i]) {
-      currentLot = i + 1;
-      break;
-    }
-    if (i === LOT_THRESHOLDS.length - 1) {
-      currentLot = LOT_THRESHOLDS.length;
-    }
-  }
-  const lotIndex = currentLot - 1;
-  return tipoIngresso === "vip" ? VIP_PRICES[lotIndex] : ESTUDANTE_PRICES[lotIndex];
-}
+// III edition pricing - must match get-lot-info
+const EDITION_III_ID = "00000000-0000-0000-0000-000000000003";
+const TOTAL_CAPACITY = 440;
+const STUDENT_CAPACITY = 176; // 40% of 440
+const VIP_PRICE = 299.99;
+const ESTUDANTE_PRICE = 149.99; // 50% off the general ticket
 
 const CarteirinhaSchema = z.object({
   base64: z.string().max(7 * 1024 * 1024), // ~5MB file in base64
@@ -50,7 +37,7 @@ const CarteirinhaSchema = z.object({
 }).nullable().optional();
 
 // Server-side flash offer gate (single source of truth)
-const FLASH_OFFER_ACTIVE = true;
+const FLASH_OFFER_ACTIVE = false;
 const FLASH_OFFER_PRICE = 127.90;
 
 const InscricaoSchema = z.object({
@@ -106,7 +93,7 @@ serve(async (req) => {
       });
     }
 
-    const { nome, nome_cracha, cpf, email, whatsapp, perfil, tipo_ingresso, flash_offer, carteirinha } = parseResult.data;
+    const { nome, nome_cracha, cpf, email, whatsapp, perfil, tipo_ingresso, carteirinha } = parseResult.data;
 
     // Extract user_id from custom header (set by frontend when user is logged in)
     const userId = req.headers.get("x-user-id") || null;
@@ -154,29 +141,48 @@ serve(async (req) => {
     const { count: totalSold } = await supabase
       .from("inscritos")
       .select("id", { count: "exact", head: true })
+      .eq("edition_id", EDITION_III_ID)
       .eq("status_pagamento", "aprovado");
 
-    // Apply flash offer price if active and requested by client (server-side gated)
-    const valor = (FLASH_OFFER_ACTIVE && flash_offer)
-      ? FLASH_OFFER_PRICE
-      : getServerPrice(totalSold || 0, tipo_ingresso);
+    if ((totalSold || 0) >= TOTAL_CAPACITY) {
+      return new Response(JSON.stringify({ error: "Os ingressos estão esgotados." }), {
+        status: 409,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
-    // Check for duplicate: same email with non-cancelled status and same user
-    if (userId) {
-      const { data: existingInscrito } = await supabase
+    if (tipo_ingresso === "estudante") {
+      const { count: studentsSold } = await supabase
         .from("inscritos")
-        .select("id")
-        .eq("email", email)
-        .eq("user_id", userId)
-        .neq("status_pagamento", "cancelado")
-        .maybeSingle();
-
-      if (existingInscrito) {
-        return new Response(JSON.stringify({ error: "Você já possui uma inscrição ativa com este e-mail." }), {
-          status: 400,
+        .select("id", { count: "exact", head: true })
+        .eq("edition_id", EDITION_III_ID)
+        .eq("tipo_ingresso", "estudante")
+        .eq("status_pagamento", "aprovado");
+      if ((studentsSold || 0) >= STUDENT_CAPACITY) {
+        return new Response(JSON.stringify({ error: "Os ingressos de estudante estão esgotados. O ingresso geral continua disponível." }), {
+          status: 409,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
+    }
+
+    const valor = tipo_ingresso === "vip" ? VIP_PRICE : ESTUDANTE_PRICE;
+
+    // One active inscription per e-mail in the III edition
+    const { data: existingInscrito } = await supabase
+      .from("inscritos")
+      .select("id")
+      .eq("email", email)
+      .eq("edition_id", EDITION_III_ID)
+      .neq("status_pagamento", "cancelado")
+      .limit(1)
+      .maybeSingle();
+
+    if (existingInscrito) {
+      return new Response(JSON.stringify({ error: "Você já possui uma inscrição ativa com este e-mail." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const { data, error } = await supabase
@@ -192,6 +198,7 @@ serve(async (req) => {
         valor,
         carteirinha_url: carteirinhaUrl,
         user_id: userId,
+        edition_id: EDITION_III_ID,
       })
       .select("id, access_token")
       .single();
@@ -215,6 +222,7 @@ serve(async (req) => {
         email,
         inscrito_id: data.id,
         status: "lead",
+        edition_id: EDITION_III_ID,
       });
       console.log("Lead created for inscrito:", data.id);
     } catch (leadError) {

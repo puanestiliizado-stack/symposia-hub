@@ -85,7 +85,7 @@ serve(async (req) => {
     // Fetch inscrito by access_token
     const { data: inscrito, error: fetchError } = await supabase
       .from("inscritos")
-      .select("id, nome, email, tipo_ingresso, valor, status_pagamento")
+      .select("id, nome, email, tipo_ingresso, valor, status_pagamento, cupom_codigo, edition_id")
       .eq("access_token", accessToken)
       .single();
 
@@ -115,7 +115,7 @@ serve(async (req) => {
 
       const { data: cupom, error: cupomError } = await supabase
         .from("cupons")
-        .select("id, codigo, desconto_percentual, tipo_ingresso, limite_usos, usos_atuais, ativo")
+        .select("id, codigo, desconto_percentual, tipo_ingresso, limite_usos, usos_atuais, ativo, edition_id")
         .eq("codigo", code)
         .eq("ativo", true)
         .single();
@@ -127,14 +127,16 @@ serve(async (req) => {
         });
       }
 
-      if (cupom.tipo_ingresso !== inscrito.tipo_ingresso) {
+      if ((cupom.tipo_ingresso !== "todos" && cupom.tipo_ingresso !== inscrito.tipo_ingresso) || (cupom.edition_id && cupom.edition_id !== inscrito.edition_id)) {
         return new Response(JSON.stringify({ error: "Cupom não válido para este tipo de ingresso." }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
 
-      if (cupom.usos_atuais >= cupom.limite_usos) {
+      // Same inscrito retrying with its own coupon does not consume another use
+      const alreadyHolds = (inscrito.cupom_codigo || "").toUpperCase() === cupom.codigo;
+      if (!alreadyHolds && cupom.usos_atuais >= cupom.limite_usos) {
         return new Response(JSON.stringify({ error: "Cupom esgotado." }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -147,7 +149,9 @@ serve(async (req) => {
       appliedCupom = cupom.codigo;
 
       // Increment usage atomically
-      await supabase.rpc("increment_cupom_uso" as any, { cupom_id: cupom.id });
+      if (!alreadyHolds) {
+        await supabase.rpc("increment_cupom_uso" as any, { cupom_id: cupom.id });
+      }
 
       // Save coupon on inscrito
       await supabase
@@ -240,6 +244,7 @@ serve(async (req) => {
             { id: "ticket" },
             { id: "bank_transfer" },
           ],
+          // Up to 6 installments; interest is charged to the buyer by Mercado Pago
           installments: 6,
         };
 
@@ -248,7 +253,7 @@ serve(async (req) => {
     const preference = {
       items: [
         {
-          title: `Ingresso ${inscrito.tipo_ingresso === "vip" ? "Geral" : "Estudante"} - II Simpósio TEA & TDAH ${titleSuffix}`.trim(),
+          title: `Ingresso ${inscrito.tipo_ingresso === "vip" ? "Geral" : "Estudante"} - ${inscrito.edition_id === "00000000-0000-0000-0000-000000000003" ? "III" : "II"} Simpósio TEA & TDAH ${titleSuffix}`.trim(),
           quantity: 1,
           unit_price: finalPrice,
           currency_id: "BRL",

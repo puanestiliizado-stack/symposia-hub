@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
-type PreInscrito = Tables<"prelaunch_interessados"> & { prelaunch_beneficio_ledger?: { posicao: number; desconto_percentual: number } | { posicao: number; desconto_percentual: number }[] | null };
-const benefitLabel = (r: PreInscrito) => { const raw = r.prelaunch_beneficio_ledger; const b = Array.isArray(raw) ? raw[0] : raw; return b ? `#${b.posicao} • ${Number(b.desconto_percentual)}%` : "Sem benefício"; };
+type PreInscrito = Tables<"prelaunch_interessados"> & { prelaunch_beneficio_ledger?: { posicao: number; desconto_percentual: number } | { posicao: number; desconto_percentual: number }[] | null; cupons?: { codigo: string; usos_atuais: number } | { codigo: string; usos_atuais: number }[] | null };
+const benefitLabel = (r: PreInscrito) => { const raw = r.prelaunch_beneficio_ledger; const b = Array.isArray(raw) ? raw[0] : raw; if (!b) return "Sem benefício"; const rawC = r.cupons; const c = Array.isArray(rawC) ? rawC[0] : rawC; return `#${b.posicao} • ${Number(b.desconto_percentual)}%${c ? ` • cupom ${c.codigo}${c.usos_atuais > 0 ? " (usado)" : ""}` : ""}`; };
 type CanalFilter = "todos" | "whatsapp" | "email";
 
 const csvCell = (value: string | null) => `"${(value ?? "").replace(/"/g, '""')}"`;
@@ -25,7 +25,7 @@ export default function PreInscritos() {
     try {
       const { data, error } = await supabase
         .from("prelaunch_interessados")
-        .select("*, prelaunch_beneficio_ledger(posicao, desconto_percentual)").eq("edition_id", EDITION_III_ID)
+        .select("*, prelaunch_beneficio_ledger(posicao, desconto_percentual), cupons(codigo, usos_atuais)").eq("edition_id", EDITION_III_ID)
         .order("created_at", { ascending: false });
       if (error) throw error;
       setRecords((data ?? []) as unknown as PreInscrito[]);
