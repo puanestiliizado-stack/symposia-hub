@@ -83,6 +83,7 @@ export default function Checkout() {
         const { data } = await supabase.rpc("validate_cupom" as any, {
           p_codigo: urlCupom.toUpperCase(),
           p_tipo_ingresso: inscrito.tipo_ingresso,
+          p_access_token: inscritoId || "",
         });
         const result = data as any;
         if (result?.valid) {
@@ -108,6 +109,7 @@ export default function Checkout() {
       const { data, error } = await supabase.rpc("validate_cupom" as any, {
         p_codigo: code,
         p_tipo_ingresso: inscrito?.tipo_ingresso || "",
+        p_access_token: inscritoId || "",
       });
 
       if (error || !data) {
@@ -409,10 +411,10 @@ export default function Checkout() {
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Cupons exclusivos para grupos são liberados pelo suporte via WhatsApp.
+                    Pré-inscritos contemplados com o benefício de 15% recebem um cupom individual.
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    Se sua inscrição faz parte de um grupo, solicite seu cupom exclusivo ao suporte.
+                    Grupos podem solicitar cupom exclusivo ao suporte via WhatsApp.
                   </p>
                 </>
               )}
