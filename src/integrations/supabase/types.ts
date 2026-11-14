@@ -715,10 +715,16 @@ export type Database = {
         }
         Returns: Json
       }
-      validate_cupom: {
-        Args: { p_codigo: string; p_tipo_ingresso: string }
-        Returns: Json
-      }
+      validate_cupom:
+        | { Args: { p_codigo: string; p_tipo_ingresso: string }; Returns: Json }
+        | {
+            Args: {
+              p_access_token: string
+              p_codigo: string
+              p_tipo_ingresso: string
+            }
+            Returns: Json
+          }
       verificar_certificado: { Args: { p_token: string }; Returns: Json }
       verificar_certificado_oficial: {
         Args: { p_token: string }
