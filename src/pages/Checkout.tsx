@@ -83,7 +83,7 @@ export default function Checkout() {
         const { data } = await supabase.rpc("validate_cupom" as any, {
           p_codigo: urlCupom.toUpperCase(),
           p_tipo_ingresso: inscrito.tipo_ingresso,
-          p_access_token: inscritoId || "",
+          p_access_token: accessToken || "",
         });
         const result = data as any;
         if (result?.valid) {
@@ -109,7 +109,7 @@ export default function Checkout() {
       const { data, error } = await supabase.rpc("validate_cupom" as any, {
         p_codigo: code,
         p_tipo_ingresso: inscrito?.tipo_ingresso || "",
-        p_access_token: inscritoId || "",
+        p_access_token: accessToken || "",
       });
 
       if (error || !data) {
