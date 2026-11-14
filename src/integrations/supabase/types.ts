@@ -193,8 +193,10 @@ export type Database = {
           codigo: string
           created_at: string
           desconto_percentual: number
+          edition_id: string | null
           id: string
           limite_usos: number
+          prelaunch_interessado_id: string | null
           tipo_ingresso: string
           usos_atuais: number
         }
@@ -203,8 +205,10 @@ export type Database = {
           codigo: string
           created_at?: string
           desconto_percentual?: number
+          edition_id?: string | null
           id?: string
           limite_usos?: number
+          prelaunch_interessado_id?: string | null
           tipo_ingresso?: string
           usos_atuais?: number
         }
@@ -213,12 +217,29 @@ export type Database = {
           codigo?: string
           created_at?: string
           desconto_percentual?: number
+          edition_id?: string | null
           id?: string
           limite_usos?: number
+          prelaunch_interessado_id?: string | null
           tipo_ingresso?: string
           usos_atuais?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "cupons_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "event_editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cupons_prelaunch_interessado_id_fkey"
+            columns: ["prelaunch_interessado_id"]
+            isOneToOne: true
+            referencedRelation: "prelaunch_interessados"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       event_editions: {
         Row: {
