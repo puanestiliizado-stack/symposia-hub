@@ -85,6 +85,13 @@
       "when": 1794770607829,
       "tag": "0011_prelaunch_public_total",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794775641603,
+      "tag": "0012_crm_acompanhamentos",
+      "breakpoints": true
     }
   ]
 }

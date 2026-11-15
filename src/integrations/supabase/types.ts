@@ -187,6 +187,47 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_acompanhamentos: {
+        Row: {
+          anotacao: string | null
+          atualizado_por: string | null
+          created_at: string
+          edition_id: string
+          email: string
+          id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          anotacao?: string | null
+          atualizado_por?: string | null
+          created_at?: string
+          edition_id: string
+          email: string
+          id?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          anotacao?: string | null
+          atualizado_por?: string | null
+          created_at?: string
+          edition_id?: string
+          email?: string
+          id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_acompanhamentos_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "event_editions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cupons: {
         Row: {
           ativo: boolean

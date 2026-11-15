@@ -24,6 +24,7 @@ const AdminLogin = lazy(() => import("./pages/admin/Login"));
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
 const Configuracoes = lazy(() => import("./pages/admin/Configuracoes"));
 const Anuncios = lazy(() => import("./pages/admin/Anuncios"));
+const Vendas = lazy(() => import("./pages/admin/Vendas"));
 const AceitarConvite = lazy(() => import("./pages/admin/AceitarConvite"));
 const Inscritos = lazy(() => import("./pages/admin/Inscritos"));
 const PreInscritos = lazy(() => import("./pages/admin/PreInscritos"));
@@ -76,6 +77,7 @@ const App = () => (
             <Route path="/admin" element={<AdminDashboard />}>
               <Route path="configuracoes" element={<Configuracoes />} />
               <Route path="anuncios" element={<Anuncios />} />
+              <Route path="iii/vendas" element={<Vendas />} />
               <Route path="inscritos" element={<Inscritos />} />
               <Route path="pre-inscritos" element={<Navigate to="/admin/iii/pre-inscritos" replace />} />
               <Route path="iii" element={<EdicaoIII />} />
