@@ -698,6 +698,10 @@ export type Database = {
         Args: { p_edition_id: string }
         Returns: number
       }
+      prelaunch_total_interessados: {
+        Args: { p_edition_id: string }
+        Returns: number
+      }
       register_prelaunch_interest: {
         Args: {
           p_canal: string
