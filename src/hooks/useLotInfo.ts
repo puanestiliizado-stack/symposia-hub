@@ -14,7 +14,7 @@ export interface LotInfo {
 const DEFAULT_LOT_INFO: LotInfo = {
   lot: 1,
   vipPrice: 299.99,
-  estudantePrice: 199.99,
+  estudantePrice: 149.99,
   totalSold: 0,
   totalCapacity: 440,
   remainingInLot: 100,
