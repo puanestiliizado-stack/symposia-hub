@@ -97,12 +97,12 @@ export function PrelaunchLanding() {
            <div className="container-custom"><SectionHeading eyebrow="Ingressos" title="Garanta sua vaga no III Simpósio." copy="Escolha seu ingresso, preencha seus dados e pague por PIX ou cartão em até 6x. A confirmação chega no seu e-mail." />
              <div className="mt-10 grid gap-6 md:grid-cols-2">
                {([["vip","Geral","Para profissionais, famílias, cuidadores e demais interessados.",lotInfo.vipPrice],["estudante","Estudante","Com comprovante de matrícula válido. Vagas limitadas.",lotInfo.estudantePrice]] as const).map(([key,name,copy,price]) => (
-                 <article key={key} className="flex flex-col rounded-md border bg-card p-6 shadow-lg sm:p-8">
+                 <article key={key} className="flex min-w-0 flex-col rounded-md border bg-card p-6 shadow-lg sm:p-8">
                    <h3 className="text-2xl font-semibold">{name}</h3><p className="mt-2 text-muted-foreground">{copy}</p>
                    <p className="mt-6 text-4xl font-bold text-primary">{price.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</p>
                    <p className="mt-1 text-sm text-muted-foreground">PIX ou cartão em até 6x (com juros)</p>
                    <div className="mt-6 space-y-2 text-sm"><p className="flex gap-2"><Check className="size-5 text-success" />Acesso ao evento e certificado</p><p className="flex gap-2"><Check className="size-5 text-success" />Pré-inscritos com cupom: 15% de desconto</p></div>
-                   <Button type="button" size="lg" className="mt-8" onClick={() => setTicket(key)}>Quero meu ingresso {name} <ArrowRight /></Button>
+                   <Button type="button" size="lg" className="mt-8 h-auto whitespace-normal py-3" onClick={() => setTicket(key)}>Quero meu ingresso {name} <ArrowRight /></Button>
                  </article>))}
              </div>
            </div>
