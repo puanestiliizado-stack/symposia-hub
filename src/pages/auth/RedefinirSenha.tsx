@@ -78,7 +78,8 @@ export default function RedefinirSenha() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-muted/30 px-4">
       <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
+        <h1 className="sr-only">Definir nova senha · III Simpósio Piauiense de TEA e TDAH</h1>
+<CardHeader className="text-center">
           <CardTitle className="font-display text-2xl">Nova Senha</CardTitle>
           <CardDescription>Digite sua nova senha abaixo.</CardDescription>
         </CardHeader>

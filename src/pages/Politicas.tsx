@@ -18,7 +18,7 @@ const PAGES: Record<string, { title: string; sections: [string, string][] }> = {
     title: "Cancelamento e Reembolso",
     sections: [
       ["Pré-inscrição", "A pré-inscrição é gratuita. Ela não é compra, ingresso nem reserva de vaga; serve apenas para receber o aviso de abertura. Você pode pedir o cancelamento dos avisos e a exclusão do cadastro pelo WhatsApp de suporte."],
-      ["Ingressos", "As vendas ainda não foram abertas. As condições de compra, cancelamento e reembolso dos ingressos serão publicadas antes do início das vendas, respeitando o Código de Defesa do Consumidor."],
+      ["Ingressos", "As vendas estão abertas. Compras feitas pelo site podem ser canceladas com reembolso integral em até 7 dias após a compra, conforme o Código de Defesa do Consumidor. Para solicitar, fale com o suporte pelo WhatsApp (86) 9 9907-7363."],
     ],
   },
   etica: {

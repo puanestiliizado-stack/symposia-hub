@@ -40,7 +40,8 @@ export default function EsqueciSenha() {
           Voltar ao login
         </Button>
         <Card>
-          <CardHeader className="text-center">
+          <h1 className="sr-only">Recuperar senha · III Simpósio Piauiense de TEA e TDAH</h1>
+<CardHeader className="text-center">
             <CardTitle className="font-display text-2xl">Esqueceu a senha?</CardTitle>
             <CardDescription>
               {sent

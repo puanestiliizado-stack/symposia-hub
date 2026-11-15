@@ -160,7 +160,8 @@ export default function AuthLogin() {
           Voltar ao site
         </Button>
         <Card>
-          <CardHeader className="text-center">
+          <h1 className="sr-only">Entrar na Minha Área · III Simpósio Piauiense de TEA e TDAH</h1>
+<CardHeader className="text-center">
             <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
               <span className="text-primary-foreground font-bold text-xl">S</span>
             </div>
