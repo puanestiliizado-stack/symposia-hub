@@ -258,9 +258,9 @@ export default function Checkout() {
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-primary-foreground mb-1.5">
                   <Zap className="w-3 h-3" /> Oferta-relâmpago aplicada
                 </div>
-                <h2 className="font-display text-lg sm:text-xl font-bold text-foreground leading-tight">
+                <h1 className="font-display text-lg sm:text-xl font-bold text-foreground leading-tight">
                   Seu ingresso está com valor promocional ativo
-                </h2>
+                </h1>
                 <p className="text-sm text-muted-foreground mt-1">
                   Hoje você está garantindo sua participação por apenas{" "}
                   <span className="font-bold text-foreground">{formatBRL(FLASH_OFFER_PRICE)}</span>.
