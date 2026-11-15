@@ -56,6 +56,7 @@ export default function VerificarCertificado() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/40 flex items-center justify-center p-4">
+      <h1 className="sr-only">Verificação de certificado · III Simpósio Piauiense de TEA e TDAH</h1>
       <div className="w-full max-w-xl space-y-4">
         <div className="text-center">
           <div className="inline-flex items-center gap-2 text-primary font-semibold">
