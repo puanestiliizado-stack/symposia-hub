@@ -297,7 +297,7 @@ export function InscricaoModal({
       onOpenChange(false);
 
       if (data?.access_token) {
-        navigate(`/checkout/${data.access_token}`);
+        navigate(`/checkout/${data.access_token}${autoCoupon ? `?cupom=${encodeURIComponent(autoCoupon)}` : ""}`);
       }
     } catch (error) {
       const message =
