@@ -1,7 +1,10 @@
 ## Auditoria checkout/e-mails III — 16/11/2026
-- [ ] Separar confirmação inicial/pagamento, envio exclusivo interno com trava e reprocessamento
-- [ ] Proteger reconciliação, eliminar aprovação simulada e validar integridade Mercado Pago
-- [ ] Aplicar migração aditiva, testes isolados, implantar funções e verificar rotas sem vendas/envios reais
+- [x] Separar confirmação inicial/pagamento, envio exclusivo interno com trava e reprocessamento
+- [x] Proteger reconciliação III, eliminar aprovação simulada e validar integridade Mercado Pago
+- [x] Migrações 0013/0014 aplicadas; funções implantadas; 11 mocks + 7 regressões passaram; métodos HTTP e rotas conferidos; duas inscrições pendentes preservadas, zero tentativas de envio
+- [ ] Entrega real/domínio e Sandbox: não comprovados; sem envio real autorizado nem credenciais Sandbox confirmadas
+- [ ] Concorrência PostgreSQL ponta a ponta: teste isolado passou, não exercitado com registros de produção
+- [ ] Publicar ajuste mínimo do chamador admin após revisão: sender interno já protegido, frontend não publicado
 
 ## Ajuste mínimo de convites — prioridade atual
 - [x] Remover gate GET domains; separar Auth e Resend e preservar privilégio mínimo
