@@ -23,6 +23,7 @@ import { TICKET_TYPES, PERFIL_LABELS } from "@/lib/constants";
 import type { LotInfo } from "@/hooks/useLotInfo";
 import { useEventDateRules } from "@/hooks/useEventDateRules";
 import { useFlashOffer, FLASH_OFFER_PRICE } from "@/hooks/useFlashOffer";
+import { InscricaoAuthStep } from "@/components/modals/InscricaoAuthStep";
 import { AindaDaTempoNotice } from "@/components/landing/AindaDaTempoNotice";
 import {
   Loader2,
@@ -68,12 +69,32 @@ export function InscricaoModal({
   });
   const { toast } = useToast();
   const navigate = useNavigate();
+  const [authEmail, setAuthEmail] = useState<string | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+
+  const loadAuth = useCallback(async () => {
+    const { data } = await supabase.auth.getUser();
+    const u = data.user;
+    setAuthEmail(u?.email?.toLowerCase() ?? null);
+    if (u?.email) {
+      const meta = (u.user_metadata || {}) as Record<string, string>;
+      setFormData((f) => ({ ...f, email: u.email!.toLowerCase(), nome: f.nome || meta.full_name || meta.name || "" }));
+    }
+    setAuthChecked(true);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    loadAuth();
+    const { data: sub } = supabase.auth.onAuthStateChange(() => { setTimeout(loadAuth, 0); });
+    return () => sub.subscription.unsubscribe();
+  }, [open, loadAuth]);
 
   useEffect(() => {
     if (open) {
       setFormData({
         nome: "",
-        email: "",
+        email: authEmail ?? "",
         whatsapp: "",
         cpf: "",
         nome_cracha: "",
@@ -192,8 +213,8 @@ export function InscricaoModal({
         apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
         Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
       };
-      if (session?.user?.id) {
-        headers["x-user-id"] = session.user.id;
+      if (session?.access_token) {
+        headers.Authorization = `Bearer ${session.access_token}`;
       }
 
       const response = await fetch(
@@ -211,6 +232,9 @@ export function InscricaoModal({
         ? await response.json()
         : { error: await response.text() };
 
+      if (response.status === 409 && responseData?.access_token) {
+        return responseData;
+      }
       if (!response.ok) {
         throw new Error(
           responseData?.error || "Não foi possível processar sua inscrição."
@@ -281,12 +305,19 @@ export function InscricaoModal({
         carteirinha: carteirinhaData,
       });
 
-      if (data?.error) {
+      if (data?.error && !data?.duplicate) {
         toast({
           title: "Erro",
           description: data.error,
           variant: "destructive",
         });
+        return;
+      }
+
+      if (data?.duplicate) {
+        toast({ title: "Inscrição já iniciada", description: data.error });
+        onOpenChange(false);
+        navigate(`/checkout/${data.access_token}${autoCoupon ? `?cupom=${encodeURIComponent(autoCoupon)}` : ""}`);
         return;
       }
 
@@ -345,6 +376,11 @@ export function InscricaoModal({
           </div>
         </div>
 
+        {!authChecked ? (
+          <div className="flex justify-center pb-8"><Loader2 className="size-6 animate-spin text-primary" /></div>
+        ) : !authEmail ? (
+          <InscricaoAuthStep onAuthenticated={loadAuth} />
+        ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 px-6 pb-6">
           <AindaDaTempoNotice />
           {/* Ticket display: single fixed card during flash offer */}
@@ -462,13 +498,15 @@ export function InscricaoModal({
               type="email"
               placeholder="seu@email.com"
               value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
+              readOnly
+              aria-readonly="true"
               maxLength={255}
               required
-              className="h-12 rounded-xl text-base"
+              className="h-12 rounded-xl text-base bg-muted"
             />
+            <button type="button" className="text-xs text-muted-foreground underline" onClick={async () => { await supabase.auth.signOut(); setAuthEmail(null); }}>
+              Não é você? Usar outro e-mail
+            </button>
           </div>
 
           {/* WhatsApp */}
@@ -626,6 +664,7 @@ export function InscricaoModal({
             </span>
           </div>
         </form>
+        )}
       </DialogContent>
     </Dialog>
   );

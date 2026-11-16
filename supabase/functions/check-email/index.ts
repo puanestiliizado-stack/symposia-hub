@@ -8,52 +8,45 @@ const corsHeaders = {
 };
 
 const EmailSchema = z.object({
-  email: z.string().email().max(255).transform(val => val.toLowerCase().trim()),
+  email: z.string().email().max(255).transform((val) => val.toLowerCase().trim()),
 });
 
+const EDITION_III_ID = "00000000-0000-0000-0000-000000000003";
+
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const json = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
   try {
-    const rawBody = await req.json();
-    const parseResult = EmailSchema.safeParse(rawBody);
+    const parse = EmailSchema.safeParse(await req.json());
+    if (!parse.success) return json({ error: "E-mail inválido." }, 400);
+    const { email } = parse.data;
 
-    if (!parseResult.success) {
-      return new Response(JSON.stringify({ error: "E-mail inválido." }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+    const [insc, pre, acc] = await Promise.all([
+      supabase.from("inscritos").select("id", { count: "exact", head: true }).ilike("email", email),
+      supabase.from("prelaunch_interessados").select("id", { count: "exact", head: true }).ilike("email", email),
+      supabase.rpc("admin_invite_account_exists", { p_email: email }),
+    ]);
+
+    let hasAccount = acc.data === true;
+    if (acc.error) {
+      // Fallback: paginate through users
+      for (let page = 1; page <= 20 && !hasAccount; page++) {
+        const { data } = await supabase.auth.admin.listUsers({ page, perPage: 1000 });
+        const users = data?.users ?? [];
+        hasAccount = users.some((u) => u.email?.toLowerCase() === email);
+        if (users.length < 1000) break;
+      }
     }
 
-    const { email } = parseResult.data;
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    // Check if email has inscriptions
-    const { count } = await supabase
-      .from("inscritos")
-      .select("id", { count: "exact", head: true })
-      .eq("email", email);
-
-    const hasInscricao = (count || 0) > 0;
-
-    // Check if there's already a user account with this email
-    const { data: users } = await supabase.auth.admin.listUsers();
-    const hasAccount = users?.users?.some(u => u.email?.toLowerCase() === email) || false;
-
-    return new Response(JSON.stringify({ hasInscricao, hasAccount }), {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    const hasInscricao = (insc.count || 0) > 0;
+    const hasPreInscricao = (pre.count || 0) > 0;
+    return json({ hasAccount, hasInscricao, hasPreInscricao, hasHistory: hasInscricao || hasPreInscricao });
   } catch (error) {
     console.error("Check email error:", error);
-    return new Response(JSON.stringify({ error: "Erro ao verificar e-mail." }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json({ error: "Erro ao verificar e-mail." }, 500);
   }
 });
