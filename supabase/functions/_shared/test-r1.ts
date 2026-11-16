@@ -1,10 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Accepts SDK clients and isolated mocks. */
-export const TEST_R1_EMAIL = 'jotacecil1@gmail.com';
+export const TEST_R1_EMAILS = ['jotacecil1@gmail.com', 'joao.ladob@gmail.com'] as const;
 export const TEST_R1_PREFIX = 'TEST_R1:';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function isAllowedTestUser(user: any): boolean {
-  return !!user?.id && typeof user.email === 'string' && user.email.trim().toLowerCase() === TEST_R1_EMAIL && !!user.email_confirmed_at;
+  const email = typeof user?.email === 'string' ? user.email.trim().toLowerCase() : '';
+  return !!user?.id && TEST_R1_EMAILS.some(allowed => allowed === email) && !!user?.email_confirmed_at;
 }
 export function isTestReference(ref: unknown): boolean { return typeof ref === 'string' && ref.startsWith(TEST_R1_PREFIX); }
 export function testOrderId(ref: string): string | null { const id = ref.slice(TEST_R1_PREFIX.length); return UUID.test(id) ? id : null; }

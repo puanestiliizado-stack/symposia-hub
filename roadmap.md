@@ -1,3 +1,7 @@
+## Teste isolado R$1 — segunda conta — 16/11/2026
+- [ ] Liberar somente jotacecil1@gmail.com e joao.ladob@gmail.com confirmados; testar terceiros, duplicidade e concorrência
+- [ ] Atualizar tela, troca de conta e erros de rede; verificar rota direta, build e publicação pendente
+
 ## Revisão final pré-publicação — 16/11/2026
 - [x] Atualizar metadados para inscrições abertas, dois retornos para #inscricao e somente assunto do e-mail inicial
 - [x] Âncora #inscricao visível a 80px em 390/1280, metadados corretos, zero erros JS/overflow; admin usa proxy; diff contra 6ba3e609 restrito a metadados, redirects, assunto e roadmap; 11 regressões, lint da função e compilação passaram
