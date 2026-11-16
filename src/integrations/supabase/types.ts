@@ -325,6 +325,7 @@ export type Database = {
           edition_id: string | null
           email: string
           email_enviado: boolean
+          email_pagamento_enviado: boolean
           id: string
           nome: string
           nome_cracha: string | null
@@ -348,6 +349,7 @@ export type Database = {
           edition_id?: string | null
           email: string
           email_enviado?: boolean
+          email_pagamento_enviado?: boolean
           id?: string
           nome: string
           nome_cracha?: string | null
@@ -371,6 +373,7 @@ export type Database = {
           edition_id?: string | null
           email?: string
           email_enviado?: boolean
+          email_pagamento_enviado?: boolean
           id?: string
           nome?: string
           nome_cracha?: string | null
@@ -450,6 +453,7 @@ export type Database = {
           inscrito_id: string
           metodo: Database["public"]["Enums"]["payment_method"]
           motivo_recusa: string | null
+          mp_updated_at: string | null
           referencia_externa: string | null
           status: Database["public"]["Enums"]["payment_status"]
           status_detail: string | null
@@ -461,6 +465,7 @@ export type Database = {
           inscrito_id: string
           metodo: Database["public"]["Enums"]["payment_method"]
           motivo_recusa?: string | null
+          mp_updated_at?: string | null
           referencia_externa?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
           status_detail?: string | null
@@ -472,6 +477,7 @@ export type Database = {
           inscrito_id?: string
           metodo?: Database["public"]["Enums"]["payment_method"]
           motivo_recusa?: string | null
+          mp_updated_at?: string | null
           referencia_externa?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
           status_detail?: string | null
@@ -683,6 +689,41 @@ export type Database = {
         }
         Relationships: []
       }
+      registration_email_delivery: {
+        Row: {
+          claim: string | null
+          first_attempt_at: string
+          inscrito_id: string
+          locked_until: string | null
+          sent_at: string | null
+          tipo: string
+        }
+        Insert: {
+          claim?: string | null
+          first_attempt_at?: string
+          inscrito_id: string
+          locked_until?: string | null
+          sent_at?: string | null
+          tipo: string
+        }
+        Update: {
+          claim?: string | null
+          first_attempt_at?: string
+          inscrito_id?: string
+          locked_until?: string | null
+          sent_at?: string | null
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "registration_email_delivery_inscrito_id_fkey"
+            columns: ["inscrito_id"]
+            isOneToOne: false
+            referencedRelation: "inscritos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -721,9 +762,35 @@ export type Database = {
         Args: { p_action: string; p_actor: string; p_data?: Json }
         Returns: Json
       }
+      apply_verified_mp_payment: {
+        Args: {
+          p_amount: number
+          p_detail: string
+          p_inscrito_id: string
+          p_method: string
+          p_payment_id: string
+          p_status: string
+          p_updated_at: string
+        }
+        Returns: Json
+      }
+      claim_registration_email: {
+        Args: { p_inscrito_id: string; p_tipo: string }
+        Returns: Json
+      }
       confirmar_pagamento_inscrito: {
         Args: { p_inscrito_id: string }
         Returns: Json
+      }
+      finish_registration_email: {
+        Args: {
+          p_claim: string
+          p_definitive_failure?: boolean
+          p_inscrito_id: string
+          p_success: boolean
+          p_tipo: string
+        }
+        Returns: undefined
       }
       get_inscrito_by_token: { Args: { p_token: string }; Returns: Json }
       has_role: {

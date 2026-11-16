@@ -92,6 +92,13 @@
       "when": 1794775641603,
       "tag": "0012_crm_acompanhamentos",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794808178082,
+      "tag": "0013_separate_payment_email_safe_delivery",
+      "breakpoints": true
     }
   ]
 }
