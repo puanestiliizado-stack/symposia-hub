@@ -24,6 +24,7 @@ const AdminLogin = lazy(() => import("./pages/admin/Login"));
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
 const Configuracoes = lazy(() => import("./pages/admin/Configuracoes"));
 const CheckinAoVivo = lazy(() => import("./pages/admin/CheckinAoVivo"));
+const TesteIngressoR1 = lazy(() => import("./pages/TesteIngressoR1"));
 const Recepcao = lazy(() => import("./pages/Recepcao"));
 const Anuncios = lazy(() => import("./pages/admin/Anuncios"));
 const Vendas = lazy(() => import("./pages/admin/Vendas"));
@@ -74,6 +75,7 @@ const App = () => (
             <Route path="/esqueci-senha" element={<EsqueciSenha />} />
             <Route path="/redefinir-senha" element={<RedefinirSenha />} />
             <Route path="/minha-area" element={<MinhaArea />} />
+            <Route path="/teste-ingresso-r1" element={<TesteIngressoR1 />} />
             <Route path="/recepcao" element={<Recepcao />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/aceitar-convite" element={<AceitarConvite />} />
