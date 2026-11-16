@@ -1,3 +1,8 @@
+## Auditoria checkout/e-mails III — 16/11/2026
+- [ ] Separar confirmação inicial/pagamento, envio exclusivo interno com trava e reprocessamento
+- [ ] Proteger reconciliação, eliminar aprovação simulada e validar integridade Mercado Pago
+- [ ] Aplicar migração aditiva, testes isolados, implantar funções e verificar rotas sem vendas/envios reais
+
 ## Ajuste mínimo de convites — prioridade atual
 - [x] Remover gate GET domains; separar Auth e Resend e preservar privilégio mínimo
 - [x] Corrigir retorno do convite, limpar capability e impedir telemetria/referrer
