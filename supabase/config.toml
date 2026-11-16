@@ -35,3 +35,6 @@ verify_jwt = false
 
 [functions.meta-ads-report]
 verify_jwt = false
+
+[functions.test-r1-checkout]
+verify_jwt = false
