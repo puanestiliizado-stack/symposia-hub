@@ -14,3 +14,6 @@ User-agent: *
 Allow: /
 
 Sitemap: https://simposio-piteaetdah.com.br/sitemap.xml
+
+User-agent: *
+Disallow: /teste-ingresso-r1

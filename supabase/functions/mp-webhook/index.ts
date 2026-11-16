@@ -7,6 +7,7 @@ const corsHeaders = {
 };
 
 import { verifySignature, syncVerifiedPayment, sendRegistrationEmail } from '../_shared/payment-safety.ts';
+import { isTestReference, handleTestPayment, resendTestEmail } from '../_shared/test-r1.ts';
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -141,6 +142,14 @@ serve(async (req) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Isolated R$1 test purchase: never touches inscritos, vagas, cupons or registration emails.
+    if (isTestReference(payment.external_reference)) {
+      const resendKey = Deno.env.get("RESEND_API_KEY") || "";
+      const t = await handleTestPayment(supabase, payment, String(paymentId), (to, code, key) => resendTestEmail(resendKey, to, code, key));
+      console.log("[mp-webhook] test_r1", t.status, t.email);
+      return new Response(JSON.stringify({ received: true, status: t.status }), { status: t.email === 'failed' ? 503 : 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
 
     const result = await syncVerifiedPayment(supabase, payment, String(paymentId));
     if (result.status === 'aprovado') {

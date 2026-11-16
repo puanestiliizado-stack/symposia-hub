@@ -8,3 +8,4 @@
 - Invitation callbacks preserve the capability in the redirect query, remove it before telemetry loads, exclude acceptance pages from analytics and use no-referrer; wait for Auth session initialization before password setup or acceptance to avoid losing the native Auth hash.
 
 - Keep pre-launch contacts in `public.prelaunch_interessados`; the public form and protected admin view must share this source to preserve consent and campaign attribution.- Every edition-scoped record (inscritos, leads, prelaunch_*) carries `edition_id` → `public.event_editions`; admin queries filter by the IDs in `src/config/editions.ts` so II and III never mix.
+- The R$1 test purchase lives only in `test_payment_orders` with `TEST_R1:` references; the webhook branches on that prefix before the registration synchronizer so tests never touch inscritos, capacity, coupons or registration emails.
