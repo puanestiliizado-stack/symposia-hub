@@ -782,6 +782,10 @@ export type Database = {
         Args: { p_inscrito_id: string }
         Returns: Json
       }
+      finalize_formal_courtesy: {
+        Args: { p_code: string; p_inscrito_id: string }
+        Returns: undefined
+      }
       finish_registration_email: {
         Args: {
           p_claim: string
