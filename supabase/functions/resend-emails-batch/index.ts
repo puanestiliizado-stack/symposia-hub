@@ -59,14 +59,14 @@ serve(async (req) => {
     // Fetch inscritos based on filters
     let query = supabase
       .from("inscritos")
-      .select("id, nome, email, tipo_ingresso, valor, status_pagamento, email_enviado");
+      .select("id, nome, email, tipo_ingresso, valor, status_pagamento, email_enviado, email_pagamento_enviado");
 
     if (onlyApproved) {
       query = query.eq("status_pagamento", "aprovado");
     }
 
     if (!forceResend) {
-      query = query.eq("email_enviado", false);
+      query = onlyApproved ? query.eq("email_pagamento_enviado", false) : query.or("email_enviado.eq.false,email_pagamento_enviado.eq.false");
     }
 
     const { data: pendingInscritos, error: fetchError } = await query;
@@ -100,6 +100,7 @@ serve(async (req) => {
             "Authorization": `Bearer ${supabaseServiceKey}`,
           },
           body: JSON.stringify({
+            inscrito_id: inscrito.id,
             to: inscrito.email,
             nome: inscrito.nome,
             tipo,
@@ -108,21 +109,17 @@ serve(async (req) => {
           }),
         });
 
-        if (response.ok) {
-          // Mark as sent
-          await supabase
-            .from("inscritos")
-            .update({ email_enviado: true })
-            .eq("id", inscrito.id);
+        const result = await response.json().catch(() => ({}));
+        if (response.ok && result.success === true) {
           sent++;
-          console.log(`Email sent to ${inscrito.email}`);
+          console.log("batch_email_confirmed");
         } else {
           failed++;
-          console.error(`Failed to send to ${inscrito.email}:`, await response.text());
+          console.error("batch_email_failed", response.status);
         }
       } catch (err) {
         failed++;
-        console.error(`Error sending to ${inscrito.email}:`, err);
+        console.error("batch_email_failed");
       }
     }
 

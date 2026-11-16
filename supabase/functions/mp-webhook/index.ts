@@ -6,40 +6,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-access-token",
 };
 
-async function verifyMercadoPagoSignature(
-  xSignature: string,
-  xRequestId: string,
-  dataId: string,
-  secret: string
-): Promise<boolean> {
-  const parts: Record<string, string> = {};
-  for (const part of xSignature.split(",")) {
-    const [key, ...valueParts] = part.split("=");
-    parts[key.trim()] = valueParts.join("=").trim();
-  }
-
-  const ts = parts["ts"];
-  const v1 = parts["v1"];
-  if (!ts || !v1) return false;
-
-  const manifest = `id:${dataId};request-id:${xRequestId};ts:${ts};`;
-
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const signatureBuffer = await crypto.subtle.sign("HMAC", key, encoder.encode(manifest));
-
-  const computedHex = Array.from(new Uint8Array(signatureBuffer))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-
-  return computedHex === v1;
-}
+import { verifySignature, syncVerifiedPayment, sendRegistrationEmail } from '../_shared/payment-safety.ts';
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -101,8 +68,9 @@ serve(async (req) => {
       });
     }
 
-    const dataId = body.data?.id?.toString() || "";
-    const isValid = await verifyMercadoPagoSignature(xSignature, xRequestId, dataId, webhookSecret);
+    const dataId = new URL(req.url).searchParams.get("data.id") || body.data?.id?.toString() || "";
+    if (dataId !== String(body.data?.id || "")) return new Response("Invalid ID", { status: 400, headers: corsHeaders });
+    const isValid = await verifySignature(xSignature, xRequestId, dataId, webhookSecret);
 
     if (!isValid) {
       console.warn("[mp-webhook] Invalid signature");
@@ -112,7 +80,7 @@ serve(async (req) => {
       });
     }
 
-    console.log("[mp-webhook] Signature verified. Body:", JSON.stringify(body));
+    console.log("[mp-webhook] Signature verified");
 
     // Only process payment events
     if (body.type !== "payment" && body.action !== "payment.updated" && body.action !== "payment.created") {
@@ -170,133 +138,20 @@ serve(async (req) => {
     }
 
     const inscritoId = payment.external_reference;
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Map status
-    let statusPagamento: "pendente" | "aprovado" | "cancelado";
-    switch (payment.status) {
-      case "approved": statusPagamento = "aprovado"; break;
-      case "rejected":
-      case "cancelled":
-      case "refunded":
-      case "charged_back": statusPagamento = "cancelado"; break;
-      default: statusPagamento = "pendente";
+    const result = await syncVerifiedPayment(supabase, payment, String(paymentId));
+    if (result.status === 'aprovado') {
+      const sent = await sendRegistrationEmail(supabaseUrl, supabaseServiceKey, result.id, 'pagamento_aprovado');
+      if (!sent) return new Response(JSON.stringify({ error: 'Email retry required' }), { status: 503, headers: corsHeaders });
     }
-
-    // === IDEMPOTENCY: check existing payment record ===
-    const { data: existingPag } = await supabase
-      .from("pagamentos")
-      .select("id, status")
-      .eq("referencia_externa", String(paymentId))
-      .maybeSingle();
-
-    if (existingPag && existingPag.status === statusPagamento) {
-      console.log(`[mp-webhook] Already processed ${paymentId} as ${statusPagamento} — skipping`);
-      return new Response(JSON.stringify({ received: true, skipped: true }), {
-        status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const metodo = payment.payment_type_id === "credit_card" || payment.payment_type_id === "debit_card"
-      ? "cartao"
-      : "pix";
-
-    // === STEP 1: Upsert payment record ===
-    if (existingPag) {
-      const { error: updatePagErr } = await supabase
-        .from("pagamentos")
-        .update({
-          status: statusPagamento,
-          status_detail: statusDetail,
-          motivo_recusa: motivoRecusa,
-        })
-        .eq("id", existingPag.id);
-      if (updatePagErr) console.error("[mp-webhook] Update pagamento error:", updatePagErr);
-      else console.log("[mp-webhook] Pagamento updated:", existingPag.id);
-    } else {
-      const { error: insertPagErr } = await supabase.from("pagamentos").insert({
-        inscrito_id: inscritoId,
-        valor: Number(payment.transaction_amount),
-        metodo,
-        status: statusPagamento,
-        referencia_externa: String(paymentId),
-        status_detail: statusDetail,
-        motivo_recusa: motivoRecusa,
-      });
-      if (insertPagErr) console.error("[mp-webhook] Insert pagamento error:", insertPagErr);
-      else console.log("[mp-webhook] Pagamento inserted for:", inscritoId);
-    }
-
-    // === STEP 2: Update inscrito status ===
-    const { error: updateInscritoErr } = await supabase
-      .from("inscritos")
-      .update({ status_pagamento: statusPagamento })
-      .eq("id", inscritoId);
-
-    if (updateInscritoErr) {
-      console.error("[mp-webhook] Update inscrito error:", updateInscritoErr);
-    } else {
-      console.log("[mp-webhook] Inscrito updated to:", statusPagamento);
-    }
-
-    // === STEP 3: Update lead ===
-    if (statusPagamento === "aprovado") {
-      const { error: leadErr } = await supabase
-        .from("leads")
-        .update({ status: "convertido" })
-        .eq("inscrito_id", inscritoId);
-      if (leadErr) console.error("[mp-webhook] Lead update error:", leadErr);
-      else console.log("[mp-webhook] Lead convertido for:", inscritoId);
-    }
-
-    // === STEP 4: Send email ONLY after all DB updates succeed ===
-    if (statusPagamento === "aprovado") {
-      try {
-        const { data: inscritoData } = await supabase
-          .from("inscritos")
-          .select("nome, email, tipo_ingresso, valor, email_enviado")
-          .eq("id", inscritoId)
-          .single();
-
-        if (inscritoData && !inscritoData.email_enviado) {
-          const emailResp = await fetch(`${supabaseUrl}/functions/v1/send-confirmation-email`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${supabaseServiceKey}`,
-            },
-            body: JSON.stringify({
-              to: inscritoData.email,
-              nome: inscritoData.nome,
-              tipo: "pagamento_aprovado",
-              tipo_ingresso: inscritoData.tipo_ingresso,
-              valor: inscritoData.valor,
-            }),
-          });
-
-          if (emailResp.ok) {
-            await supabase.from("inscritos").update({ email_enviado: true } as any).eq("id", inscritoId);
-            console.log("[mp-webhook] Email sent to:", inscritoData.email);
-          } else {
-            console.error("[mp-webhook] Email send failed:", await emailResp.text());
-          }
-        } else if (inscritoData?.email_enviado) {
-          console.log("[mp-webhook] Email already sent for:", inscritoId);
-        }
-      } catch (emailError) {
-        console.error("[mp-webhook] Email error:", emailError);
-      }
-    }
-
-    return new Response(JSON.stringify({ received: true, status: statusPagamento }), {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    return new Response(JSON.stringify({ received: true, status: result.status }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (error) {
-    console.error("[mp-webhook] Error:", error);
+    console.error("webhook_processing_failed");
     return new Response(JSON.stringify({ error: "Webhook processing failed" }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
