@@ -1,3 +1,8 @@
+## Teste isolado R$1 — segunda conta — 16/11/2026
+- [x] Whitelist exata das duas contas confirmadas; 8 testes R$1 e 11 regressões de pagamento passaram; anônimo recebe 401
+- [x] Tela, troca de conta e erros de rede atualizados; rota direta e build verificados; funções test-r1-checkout/mp-webhook implantadas
+- [ ] Publicar frontend após revisão; joao.ladob@gmail.com precisa confirmar o e-mail antes de acessar (conta existe, confirmação pendente)
+
 ## Revisão final pré-publicação — 16/11/2026
 - [x] Atualizar metadados para inscrições abertas, dois retornos para #inscricao e somente assunto do e-mail inicial
 - [x] Âncora #inscricao visível a 80px em 390/1280, metadados corretos, zero erros JS/overflow; admin usa proxy; diff contra 6ba3e609 restrito a metadados, redirects, assunto e roadmap; 11 regressões, lint da função e compilação passaram
