@@ -305,7 +305,7 @@ export function InscricaoModal({
         carteirinha: carteirinhaData,
       });
 
-      if (data?.error) {
+      if (data?.error && !data?.duplicate) {
         toast({
           title: "Erro",
           description: data.error,
