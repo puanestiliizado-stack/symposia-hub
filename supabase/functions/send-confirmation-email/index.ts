@@ -1,18 +1,8 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { Resend } from "npm:resend@2.0.0";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
-
-interface EmailRequest {
-  to: string;
-  nome: string;
-  tipo: "inscricao" | "pagamento_aprovado";
-  tipo_ingresso?: string;
-  valor?: number;
-}
+import { createClient } from 'npm:@supabase/supabase-js@2';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { isInternal } from '../_shared/payment-safety.ts';
+import { deliverEmail } from '../_shared/email-delivery.ts';
 
 function buildEmailTemplate(
   firstName: string,
@@ -139,63 +129,41 @@ function buildEmailTemplate(
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
-
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+  if (req.method === 'OPTIONS') return json({});
+  if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405);
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!isInternal(req, serviceKey)) return json({ error: 'Não autorizado' }, 401);
+  const url = Deno.env.get('SUPABASE_URL');
+  const resendKey = Deno.env.get('RESEND_API_KEY');
+  if (!url || !serviceKey || !resendKey) return json({ error: 'Serviço indisponível' }, 503);
+  let body;
+  try { body = await req.json(); } catch { return json({ error: 'Dados inválidos' }, 400); }
+  if (!body || typeof body.inscrito_id !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.inscrito_id) || !['inscricao', 'pagamento_aprovado'].includes(body.tipo)) return json({ error: 'Dados inválidos' }, 400);
   try {
-    const resendApiKey = Deno.env.get("RESEND_API_KEY");
-    if (!resendApiKey) {
-      console.error("RESEND_API_KEY not configured");
-      return new Response(JSON.stringify({ error: "Email service not configured" }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+    const db = createClient(url, serviceKey);
+    const result = await deliverEmail(db, body.inscrito_id, body.tipo, async (record, idempotencyKey) => {
+      const escape = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+      const { subject, html } = buildEmailTemplate(escape(record.nome.split(' ')[0]), body.tipo,
+        record.tipo_ingresso === 'estudante' ? 'Estudante (Meia)' : 'Geral (Inteira)',
+        `R$ ${Number(record.valor).toFixed(2).replace('.', ',')}`);
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST', headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+        body: JSON.stringify({ from: 'III Simpósio TEA & TDAH <contato@simposio-piteaetdah.com.br>', to: [record.email], subject, html }),
+        signal: AbortSignal.timeout(20000),
       });
-    }
-
-    const resend = new Resend(resendApiKey);
-    const { to, nome, tipo, tipo_ingresso, valor }: EmailRequest = await req.json();
-
-    if (!to || !nome || !tipo) {
-      return new Response(JSON.stringify({ error: "Missing required fields" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    const firstName = nome.split(" ")[0];
-    const tipoLabel = tipo_ingresso === "estudante" ? "Estudante (Meia)" : "Geral (Inteira)";
-    const valorFormatado = valor ? `R$ ${valor.toFixed(2).replace(".", ",")}` : "";
-
-    const { subject, html } = buildEmailTemplate(firstName, tipo, tipoLabel, valorFormatado);
-
-    const fromEmail = "III Simpósio TEA & TDAH <contato@simposio-piteaetdah.com.br>";
-
-    const { data, error } = await resend.emails.send({
-      from: fromEmail,
-      to: [to],
-      subject,
-      html,
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.id) {
+        console.error('email_provider_rejected', response.status);
+        // 5xx are ambiguous; retain the original deduplication window.
+        if (response.status >= 500) throw new Error('PROVIDER_UNCERTAIN');
+        return false;
+      }
+      return true;
     });
-
-    if (error) {
-      console.error("Resend error:", JSON.stringify(error));
-      return new Response(JSON.stringify({ error: "Failed to send email", details: error.message }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-    console.log(`Email '${tipo}' sent to ${to} - ID: ${data?.id}`);
-    return new Response(JSON.stringify({ success: true, emailId: data?.id }), {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  } catch (error) {
-    console.error("Email function error:", error);
-    return new Response(JSON.stringify({ error: "Email sending failed" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return json(result, result.success ? 200 : result.reason === 'busy' ? 409 : 422);
+  } catch {
+    console.error('confirmation_email_failed');
+    return json({ error: 'Não foi possível confirmar o envio; tente novamente.' }, 502);
   }
 });

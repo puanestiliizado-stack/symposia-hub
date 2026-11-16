@@ -1,6 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+import { sendRegistrationEmail } from '../_shared/payment-safety.ts';
+
 const MP_TIMEOUT_MS = 20000;
 const MP_MAX_RETRIES = 3;
 
@@ -166,51 +168,14 @@ serve(async (req) => {
     if (finalPrice <= 0) {
       console.log(`Free ticket via coupon ${appliedCupom} for inscrito ${inscrito.id}`);
 
-      // 1. Update inscrito status FIRST
-      await supabase
-        .from("inscritos")
-        .update({ status_pagamento: "aprovado", valor: 0 } as any)
-        .eq("id", inscrito.id);
+      const { error: courtesyError } = await supabase.rpc('finalize_formal_courtesy', {
+        p_inscrito_id: inscrito.id, p_code: appliedCupom,
+      });
+      if (courtesyError) throw new Error('COURTESY_PERSIST_FAILED');
 
-      // 2. Record payment
-      await supabase.from("pagamentos").insert({
-        inscrito_id: inscrito.id,
-        valor: 0,
-        metodo: "pix",
-        status: "aprovado",
-        referencia_externa: `cupom-${appliedCupom}-${Date.now()}`,
-        status_detail: "free_coupon",
-      } as any);
-
-      // 3. Update lead
-      await supabase
-        .from("leads")
-        .update({ status: "convertido" } as any)
-        .eq("inscrito_id", inscrito.id);
-
-      // 4. Send email LAST (after all DB updates)
-      try {
-        await fetch(`${supabaseUrl}/functions/v1/send-confirmation-email`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${supabaseServiceKey}`,
-          },
-          body: JSON.stringify({
-            to: inscrito.email,
-            nome: inscrito.nome,
-            tipo: "pagamento_aprovado",
-            tipo_ingresso: inscrito.tipo_ingresso,
-            valor: 0,
-          }),
-        });
-        
-        // Mark email as sent
-        await supabase.from("inscritos").update({ email_enviado: true } as any).eq("id", inscrito.id);
-        console.log(`Confirmation email sent for free inscrito ${inscrito.id}`);
-      } catch (emailErr) {
-        console.error("Failed to send confirmation email:", emailErr);
-      }
+      // Sender verifies the persisted formal courtesy and marks only provider acceptance.
+      try { await sendRegistrationEmail(supabaseUrl, supabaseServiceKey, inscrito.id, 'pagamento_aprovado'); }
+      catch { console.error('courtesy_email_failed'); }
 
       return new Response(JSON.stringify({
         free: true,

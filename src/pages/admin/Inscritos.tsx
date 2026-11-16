@@ -262,9 +262,10 @@ export default function Inscritos() {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
         supabase.functions
-          .invoke("send-confirmation-email", {
+          .invoke("admin-send-confirmation", {
             headers: { Authorization: `Bearer ${session.access_token}` },
             body: {
+              inscrito_id: item.id,
               to: item.email,
               nome: item.nome,
               tipo: "pagamento_aprovado",
@@ -389,9 +390,10 @@ export default function Inscritos() {
 
         const { data: { session } } = await supabase.auth.getSession();
         if (session) {
-          await supabase.functions.invoke("send-confirmation-email", {
+          await supabase.functions.invoke("admin-send-confirmation", {
             headers: { Authorization: `Bearer ${session.access_token}` },
             body: {
+              inscrito_id: item.id,
               to: item.email,
               nome: item.nome,
               tipo: "pagamento_aprovado",
