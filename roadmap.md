@@ -1,3 +1,7 @@
+## Revisão final pré-publicação — 16/11/2026
+- [x] Atualizar metadados para inscrições abertas, dois retornos para #inscricao e somente assunto do e-mail inicial
+- [ ] Conferir âncora, metadados, chamadores admin, diff e regressões; não publicar nem enviar e-mails
+
 ## Auditoria checkout/e-mails III — 16/11/2026
 - [x] Separar confirmação inicial/pagamento, envio exclusivo interno com trava e reprocessamento
 - [x] Proteger reconciliação III, eliminar aprovação simulada e validar integridade Mercado Pago

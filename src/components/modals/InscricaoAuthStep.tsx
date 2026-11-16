@@ -70,7 +70,7 @@ export function InscricaoAuthStep({ onAuthenticated }: Props) {
     setLoading(true);
     try {
       const { data, error } = await supabase.auth.signUp({
-        email, password, options: { emailRedirectTo: window.location.origin + "/#ingressos" },
+        email, password, options: { emailRedirectTo: window.location.origin + "/#inscricao" },
       });
       if (error) throw error;
       if (data.session) return onAuthenticated();
@@ -98,7 +98,7 @@ export function InscricaoAuthStep({ onAuthenticated }: Props) {
   };
 
   const google = async () => {
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/#ingressos" });
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/#inscricao" });
     if (r.error) err("Não foi possível entrar com Google.");
   };
 
