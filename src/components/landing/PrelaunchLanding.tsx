@@ -11,6 +11,7 @@ import { useLotInfo } from "@/hooks/useLotInfo";
 import { supabase } from "@/integrations/supabase/client";
 import { EDITION_III_ID } from "@/config/editions";
 import { EventCountdown } from "@/components/landing/EventCountdown";
+import { SimposioConectSection } from "@/components/landing/SimposioConectSection";
 import { OptionalEventAudio } from "@/components/landing/OptionalEventAudio";
 import { PRELAUNCH_CONFIG, PRELAUNCH_THEMES } from "@/config/prelaunch";
 import { trackPrelaunchEvent } from "@/lib/prelaunchAnalytics";
@@ -92,6 +93,8 @@ export function PrelaunchLanding() {
         </section>
 
         <section className="border-b px-4 py-9 sm:px-6"><div className="container-custom flex min-h-24 items-center"><EventCountdown targetIso={PRELAUNCH_CONFIG.countdownTargetIso} timezone={PRELAUNCH_CONFIG.timezone} /></div></section>
+
+        <SimposioConectSection />
 
          <section id="inscricao" className="scroll-mt-20 bg-muted px-4 py-16 sm:px-6 sm:py-24">
            <div className="container-custom"><SectionHeading eyebrow="Ingressos" title="Garanta sua vaga no III Simpósio." copy="Escolha seu ingresso, preencha seus dados e pague por PIX ou cartão em até 6x. A confirmação chega no seu e-mail." />
