@@ -95,8 +95,25 @@ serve(async (req) => {
 
     const { nome, nome_cracha, cpf, email, whatsapp, perfil, tipo_ingresso, carteirinha } = parseResult.data;
 
-    // Extract user_id from custom header (set by frontend when user is logged in)
-    const userId = req.headers.get("x-user-id") || null;
+    // Require a signed-in participant: validate the session token on the server
+    const authHeader = req.headers.get("authorization") || "";
+    const jwt = authHeader.replace(/^Bearer\s+/i, "");
+    const authClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
+    const { data: authData } = jwt ? await authClient.auth.getUser(jwt) : { data: { user: null } };
+    const authUser = authData?.user;
+    if (!authUser) {
+      return new Response(JSON.stringify({ error: "Entre na sua conta para concluir a inscrição." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if ((authUser.email || "").toLowerCase() !== email) {
+      return new Response(JSON.stringify({ error: "Use o mesmo e-mail da conta com que você entrou." }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const userId = authUser.id;
 
     console.log("Creating inscricao for:", email, userId ? `(user: ${userId.substring(0, 8)}...)` : "(anonymous)");
 
@@ -168,19 +185,30 @@ serve(async (req) => {
 
     const valor = tipo_ingresso === "vip" ? VIP_PRICE : ESTUDANTE_PRICE;
 
-    // One active inscription per e-mail in the III edition
-    const { data: existingInscrito } = await supabase
+    // One active inscription per e-mail, WhatsApp or CPF in the III edition
+    const { data: existing } = await supabase
       .from("inscritos")
-      .select("id")
-      .eq("email", email)
+      .select("id, email, whatsapp, cpf, status_pagamento, access_token")
       .eq("edition_id", EDITION_III_ID)
       .neq("status_pagamento", "cancelado")
+      .or(`email.eq.${email},whatsapp.eq.${whatsapp},cpf.eq.${cpf}`)
       .limit(1)
       .maybeSingle();
 
-    if (existingInscrito) {
-      return new Response(JSON.stringify({ error: "Você já possui uma inscrição ativa com este e-mail." }), {
-        status: 400,
+    if (existing) {
+      const own = existing.email === email;
+      const field = existing.email === email ? "e-mail" : existing.cpf === cpf ? "CPF" : "WhatsApp";
+      const pending = existing.status_pagamento === "pendente";
+      return new Response(JSON.stringify({
+        error: own
+          ? (pending
+              ? "Você já iniciou uma inscrição. Conclua o pagamento dela."
+              : "Você já possui uma inscrição confirmada. Acesse a Minha Área.")
+          : `Já existe uma inscrição com este ${field}. Se for sua, entre com o e-mail usado nela ou fale com o suporte.`,
+        duplicate: true,
+        access_token: own && pending ? existing.access_token : undefined,
+      }), {
+        status: 409,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
