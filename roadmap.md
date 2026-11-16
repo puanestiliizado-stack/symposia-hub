@@ -1,6 +1,7 @@
 ## Revisão final pré-publicação — 16/11/2026
 - [x] Atualizar metadados para inscrições abertas, dois retornos para #inscricao e somente assunto do e-mail inicial
-- [ ] Conferir âncora, metadados, chamadores admin, diff e regressões; não publicar nem enviar e-mails
+- [x] Âncora #inscricao visível a 80px em 390/1280, metadados corretos, zero erros JS/overflow; admin usa proxy; diff contra 6ba3e609 restrito a metadados, redirects, assunto e roadmap; 11 regressões, lint da função e compilação passaram
+- [ ] Confirmação real por e-mail/Google não exercitada: rodada sem envio real; frontend aguarda revisão/publicação
 
 ## Auditoria checkout/e-mails III — 16/11/2026
 - [x] Separar confirmação inicial/pagamento, envio exclusivo interno com trava e reprocessamento
