@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-const ALLOWED_TEST_EMAILS = ["jotacecil1@gmail.com", "joao.ladob@gmail.com"] as const;
+const ALLOWED_TEST_EMAILS = ["jotacecil1@gmail.com", "joao.ladob@hotmail.com"] as const;
 const normalizeEmail = (email?: string | null) => email?.trim().toLowerCase() ?? "";
 const isAllowedSession = (session: Session | null) => {
   const email = normalizeEmail(session?.user.email);
