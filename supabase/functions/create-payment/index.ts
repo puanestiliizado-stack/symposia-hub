@@ -168,29 +168,10 @@ serve(async (req) => {
     if (finalPrice <= 0) {
       console.log(`Free ticket via coupon ${appliedCupom} for inscrito ${inscrito.id}`);
 
-      // 1. Update inscrito status FIRST
-      const { error: courtesyError } = await supabase
-        .from("inscritos")
-        .update({ status_pagamento: "aprovado", valor: 0 } as any)
-        .eq("id", inscrito.id);
-      if (courtesyError) throw new Error("COURTESY_PERSIST_FAILED");
-
-      // 2. Record payment
-      const { error: paymentError } = await supabase.from("pagamentos").upsert({
-        inscrito_id: inscrito.id,
-        valor: 0,
-        metodo: "pix",
-        status: "aprovado",
-        referencia_externa: `cupom-${appliedCupom}-${inscrito.id}`,
-        status_detail: "free_coupon",
-      } as any, { onConflict: "referencia_externa" });
-      if (paymentError) throw new Error("COURTESY_PERSIST_FAILED");
-
-      // 3. Update lead
-      await supabase
-        .from("leads")
-        .update({ status: "convertido" } as any)
-        .eq("inscrito_id", inscrito.id);
+      const { error: courtesyError } = await supabase.rpc('finalize_formal_courtesy', {
+        p_inscrito_id: inscrito.id, p_code: appliedCupom,
+      });
+      if (courtesyError) throw new Error('COURTESY_PERSIST_FAILED');
 
       // Sender verifies the persisted formal courtesy and marks only provider acceptance.
       try { await sendRegistrationEmail(supabaseUrl, supabaseServiceKey, inscrito.id, 'pagamento_aprovado'); }
