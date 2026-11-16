@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- Shared adapter accepts both SDK clients and isolated provider mocks. */
 export function isInternal(req: Request, serviceKey: string | undefined): boolean {
   return !!serviceKey && req.headers.get('authorization') === `Bearer ${serviceKey}`;
 }
@@ -13,7 +14,7 @@ export function validatePayment(payment: any, requestedId: string, inscrito: any
 }
 
 export async function verifySignature(signature: string, requestId: string, dataId: string, secret: string): Promise<boolean> {
-  const parts = Object.fromEntries(signature.split(',').map(p => p.trim().split('=')));
+  const parts: Record<string, string> = Object.fromEntries(signature.split(',').map(p => p.trim().split('=')));
   if (!/^\d+$/.test(parts.ts || '') || !/^[a-f0-9]{64}$/i.test(parts.v1 || '') || !requestId || !dataId) return false;
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
   const bytes = Uint8Array.from(parts.v1.match(/../g) || [], x => parseInt(x, 16));

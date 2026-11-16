@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- Provider/database adapter is injected for isolated tests. */
 // The database claim serializes delivery; Resend's stable key also covers crash-after-send retries.
 export async function deliverEmail(db: any, id: string, tipo: string, send: (record: any, key: string) => Promise<boolean>) {
   const { data: claim, error } = await db.rpc('claim_registration_email', { p_inscrito_id: id, p_tipo: tipo });

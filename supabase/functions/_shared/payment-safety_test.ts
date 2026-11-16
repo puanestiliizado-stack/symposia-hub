@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- Deliberately partial provider/database mocks. */
 import { assertEquals, assertRejects } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { isInternal, validatePayment, verifySignature, syncVerifiedPayment, sendRegistrationEmail } from './payment-safety.ts';
 import { deliverEmail } from './email-delivery.ts';
