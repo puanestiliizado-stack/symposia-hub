@@ -7,14 +7,15 @@ const pay = { id: 55, external_reference: `TEST_R1:${oid}`, currency_id: 'BRL', 
 
 Deno.test('both exact confirmed accounts pass after trim and lower-case normalization', () => {
   assertEquals(isAllowedTestUser({ id: 'u1', email: 'jotacecil1@gmail.com', email_confirmed_at: 'x' }), true);
-  assertEquals(isAllowedTestUser({ id: 'u2', email: '  JOAO.LADOB@GMAIL.COM ', email_confirmed_at: 'x' }), true);
+  assertEquals(isAllowedTestUser({ id: 'u2', email: '  JOAO.LADOB@HOTMAIL.COM ', email_confirmed_at: 'x' }), true);
 });
 Deno.test('third parties, whole domains, missing ids and unconfirmed accounts are denied', () => {
+  assertEquals(isAllowedTestUser({ id: 'u', email: 'joao.ladob@gmail.com', email_confirmed_at: 'x' }), false);
   assertEquals(isAllowedTestUser({ id: 'u', email: 'other@gmail.com', email_confirmed_at: 'x' }), false);
   assertEquals(isAllowedTestUser({ id: 'u', email: 'anyone@ladob.com', email_confirmed_at: 'x' }), false);
-  assertEquals(isAllowedTestUser({ id: 'u', email: 'joao.ladob@gmail.com', email_confirmed_at: null }), false);
+  assertEquals(isAllowedTestUser({ id: 'u', email: 'joao.ladob@hotmail.com', email_confirmed_at: null }), false);
   assertEquals(isAllowedTestUser({ id: 'u', email: 'jotacecil1@gmail.com', email_confirmed_at: undefined }), false);
-  assertEquals(isAllowedTestUser({ email: 'joao.ladob@gmail.com', email_confirmed_at: 'x' }), false);
+  assertEquals(isAllowedTestUser({ email: 'joao.ladob@hotmail.com', email_confirmed_at: 'x' }), false);
   assertEquals(isAllowedTestUser(null), false);
 });
 Deno.test('preference is always exactly BRL 1.00 with test reference', () => {

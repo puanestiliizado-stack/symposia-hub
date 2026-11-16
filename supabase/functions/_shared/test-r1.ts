@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Accepts SDK clients and isolated mocks. */
-export const TEST_R1_EMAILS = ['jotacecil1@gmail.com', 'joao.ladob@gmail.com'] as const;
+export const TEST_R1_EMAILS = ['jotacecil1@gmail.com', 'joao.ladob@hotmail.com'] as const;
 export const TEST_R1_PREFIX = 'TEST_R1:';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
