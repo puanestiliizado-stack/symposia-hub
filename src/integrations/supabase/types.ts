@@ -763,6 +763,66 @@ export type Database = {
           },
         ]
       }
+      test_payment_orders: {
+        Row: {
+          amount_brl: number
+          approved_at: string | null
+          created_at: string
+          currency: string
+          email_error: string | null
+          email_locked_until: string | null
+          email_provider_id: string | null
+          email_status: string
+          id: string
+          idempotency_key: string
+          mp_init_point: string | null
+          mp_payment_id: string | null
+          mp_preference_id: string | null
+          owner_email: string
+          owner_user_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_brl?: number
+          approved_at?: string | null
+          created_at?: string
+          currency?: string
+          email_error?: string | null
+          email_locked_until?: string | null
+          email_provider_id?: string | null
+          email_status?: string
+          id?: string
+          idempotency_key?: string
+          mp_init_point?: string | null
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
+          owner_email: string
+          owner_user_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_brl?: number
+          approved_at?: string | null
+          created_at?: string
+          currency?: string
+          email_error?: string | null
+          email_locked_until?: string | null
+          email_provider_id?: string | null
+          email_status?: string
+          id?: string
+          idempotency_key?: string
+          mp_init_point?: string | null
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
+          owner_email?: string
+          owner_user_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -801,6 +861,16 @@ export type Database = {
         Args: { p_action: string; p_actor: string; p_data?: Json }
         Returns: Json
       }
+      apply_test_payment: {
+        Args: {
+          p_amount: number
+          p_currency: string
+          p_order: string
+          p_payment_id: string
+          p_status: string
+        }
+        Returns: Json
+      }
       apply_verified_mp_payment: {
         Args: {
           p_amount: number
@@ -818,6 +888,7 @@ export type Database = {
         Args: { p_inscrito_id: string; p_tipo: string }
         Returns: Json
       }
+      claim_test_email: { Args: { p_order: string }; Returns: Json }
       confirmar_pagamento_inscrito: {
         Args: { p_inscrito_id: string }
         Returns: Json
@@ -833,6 +904,15 @@ export type Database = {
           p_inscrito_id: string
           p_success: boolean
           p_tipo: string
+        }
+        Returns: undefined
+      }
+      finish_test_email: {
+        Args: {
+          p_error: string
+          p_ok: boolean
+          p_order: string
+          p_provider_id: string
         }
         Returns: undefined
       }
@@ -876,6 +956,10 @@ export type Database = {
       }
       registrar_checkin: {
         Args: { p_inscrito_id?: string; p_token?: string }
+        Returns: Json
+      }
+      reserve_test_order: {
+        Args: { p_email: string; p_user: string }
         Returns: Json
       }
       validate_cupom:
