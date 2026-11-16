@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+// Must match FLASH_OFFER_ACTIVE in create-inscricao (server is the source of truth)
+export const FLASH_OFFER_ENABLED = false;
 const STORAGE_KEY = "flash_offer_started_at";
 const DURATION_MS = 24 * 60 * 60 * 1000; // 24h
 export const FLASH_OFFER_PRICE = 127.90;
@@ -35,7 +37,7 @@ export function useFlashOffer(): FlashOfferState {
     const endsAt = start + DURATION_MS;
     const totalMs = Math.max(0, endsAt - Date.now());
     return {
-      active: totalMs > 0,
+      active: FLASH_OFFER_ENABLED && totalMs > 0,
       endsAt,
       hours: Math.floor(totalMs / 3600000),
       minutes: Math.floor((totalMs % 3600000) / 60000),
@@ -48,7 +50,7 @@ export function useFlashOffer(): FlashOfferState {
     const tick = () => {
       const totalMs = Math.max(0, state.endsAt - Date.now());
       setState({
-        active: totalMs > 0,
+        active: FLASH_OFFER_ENABLED && totalMs > 0,
         endsAt: state.endsAt,
         hours: Math.floor(totalMs / 3600000),
         minutes: Math.floor((totalMs % 3600000) / 60000),

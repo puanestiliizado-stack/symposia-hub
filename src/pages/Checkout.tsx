@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,10 +73,12 @@ export default function Checkout() {
     fetchInscrito();
   }, [accessToken, navigate]);
 
+  const urlCupomTried = useRef(false);
   // Auto-apply cupom from URL (?cupom=XYZ) once inscrito is loaded
   useEffect(() => {
     const urlCupom = searchParams.get("cupom");
-    if (!urlCupom || !inscrito || cupomApplied || cupomLoading) return;
+    if (!urlCupom || !inscrito || cupomApplied || cupomLoading || urlCupomTried.current) return;
+    urlCupomTried.current = true;
     (async () => {
       setCupomLoading(true);
       try {
