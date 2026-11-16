@@ -112,17 +112,20 @@ serve(async (req) => {
     // === COUPON VALIDATION (only source of discount) ===
     let appliedCupom: string | null = null;
 
-    if (cupom_codigo && typeof cupom_codigo === "string") {
-      const code = cupom_codigo.trim().toUpperCase();
+    // On retries the checkout may not resend the coupon; reuse the one already
+    // saved on the registration so the charge matches payment verification.
+    const requestedCupom = (typeof cupom_codigo === "string" && cupom_codigo.trim()) ? cupom_codigo : inscrito.cupom_codigo;
+    if (requestedCupom && typeof requestedCupom === "string") {
+      const code = requestedCupom.trim().toUpperCase();
+      const holdsSaved = (inscrito.cupom_codigo || "").toUpperCase() === code;
 
       const { data: cupom, error: cupomError } = await supabase
         .from("cupons")
         .select("id, codigo, desconto_percentual, tipo_ingresso, limite_usos, usos_atuais, ativo, edition_id")
         .eq("codigo", code)
-        .eq("ativo", true)
         .single();
 
-      if (cupomError || !cupom) {
+      if (cupomError || !cupom || (!cupom.ativo && !holdsSaved)) {
         return new Response(JSON.stringify({ error: "Cupom inválido ou expirado." }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
