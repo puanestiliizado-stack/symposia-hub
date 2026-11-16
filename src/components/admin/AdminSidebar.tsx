@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, Users, UserPlus, ClipboardList, CreditCard, Tag, LogOut, X, Zap, Award, BarChart3, Lightbulb, Settings, Megaphone, TrendingUp } from "lucide-react";
+import { LayoutDashboard, Users, UserPlus, ClipboardList, CreditCard, Tag, LogOut, X, Zap, Award, BarChart3, Lightbulb, Settings, Megaphone, TrendingUp, UserCheck } from "lucide-react";
 
 interface AdminSidebarProps {
   onLogout: () => void;
@@ -19,6 +19,7 @@ const menuGroups = [
       { path: "/admin/iii/inscritos", icon: Users, label: "Inscritos" },
       { path: "/admin/iii/vendas", icon: TrendingUp, label: "Vendas (CRM)" },
       { path: "/admin/iii/relatorios", icon: BarChart3, label: "Relatórios" },
+      { path: "/admin/checkin-ao-vivo", icon: UserCheck, label: "Check-in ao vivo" },
       { path: "/admin/anuncios", icon: Megaphone, label: "Anúncios" },
     ],
   },

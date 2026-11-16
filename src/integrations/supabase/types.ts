@@ -187,6 +187,45 @@ export type Database = {
         }
         Relationships: []
       }
+      checkins: {
+        Row: {
+          checked_at: string
+          checked_by: string
+          edition_id: string
+          id: string
+          inscrito_id: string
+        }
+        Insert: {
+          checked_at?: string
+          checked_by: string
+          edition_id: string
+          id?: string
+          inscrito_id: string
+        }
+        Update: {
+          checked_at?: string
+          checked_by?: string
+          edition_id?: string
+          id?: string
+          inscrito_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkins_edition_id_fkey"
+            columns: ["edition_id"]
+            isOneToOne: false
+            referencedRelation: "event_editions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checkins_inscrito_id_fkey"
+            columns: ["inscrito_id"]
+            isOneToOne: false
+            referencedRelation: "inscritos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_acompanhamentos: {
         Row: {
           anotacao: string | null
@@ -774,6 +813,7 @@ export type Database = {
         }
         Returns: Json
       }
+      buscar_inscrito_checkin: { Args: { p_q: string }; Returns: Json }
       claim_registration_email: {
         Args: { p_inscrito_id: string; p_tipo: string }
         Returns: Json
@@ -806,6 +846,9 @@ export type Database = {
       }
       increment_cupom_uso: { Args: { cupom_id: string }; Returns: undefined }
       is_admin: { Args: { _user_id?: string }; Returns: boolean }
+      is_checkin_owner: { Args: { _uid: string }; Returns: boolean }
+      is_checkin_staff: { Args: { _uid: string }; Returns: boolean }
+      painel_checkin: { Args: never; Returns: Json }
       prelaunch_beneficio_restante: {
         Args: { p_edition_id: string }
         Returns: number
@@ -831,6 +874,10 @@ export type Database = {
         }
         Returns: Json
       }
+      registrar_checkin: {
+        Args: { p_inscrito_id?: string; p_token?: string }
+        Returns: Json
+      }
       validate_cupom:
         | { Args: { p_codigo: string; p_tipo_ingresso: string }; Returns: Json }
         | {
@@ -848,7 +895,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "recepcao"
       lead_status: "lead" | "convertido"
       payment_method: "pix" | "cartao" | "manual_admin"
       payment_status: "pendente" | "aprovado" | "cancelado"
@@ -985,7 +1032,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "recepcao"],
       lead_status: ["lead", "convertido"],
       payment_method: ["pix", "cartao", "manual_admin"],
       payment_status: ["pendente", "aprovado", "cancelado"],
