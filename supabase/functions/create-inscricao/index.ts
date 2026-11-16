@@ -191,7 +191,7 @@ serve(async (req) => {
       .select("id, email, whatsapp, cpf, status_pagamento, access_token")
       .eq("edition_id", EDITION_III_ID)
       .neq("status_pagamento", "cancelado")
-      .or(`email.eq.${email},whatsapp.eq.${whatsapp},cpf.eq.${cpf}`)
+      .or(`email.eq."${email}",whatsapp.eq.${whatsapp},cpf.eq.${cpf}`)
       .limit(1)
       .maybeSingle();
 
