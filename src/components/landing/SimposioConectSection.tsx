@@ -1,4 +1,4 @@
-import { Award, CalendarDays, QrCode, Sparkles, Zap } from "lucide-react";
+import { Award, CalendarDays, ExternalLink, QrCode, Sparkles, Zap } from "lucide-react";
 import conectArt from "@/assets/simposio-conect-ilustracao.png.asset.json";
 
 const features = [
@@ -84,7 +84,17 @@ export function SimposioConectSection() {
           </div>
 
           <p className="mt-6 text-xs uppercase tracking-widest text-muted-foreground">
-            Tecnologia e experiência digital: REVORA
+            Tecnologia e experiência digital:{" "}
+            <a
+              href="https://revoraia.tech"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1 rounded-sm font-semibold text-foreground/80 underline decoration-foreground/30 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              aria-label="REVORA — revoraia.tech (abre em nova aba)"
+            >
+              REVORA • revoraia.tech
+              <ExternalLink className="size-3" aria-hidden="true" />
+            </a>
           </p>
         </div>
 
