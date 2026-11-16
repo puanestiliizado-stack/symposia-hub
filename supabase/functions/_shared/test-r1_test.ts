@@ -49,6 +49,16 @@ Deno.test('pending does not approve nor email; duplicate approved sends email on
   assertEquals(db.st.sends, 1);
   assertEquals((await handleTestPayment(db, { ...pay, status: 'rejected' }, '55', send)).status, 'approved');
 });
+Deno.test('simultaneous duplicate approvals keep one approved payment and one email', async () => {
+  const db = mockDb(); const send = async () => { db.st.sends++; return { ok: true, id: 'e1' }; };
+  const results = await Promise.all([
+    handleTestPayment(db, pay, '55', send),
+    handleTestPayment(db, pay, '55', send),
+  ]);
+  assertEquals(results.map(result => result.status), ['approved', 'approved']);
+  assertEquals(db.st.status, 'approved');
+  assertEquals(db.st.sends, 1);
+});
 Deno.test('mismatched payment never reaches the database', async () => {
   const db = mockDb();
   await assertRejects(() => handleTestPayment(db, { ...pay, transaction_amount: 2 }, '55', async () => ({ ok: true })));
