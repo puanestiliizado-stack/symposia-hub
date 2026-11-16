@@ -13,7 +13,7 @@ serve(async req => {
   try {
     const db = createClient(url, key);
     // Approved records must also be rechecked to recover failed confirmation sends.
-    const { data: rows, error } = await db.from('pagamentos').select('inscrito_id,referencia_externa').in('status', ['pendente', 'aprovado']).order('created_at', { ascending: false });
+    const { data: rows, error } = await db.from('pagamentos').select('inscrito_id,referencia_externa,inscritos!inner(edition_id)').eq('inscritos.edition_id', '00000000-0000-0000-0000-000000000003').in('status', ['pendente', 'aprovado']).order('created_at', { ascending: false });
     if (error) throw new Error('DB_FAILED');
     const totals = { checked: 0, updated: 0, failed: 0, emails_confirmed: 0 };
     for (const row of rows || []) {
@@ -31,7 +31,7 @@ serve(async req => {
       } catch { totals.failed++; }
     }
     // Formal courtesies may also retry, but the sender verifies their audit record.
-    const { data: courtesies, error: courtesyError } = await db.from('inscritos').select('id').eq('status_pagamento', 'aprovado').eq('email_pagamento_enviado', false).eq('valor', 0);
+    const { data: courtesies, error: courtesyError } = await db.from('inscritos').select('id').eq('edition_id', '00000000-0000-0000-0000-000000000003').eq('status_pagamento', 'aprovado').eq('email_pagamento_enviado', false).eq('valor', 0);
     if (courtesyError) throw new Error('DB_FAILED');
     for (const row of courtesies || []) {
       try { if (await sendRegistrationEmail(url, key, row.id, 'pagamento_aprovado')) totals.emails_confirmed++; else totals.failed++; }
