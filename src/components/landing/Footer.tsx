@@ -133,7 +133,16 @@ export function Footer() {
             Desenvolvido por Evolue Marketing
           </p>
           <p className="text-background/45 text-[10px] sm:text-xs uppercase tracking-widest">
-            Tecnologia by REVORA IA
+            Tecnologia by{" "}
+            <a
+              href="https://revoraia.tech"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="REVORA IA — revoraia.tech (abre em nova aba)"
+              className="inline-flex min-h-11 items-center rounded-sm underline decoration-background/30 underline-offset-4 transition-colors hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-background/70 focus-visible:ring-offset-2"
+            >
+              REVORA IA • revoraia.tech
+            </a>
           </p>
         </div>
       </div>
