@@ -260,6 +260,7 @@ serve(async (req) => {
     // Send confirmation email (fire and forget)
     try {
       const emailPayload = {
+        inscrito_id: data.id,
         to: email,
         nome,
         tipo: "inscricao",
@@ -274,9 +275,7 @@ serve(async (req) => {
         },
         body: JSON.stringify(emailPayload),
       });
-      if (emailResp.ok) {
-        await supabase.from("inscritos").update({ email_enviado: true }).eq("id", data.id);
-      }
+      await emailResp.text();
       console.log("Confirmation email triggered for:", email);
     } catch (emailError) {
       console.error("Failed to send confirmation email:", emailError);
