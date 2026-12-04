@@ -19,15 +19,16 @@ export type Database = {
           action: string
           actor_id: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           invitation_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           invitation_id?: string | null
         }
@@ -35,7 +36,7 @@ export type Database = {
           action?: string
           actor_id?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           invitation_id?: string | null
         }
@@ -57,6 +58,7 @@ export type Database = {
           status: string
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -93,6 +95,7 @@ export type Database = {
         Row: {
           id: boolean
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
         }
@@ -119,6 +122,7 @@ export type Database = {
           status_envio: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           certificate_token?: string
           cpf?: string | null
@@ -168,21 +172,22 @@ export type Database = {
           created_at: string
           id: string
           nome: string
-          template: Json
+          template: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           nome?: string
-          template: Json
+          template: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           created_at?: string
           id?: string
           nome?: string
-          template?: Json
+          template?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -195,6 +200,7 @@ export type Database = {
           id: string
           inscrito_id: string
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
           checked_by: string
@@ -237,6 +243,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           anotacao?: string | null
           atualizado_por?: string | null
@@ -280,6 +287,7 @@ export type Database = {
           tipo_ingresso: string
           usos_atuais: number
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           codigo: string
@@ -331,6 +339,7 @@ export type Database = {
           slug: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           ano?: number | null
           created_at?: string
@@ -376,6 +385,7 @@ export type Database = {
           valor: number
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           access_token?: string | null
           aprovado_manual?: boolean
@@ -446,6 +456,7 @@ export type Database = {
           status: Database["public"]["Enums"]["lead_status"]
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           edition_id?: string | null
@@ -498,6 +509,7 @@ export type Database = {
           status_detail: string | null
           valor: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -541,6 +553,7 @@ export type Database = {
           interessado_id: string
           posicao: number
         }
+        ComputedFields: never
         Insert: {
           atribuido_em?: string
           desconto_percentual?: number
@@ -596,6 +609,7 @@ export type Database = {
           utm_term: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           canal: string
           cancelado_em?: string | null
@@ -664,6 +678,7 @@ export type Database = {
           utm_source: string | null
           utm_term: string | null
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           created_at?: string
@@ -712,6 +727,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -737,6 +753,7 @@ export type Database = {
           sent_at: string | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           claim?: string | null
           first_attempt_at?: string
@@ -783,6 +800,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_brl?: number
           approved_at?: string | null
@@ -830,6 +848,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -928,7 +947,7 @@ export type Database = {
       is_admin: { Args: { _user_id?: string }; Returns: boolean }
       is_checkin_owner: { Args: { _uid: string }; Returns: boolean }
       is_checkin_staff: { Args: { _uid: string }; Returns: boolean }
-      painel_checkin: { Args: never; Returns: Json }
+      painel_checkin: { Args: Record<PropertyKey, never>; Returns: Json }
       prelaunch_beneficio_restante: {
         Args: { p_edition_id: string }
         Returns: number
