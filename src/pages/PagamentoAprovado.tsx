@@ -83,6 +83,16 @@ export default function PagamentoAprovado() {
     setStatus(result);
   };
 
+  if (status === 'cancelado') {
+    return (
+      <main className="container-custom max-w-2xl py-16 px-4 text-center">
+        <h1 className="font-display text-3xl font-bold text-foreground mb-4">Pagamento não aprovado</h1>
+        <p className="text-muted-foreground mb-6">Este pagamento foi recusado ou cancelado. Nenhum ingresso foi liberado por ele.</p>
+        <Button asChild><Link to="/minha-area">Revisar minha inscrição</Link></Button>
+      </main>
+    );
+  }
+
   // Loading state
   if (status === "verificando") {
     return (

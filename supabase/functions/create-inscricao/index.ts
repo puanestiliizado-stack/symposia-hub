@@ -31,7 +31,7 @@ const VIP_PRICE = 299.99;
 const ESTUDANTE_PRICE = 149.99; // 50% off the general ticket
 
 const CarteirinhaSchema = z.object({
-  base64: z.string().max(7 * 1024 * 1024), // ~5MB file in base64
+  base64: z.string().min(1).max(7 * 1024 * 1024), // ~5MB file in base64
   contentType: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]),
   fileName: z.string().max(255),
 }).nullable().optional();
@@ -94,6 +94,7 @@ serve(async (req) => {
     }
 
     const { nome, nome_cracha, cpf, email, whatsapp, perfil, tipo_ingresso, carteirinha } = parseResult.data;
+    if (tipo_ingresso === 'estudante' && !carteirinha) return new Response(JSON.stringify({ error: 'Envie o comprovante de estudante para esta modalidade.' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
     // Require a signed-in participant: validate the session token on the server
     const authHeader = req.headers.get("authorization") || "";
@@ -129,7 +130,7 @@ serve(async (req) => {
       const fileBytes = Uint8Array.from(atob(carteirinha.base64), c => c.charCodeAt(0));
 
       // Validate actual file size server-side (max 5MB)
-      if (fileBytes.length > 5 * 1024 * 1024) {
+      if (!fileBytes.length || fileBytes.length > 5 * 1024 * 1024) {
         return new Response(JSON.stringify({ error: "Arquivo muito grande. Máximo 5MB." }), {
           status: 400,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -155,11 +156,16 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { count: totalSold } = await supabase
+    const { data: edition, error: editionError } = await supabase.from('event_editions').select('status').eq('id', EDITION_III_ID).single();
+    if (editionError || !edition) throw new Error('EDITION_LOOKUP_FAILED');
+    if (edition.status !== 'ativo') return new Response(JSON.stringify({ error: 'As inscrições desta edição não estão abertas.' }), { status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+
+    const { count: totalSold, error: totalError } = await supabase
       .from("inscritos")
       .select("id", { count: "exact", head: true })
       .eq("edition_id", EDITION_III_ID)
       .eq("status_pagamento", "aprovado");
+    if (totalError) throw new Error('CAPACITY_LOOKUP_FAILED');
 
     if ((totalSold || 0) >= TOTAL_CAPACITY) {
       return new Response(JSON.stringify({ error: "Os ingressos estão esgotados." }), {
@@ -169,12 +175,13 @@ serve(async (req) => {
     }
 
     if (tipo_ingresso === "estudante") {
-      const { count: studentsSold } = await supabase
+      const { count: studentsSold, error: studentError } = await supabase
         .from("inscritos")
         .select("id", { count: "exact", head: true })
         .eq("edition_id", EDITION_III_ID)
         .eq("tipo_ingresso", "estudante")
         .eq("status_pagamento", "aprovado");
+      if (studentError) throw new Error('STUDENT_CAPACITY_LOOKUP_FAILED');
       if ((studentsSold || 0) >= STUDENT_CAPACITY) {
         return new Response(JSON.stringify({ error: "Os ingressos de estudante estão esgotados. O ingresso geral continua disponível." }), {
           status: 409,
@@ -186,17 +193,18 @@ serve(async (req) => {
     const valor = tipo_ingresso === "vip" ? VIP_PRICE : ESTUDANTE_PRICE;
 
     // One active inscription per e-mail, WhatsApp or CPF in the III edition
-    const { data: existing } = await supabase
+    const { data: existing, error: existingError } = await supabase
       .from("inscritos")
-      .select("id, email, whatsapp, cpf, status_pagamento, access_token")
+      .select("id, email, whatsapp, cpf, user_id, tipo_ingresso, valor, status_pagamento, access_token")
       .eq("edition_id", EDITION_III_ID)
       .neq("status_pagamento", "cancelado")
       .or(`email.eq."${email}",whatsapp.eq.${whatsapp},cpf.eq.${cpf}`)
       .limit(1)
       .maybeSingle();
+    if (existingError) throw new Error('DUPLICATE_LOOKUP_FAILED');
 
     if (existing) {
-      const own = existing.email === email;
+      const own = existing.user_id === userId || (!existing.user_id && existing.email === email);
       const field = existing.email === email ? "e-mail" : existing.cpf === cpf ? "CPF" : "WhatsApp";
       const pending = existing.status_pagamento === "pendente";
       return new Response(JSON.stringify({
@@ -206,6 +214,8 @@ serve(async (req) => {
               : "Você já possui uma inscrição confirmada. Acesse a Minha Área.")
           : `Já existe uma inscrição com este ${field}. Se for sua, entre com o e-mail usado nela ou fale com o suporte.`,
         duplicate: true,
+        tipo_ingresso: own ? existing.tipo_ingresso : undefined,
+        valor: own ? existing.valor : undefined,
         access_token: own && pending ? existing.access_token : undefined,
       }), {
         status: 409,

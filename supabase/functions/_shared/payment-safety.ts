@@ -30,6 +30,26 @@ export async function sendRegistrationEmail(url: string, key: string, id: string
   return response.ok && body.success === true;
 }
 
+// Search the provider even when the webhook never created a local payment row.
+export async function findPaymentIds(mpKey: string, registrationId: string, fetcher = fetch): Promise<string[]> {
+  const ids: string[] = [];
+  for (let offset = 0; ; offset += 50) {
+    const params = new URLSearchParams({ external_reference: registrationId, sort: 'date_created', criteria: 'desc', limit: '50', offset: String(offset) });
+    const response = await fetcher(`https://api.mercadopago.com/v1/payments/search?${params}`, {
+      headers: { Authorization: `Bearer ${mpKey}` }, signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) { await response.text(); throw new Error(`PAYMENT_SEARCH_FAILED_${response.status}`); }
+    const body = await response.json();
+    if (!Array.isArray(body.results)) throw new Error('PAYMENT_SEARCH_INVALID');
+    for (const payment of body.results) {
+      if (payment.external_reference !== registrationId || !/^\d+$/.test(String(payment.id))) throw new Error('PAYMENT_SEARCH_MISMATCH');
+      ids.push(String(payment.id));
+    }
+    if (body.results.length < 50 || offset + 50 >= Number(body.paging?.total)) break;
+  }
+  return [...new Set(ids)];
+}
+
 export async function syncVerifiedPayment(db: any, payment: any, requestedId: string, expectedInscritoId?: string) {
   if (expectedInscritoId && payment.external_reference !== expectedInscritoId) throw new Error('PAYMENT_MISMATCH');
   const { data: inscrito, error } = await db.from('inscritos').select('id, valor, cupom_codigo').eq('id', payment.external_reference).single();

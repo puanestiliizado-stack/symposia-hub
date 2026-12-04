@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { z } from "https://deno.land/x/zod@v3.22.4/mod.ts";
+import { checkoutAmount } from '../_shared/checkout-safety.ts';
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -78,7 +79,7 @@ serve(async (req) => {
 
     const { data, error } = await supabase
       .from("inscritos")
-      .select("id, nome, email, whatsapp, perfil, tipo_ingresso, valor, status_pagamento, created_at")
+      .select("id, nome, email, whatsapp, perfil, tipo_ingresso, valor, status_pagamento, created_at, edition_id, cupom_codigo")
       .eq("access_token", validToken)
       .single();
 
@@ -95,7 +96,14 @@ serve(async (req) => {
 
     console.log("Inscrito found:", data.id);
 
-    return new Response(JSON.stringify(data), {
+    let couponDiscount = 0;
+    if (data.cupom_codigo) {
+      const { data: coupon, error: couponError } = await supabase.from('cupons').select('desconto_percentual').eq('codigo', data.cupom_codigo).single();
+      if (couponError || !coupon) throw new Error('SAVED_COUPON_LOOKUP_FAILED');
+      couponDiscount = Number(coupon.desconto_percentual);
+    }
+
+    return new Response(JSON.stringify({ ...data, desconto_percentual: couponDiscount, total_pagamento: checkoutAmount(Number(data.valor), couponDiscount) }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });

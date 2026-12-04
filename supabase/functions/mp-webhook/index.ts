@@ -93,7 +93,7 @@ serve(async (req) => {
     }
 
     const paymentId = body.data?.id;
-    if (!paymentId) {
+    if (!paymentId || !/^\d+$/.test(String(paymentId))) {
       return new Response(JSON.stringify({ error: "No payment ID" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -115,6 +115,8 @@ serve(async (req) => {
     });
 
     if (!mpResponse.ok) {
+      await mpResponse.text();
+      if (mpResponse.status === 404) return new Response(JSON.stringify({ received: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
       console.error("[mp-webhook] MP API error:", mpResponse.status);
       return new Response(JSON.stringify({ error: "Payment verification failed" }), {
         status: 500,

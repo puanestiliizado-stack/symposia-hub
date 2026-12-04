@@ -1,3 +1,8 @@
+## Correção econômica checkout — 04/12/2026
+- [ ] Corrigir retorno cancelado, recuperação por referência, resumo com cupom persistido e retomada de modalidade divergente
+- [ ] Validar entrada de cobrança, edição aberta e comprovante obrigatório sem alterar preços ou dados
+- [ ] Executar mocks financeiros e jornada na prévia; reportar limites de concorrência e implantação sem publicar
+
 ## Teste isolado R$1 — segunda conta — 16/11/2026
 - [x] Whitelist exata das duas contas confirmadas; 8 testes R$1 e 11 regressões de pagamento passaram; anônimo recebe 401
 - [x] Tela, troca de conta e erros de rede atualizados; rota direta e build verificados; funções test-r1-checkout/mp-webhook implantadas

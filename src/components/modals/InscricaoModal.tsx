@@ -78,7 +78,8 @@ export function InscricaoModal({
     setAuthEmail(u?.email?.toLowerCase() ?? null);
     if (u?.email) {
       const meta = (u.user_metadata || {}) as Record<string, string>;
-      setFormData((f) => ({ ...f, email: u.email!.toLowerCase(), nome: f.nome || meta.full_name || meta.name || "" }));
+      const email = u.email.toLowerCase();
+      setFormData((f) => ({ ...f, email, nome: f.nome || meta.full_name || meta.name || "" }));
     }
     setAuthChecked(true);
   }, []);
@@ -315,6 +316,12 @@ export function InscricaoModal({
       }
 
       if (data?.duplicate) {
+        if (!data.access_token) throw new Error(data.error || 'Acesse sua inscrição pela Minha Área.');
+        if (data.tipo_ingresso && data.tipo_ingresso !== formData.tipo_ingresso) {
+          const name = data.tipo_ingresso === 'estudante' ? 'Estudante' : 'Geral';
+          const value = Number(data.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+          if (!window.confirm(`Sua inscrição pendente é ${name}, no valor original de ${value}. A modalidade selecionada agora não será aplicada. Deseja continuar com a inscrição anterior? Para alterar a modalidade, fale com o suporte.`)) return;
+        }
         toast({ title: "Inscrição já iniciada", description: data.error });
         onOpenChange(false);
         navigate(`/checkout/${data.access_token}${autoCoupon ? `?cupom=${encodeURIComponent(autoCoupon)}` : ""}`);

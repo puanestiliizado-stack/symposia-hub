@@ -1,7 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
-import { isInternal, syncVerifiedPayment, sendRegistrationEmail } from '../_shared/payment-safety.ts';
+import { isInternal, syncVerifiedPayment, sendRegistrationEmail, findPaymentIds } from '../_shared/payment-safety.ts';
 serve(async req => {
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
   if (req.method === 'OPTIONS') return json({});
@@ -27,6 +27,25 @@ serve(async req => {
         if (result.status === 'aprovado') {
           if (await sendRegistrationEmail(url, key, result.id, 'pagamento_aprovado')) totals.emails_confirmed++;
           else totals.failed++;
+        }
+      } catch { totals.failed++; }
+    }
+    // A missed webhook leaves no pagamentos row: recover by registration reference.
+    const { data: pending, error: pendingError } = await db.from('inscritos').select('id').eq('edition_id', '00000000-0000-0000-0000-000000000003').eq('status_pagamento', 'pendente');
+    if (pendingError) throw new Error('DB_FAILED');
+    for (const row of pending || []) {
+      try {
+        const ids = await findPaymentIds(mp, row.id);
+        for (const paymentId of ids) {
+          totals.checked++;
+          const response = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, { headers: { Authorization: `Bearer ${mp}` }, signal: AbortSignal.timeout(20000) });
+          if (!response.ok) { await response.text(); totals.failed++; continue; }
+          const result = await syncVerifiedPayment(db, await response.json(), paymentId, row.id);
+          if (result.status !== 'pendente') totals.updated++;
+          if (result.status === 'aprovado') {
+            if (await sendRegistrationEmail(url, key, row.id, 'pagamento_aprovado')) totals.emails_confirmed++;
+            else totals.failed++;
+          }
         }
       } catch { totals.failed++; }
     }

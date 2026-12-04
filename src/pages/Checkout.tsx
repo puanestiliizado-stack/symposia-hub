@@ -5,10 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { TICKET_TYPES, EVENT_DATA } from "@/lib/constants";
+import { TICKET_TYPES } from "@/lib/constants";
 import { Loader2, ArrowLeft, Tag, Check, X, QrCode, CreditCard, Zap, ShieldCheck } from "lucide-react";
-import { useLotInfo } from "@/hooks/useLotInfo";
-import { useEventDateRules } from "@/hooks/useEventDateRules";
 import { FLASH_OFFER_COUPONS, FLASH_OFFER_PRICE } from "@/hooks/useFlashOffer";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,15 +15,26 @@ const FLASH_COUPON_CODES = new Set(Object.values(FLASH_OFFER_COUPONS).map((c) =>
 const formatBRL = (n: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(n);
 
+interface Registration {
+  id: string;
+  nome: string;
+  email: string;
+  tipo_ingresso: string;
+  valor: number;
+  status_pagamento: string;
+  cupom_codigo?: string | null;
+  desconto_percentual?: number;
+}
+type CouponResult = { valid?: boolean; desconto_percentual?: number };
+
 export default function Checkout() {
   const { inscritoId: accessToken } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [inscrito, setInscrito] = useState<any>(null);
+  const [inscrito, setInscrito] = useState<Registration | null>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
-  const { lotInfo } = useLotInfo();
-  const { isPriceUpdated, unifiedPrice } = useEventDateRules();
+  const processingRef = useRef(false);
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "cartao">("pix");
 
   const [cupomCode, setCupomCode] = useState("");
@@ -62,6 +71,9 @@ export default function Checkout() {
         }
         
         setInscrito(inscritoData);
+        if (inscritoData.cupom_codigo) {
+          setCupomApplied({ codigo: inscritoData.cupom_codigo, desconto_percentual: Number(inscritoData.desconto_percentual) });
+        }
       } catch (error) {
         console.error("Error fetching inscrito:", error);
         navigate("/");
@@ -82,12 +94,12 @@ export default function Checkout() {
     (async () => {
       setCupomLoading(true);
       try {
-        const { data } = await supabase.rpc("validate_cupom" as any, {
+        const { data } = await supabase.rpc("validate_cupom", {
           p_codigo: urlCupom.toUpperCase(),
           p_tipo_ingresso: inscrito.tipo_ingresso,
           p_access_token: accessToken || "",
         });
-        const result = data as any;
+        const result = data as CouponResult;
         if (result?.valid) {
           setCupomApplied({ codigo: urlCupom.toUpperCase(), desconto_percentual: Number(result.desconto_percentual) });
           toast.success(`Cupom ${urlCupom.toUpperCase()} aplicado automaticamente!`);
@@ -98,7 +110,7 @@ export default function Checkout() {
         setCupomLoading(false);
       }
     })();
-  }, [inscrito, searchParams, cupomApplied, cupomLoading]);
+  }, [inscrito, searchParams, cupomApplied, cupomLoading, accessToken]);
 
   const handleApplyCupom = async () => {
     const code = cupomCode.trim().toUpperCase();
@@ -108,7 +120,7 @@ export default function Checkout() {
     setCupomError("");
 
     try {
-      const { data, error } = await supabase.rpc("validate_cupom" as any, {
+      const { data, error } = await supabase.rpc("validate_cupom", {
         p_codigo: code,
         p_tipo_ingresso: inscrito?.tipo_ingresso || "",
         p_access_token: accessToken || "",
@@ -119,7 +131,7 @@ export default function Checkout() {
         return;
       }
 
-      const result = data as any;
+      const result = data as CouponResult;
 
       if (!result.valid) {
         setCupomError("Cupom inválido, expirado ou não aplicável ao seu ingresso.");
@@ -136,13 +148,15 @@ export default function Checkout() {
   };
 
   const handleRemoveCupom = () => {
+    if (inscrito?.cupom_codigo) return;
     setCupomApplied(null);
     setCupomCode("");
     setCupomError("");
   };
 
   const handleProcessPayment = async () => {
-    if (!inscrito || !accessToken) return;
+    if (!inscrito || !accessToken || processingRef.current || cupomLoading) return;
+    processingRef.current = true;
     setProcessing(true);
 
     try {
@@ -203,6 +217,7 @@ export default function Checkout() {
         : "Não foi possível iniciar o pagamento. Tente novamente.";
       toast.error(message);
     } finally {
+      processingRef.current = false;
       setProcessing(false);
     }
   };
@@ -222,18 +237,14 @@ export default function Checkout() {
 
   const ticket = TICKET_TYPES[inscrito.tipo_ingresso as keyof typeof TICKET_TYPES] || TICKET_TYPES.vip;
   // The registered value is the server-defined price that will actually be charged
-  const basePrice = Number(inscrito.valor) > 0
-    ? Number(inscrito.valor)
-    : (inscrito.tipo_ingresso === "vip" ? lotInfo.vipPrice : lotInfo.estudantePrice);
+  const basePrice = Number(inscrito.valor);
 
   // Flash offer detected by registered price (server-side gated in create-inscricao)
   const inscritoValor = Number(inscrito.valor);
   const isFlashOffer = Math.abs(inscritoValor - FLASH_OFFER_PRICE) < 0.01
     || (!!cupomApplied && FLASH_COUPON_CODES.has(cupomApplied.codigo.toUpperCase()));
   const cupomDiscount = cupomApplied ? Math.round(basePrice * (cupomApplied.desconto_percentual / 100) * 100) / 100 : 0;
-  const finalPrice = isFlashOffer
-    ? FLASH_OFFER_PRICE
-    : Math.round((basePrice - cupomDiscount) * 100) / 100;
+  const finalPrice = Math.round((basePrice - cupomDiscount) * 100) / 100;
 
   // Hide ticket category name when flash offer is active — show only "Ingresso"
   const ingressoLabel = isFlashOffer ? "Ingresso" : `Ingresso ${ticket.name}`;
@@ -387,9 +398,9 @@ export default function Checkout() {
                     <Check className="w-4 h-4" />
                     {cupomApplied.codigo} aplicado ({cupomApplied.desconto_percentual}% off)
                   </span>
-                  <button onClick={handleRemoveCupom} className="text-primary hover:text-destructive transition-colors">
+                  <Button variant="ghost" size="icon" aria-label="Remover cupom" disabled={!!inscrito.cupom_codigo} onClick={handleRemoveCupom} className="text-primary hover:text-destructive transition-colors">
                     <X className="w-4 h-4" />
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <>
@@ -421,6 +432,7 @@ export default function Checkout() {
                 </>
               )}
               {cupomError && <p className="text-sm text-destructive">{cupomError}</p>}
+              {inscrito.cupom_codigo && <p className="text-xs text-muted-foreground">O cupom vinculado à inscrição será mantido nas próximas tentativas de pagamento.</p>}
             </div>
             )}
 
@@ -433,7 +445,7 @@ export default function Checkout() {
               className="w-full" 
               size="lg"
               onClick={handleProcessPayment}
-              disabled={processing}
+              disabled={processing || cupomLoading || inscrito.status_pagamento === 'aprovado' || !Number.isFinite(finalPrice)}
             >
               {processing ? (
                 <>
